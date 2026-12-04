@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-accent="bronze">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grupo Vicentini — Inteligência de Negócios</title>
+<meta name="description" content="Reduzimos custos, estruturamos capital e abrimos mercados. Inteligência tributária, energia, intermediação, setup financeiro e pagamentos corporativos." />
+<meta property="og:title" content="Grupo Vicentini — Inteligência de Negócios" />
+<meta property="og:description" content="Reduzimos custos, estruturamos capital e abrimos mercados." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        obsidian: "hsl(240 6% 4% / <alpha-value>)",
+        bone: "hsl(40 14% 94% / <alpha-value>)",
+        bronze: "hsl(34 19% 51% / <alpha-value>)",
+        athos: "hsl(25 100% 50% / <alpha-value>)",
+        athosnavy: "hsl(218 48% 11% / <alpha-value>)",
+        enggreen: "hsl(145 55% 38% / <alpha-value>)",
+        engblack: "hsl(0 0% 6% / <alpha-value>)",
+        corpgold: "hsl(39 82% 66% / <alpha-value>)",
+        corpgoldlight: "hsl(40 52% 90% / <alpha-value>)",
+        corpnavy: "rgb(7 12 24 / <alpha-value>)"
+      },
+      fontFamily: {
+        display: ["Fraunces", "Georgia", "serif"],
+        body: ["Inter", "system-ui", "sans-serif"]
+      }
+    }
+  }
+};
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { background: hsl(240 6% 4%); color: hsl(40 14% 94%); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--accent); color: hsl(240 6% 4%); }
+  .tracking-tightest { letter-spacing: -0.04em; }
+  .text-balance { text-wrap: balance; }
+  [data-accent="bronze"] { --accent: hsl(34 19% 51%); }
+  [data-accent="enggreen"] { --accent: hsl(145 55% 38%); }
+  [data-accent="athos"] { --accent: hsl(25 100% 50%); }
+  [data-accent="corpgold"] { --accent: hsl(39 82% 66%); }
+  .accent { color: var(--accent); }
+  .accent-bg { background-color: var(--accent); }
+  .accent-border { border-color: var(--accent); }
+  [data-page] { display: none; }
+  [data-page].active { display: block; }
+  .nav-link.is-active { color: var(--accent); }
+  [data-brand] { display: none; }
+  [data-brand].on { display: flex; }
+  .flag { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; opacity: .45; outline: 1px solid hsl(40 14% 94% / .2); transition: all .3s; cursor: pointer; }
+  .flag.is-active { opacity: 1; outline-color: var(--accent); }
+  #hdr.scrolled { background: hsl(240 6% 4% / .95); backdrop-filter: blur(8px); border-bottom: 1px solid hsl(40 14% 94% / .1); }
+  #mobile-menu { display: none; }
+  #mobile-menu.open { display: flex; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee { animation: marquee 40s linear infinite; }
+  .marquee:hover { animation-play-state: paused; }
+  .orbit-node { position: absolute; transform: translate(-50%, -50%); }
+  .orbit-label { display: none; }
+  @media (min-width: 768px) { .orbit-label { display: block; } }
+  .orbit-dot { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 9999px; border: 1px solid hsl(39 82% 66% / .25); background: hsl(240 6% 4% / .7); color: hsl(39 82% 66% / .7); transition: all .3s; }
+  @media (min-width: 1024px) { .orbit-dot { width: 64px; height: 64px; } }
+  .orbit-dot:hover, .orbit-dot.is-active { border-color: hsl(39 82% 66%); background: hsl(39 82% 66% / .1); color: hsl(39 82% 66%); box-shadow: 0 0 30px hsl(39 82% 66% / .22); }
+  .orbit-dot svg { width: 38%; height: 38%; }
+  .solution-card { display: none; }
+  .solution-card.is-active { display: block; }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .marquee { animation: none; } }
+  .field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid hsl(40 14% 94% / .15); padding: .75rem 0; font-size: 1rem; color: inherit; outline: none; transition: border-color .3s; }
+  .field::placeholder { color: hsl(40 14% 94% / .3); }
+  .field:focus { border-bottom-color: var(--accent); }
+  .light .field { border-bottom-color: hsl(240 6% 4% / .15); color: hsl(240 6% 4%); }
+  .light .field::placeholder { color: hsl(240 6% 4% / .3); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: 1rem 1.75rem; font-size: 12px; text-transform: uppercase; letter-spacing: .2em; background: var(--accent); color: hsl(240 6% 4%); transition: background .3s; }
+  .btn:hover { background: hsl(40 14% 94%); }
+  .link-line { border-bottom: 1px solid hsl(40 14% 94% / .3); padding-bottom: .25rem; transition: color .3s; }
+  .link-line:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============ NAVEGAÇÃO ============ -->
+<header id="hdr" class="fixed top-0 inset-x-0 z-50 transition-colors duration-300">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-12 h-20 flex items-center justify-between gap-4">
+    <a href="#/grupo" class="flex items-center gap-3 shrink-0" aria-label="Grupo Vicentini">
+      <span data-brand="shield" class="on items-center gap-3">
+        <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png" alt="" class="h-10 w-10 object-contain" />
+        <span class="hidden sm:flex flex-col leading-none" data-no-translate>
+          <span id="brand-name" class="font-display font-medium text-bone text-[13px] tracking-[0.2em] uppercase">GRUPO VICENTINI</span>
+          <span id="brand-sub" class="text-[9px] uppercase tracking-[0.3em] accent mt-1.5">Corporate Advisory</span>
+        </span>
+      </span>
+      <span data-brand="engnext" class="items-center">
+        <span class="bg-white rounded-md px-2.5 py-1 flex items-center">
+          <img src="https://engnext.com/wp-content/uploads/2022/05/NOVO-LOGO-ENGNEXT-PRETO-VERDE-CONTORNO.png" alt="EngNext" class="h-7 w-auto" />
+        </span>
+      </span>
+      <span data-brand="corporate" class="items-center">
+        <img src="https://base44.app/api/apps/6acde9c1104d8e96c853c94b/files/mp/public/6acde9c1104d8e96c853c94b/d2d914af1705c62cb5e16c56de6c4364_manchester-corporate-logo.png" alt="Manchester Corporate" class="h-8 md:h-9 w-auto" />
+      </span>
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-6">
+      <a href="#/grupo" data-route="grupo" class="nav-link text-[12px] uppercase tracking-[0.2em] text-bone/70 transition-colors">Grupo</a>
+      <a href="#/intermediacao" data-route="intermediacao" class="nav-link text-[12px] uppercase tracking-[0.2em] text-bone/70 transition-colors">Intermediação</a>
+      <a href="#/corporate" data-route="corporate" class="nav-link text-[12px] uppercase tracking-[0.2em] text-bone/70 transition-colors">Corporate</a>
+      <a href="#/tributaria" data-route="tributaria" class="nav-link text-[12px] uppercase tracking-[0.2em] text-bone/70 transition-colors">Tributária</a>
+      <a href="#/energia" data-route="energia" class="nav-link text-[12px] uppercase tracking-[0.2em] text-bone/70 transition-colors">Energia</a>
+      <a href="#/setup" data-route="setup" class="nav-link text-[12px] uppercase tracking-[0.2em] text-bone/70 transition-colors">Setup</a>
+    </nav>
+
+    <div class="hidden lg:flex items-center gap-5">
+      <div class="flex items-center gap-2.5" data-no-translate>
+        <img src="https://flagcdn.com/w80/br.png" alt="Português" data-lang="pt" class="flag" />
+        <img src="https://flagcdn.com/w80/gb.png" alt="English" data-lang="en" class="flag" />
+        <img src="https://flagcdn.com/w80/it.png" alt="Italiano" data-lang="it" class="flag" />
+      </div>
+      <a href="https://wa.me/551992559155?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20com%20o%20Grupo%20Vicentini." target="_blank" rel="noreferrer" class="accent-bg text-obsidian px-5 py-2.5 text-[12px] uppercase tracking-[0.2em] hover:bg-bone transition-colors whitespace-nowrap">Fale Conosco</a>
+    </div>
+
+    <button id="menu-btn" class="lg:hidden text-bone p-1" aria-label="Menu" aria-expanded="false">
+      <svg id="icon-menu" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="lg:hidden bg-obsidian border-t border-bone/10 px-6 py-6 flex-col gap-4">
+    <a href="#/grupo" class="nav-link text-sm uppercase tracking-[0.2em] text-bone/80">Grupo</a>
+    <a href="#/intermediacao" class="nav-link text-sm uppercase tracking-[0.2em] text-bone/80">Intermediação</a>
+    <a href="#/corporate" class="nav-link text-sm uppercase tracking-[0.2em] text-bone/80">Corporate</a>
+    <a href="#/tributaria" class="nav-link text-sm uppercase tracking-[0.2em] text-bone/80">Tributária</a>
+    <a href="#/energia" class="nav-link text-sm uppercase tracking-[0.2em] text-bone/80">Energia</a>
+    <a href="#/setup" class="nav-link text-sm uppercase tracking-[0.2em] text-bone/80">Setup</a>
+    <div class="flex items-center gap-3 pt-2" data-no-translate>
+      <img src="https://flagcdn.com/w80/br.png" alt="Português" data-lang="pt" class="flag w-9 h-6" />
+      <img src="https://flagcdn.com/w80/gb.png" alt="English" data-lang="en" class="flag w-9 h-6" />
+      <img src="https://flagcdn.com/w80/it.png" alt="Italiano" data-lang="it" class="flag w-9 h-6" />
+    </div>
+    <a href="https://wa.me/551992559155" target="_blank" rel="noreferrer" class="text-sm uppercase tracking-[0.2em] accent pt-2">Fale Conosco</a>
+  </div>
+</header>
+
+<main id="view">
+
+<!-- ============ GRUPO ============ -->
+<section data-page="grupo" data-accent="bronze" data-brand="shield">
+  <div class="relative bg-obsidian text-bone overflow-hidden min-h-screen flex items-center">
+    <div class="absolute inset-0">
+      <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/427bb7cf3_generated_image.png" alt="" class="w-full h-full object-cover opacity-45" />
+      <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/80 to-obsidian/30"></div>
+    </div>
+    <div class="relative max-w-[1400px] mx-auto px-5 md:px-12 w-full pt-32 pb-24">
+      <span class="inline-block text-[11px] uppercase tracking-[0.3em] accent mb-8 border-b accent-border pb-2">Grupo Vicentini</span>
+      <h1 class="font-display font-light text-4xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tightest text-balance max-w-4xl">
+        Reduzimos custos, estruturamos capital e <span class="accent">abrimos mercados</span>.
+      </h1>
+      <p class="mt-8 text-bone/60 text-base md:text-lg max-w-xl leading-relaxed">
+        <strong class="font-semibold text-bone">A inteligência estratégica para o crescimento do seu negócio.</strong>
+        Reunimos conhecimento, experiência e soluções integradas para ajudar sua empresa a reduzir custos, proteger sua rentabilidade e aproveitar oportunidades de crescimento com segurança, eficiência e previsibilidade.
+      </p>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a href="#solucoes" class="btn">Conheça as soluções
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+        </a>
+        <a href="#contato-grupo" class="text-[12px] uppercase tracking-[0.2em] text-bone/70 link-line">Falar com um especialista</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="solucoes" class="relative bg-obsidian text-bone pt-16 md:pt-20 pb-20 md:pb-24 border-t border-bone/10">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="mb-12 md:mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div>
+          <span class="text-[11px] uppercase tracking-[0.3em] accent">Nossa Entrega de Valor</span>
+          <h2 class="mt-5 font-display font-light text-3xl sm:text-4xl md:text-5xl xl:text-6xl lg:whitespace-nowrap leading-[0.95] tracking-tightest">Soluções Empresariais Estratégicas</h2>
+        </div>
+        <p class="text-[10px] uppercase tracking-[0.24em] text-bone/35 leading-relaxed md:text-right md:max-w-[210px]">Selecione uma frente de atuação para conhecer a solução do grupo</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 items-center gap-10 md:gap-14">
+        <div class="w-full max-w-[780px] mx-auto">
+          <div class="relative mx-auto w-full max-w-[760px] aspect-[100/62]">
+            <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 62%, hsl(39 82% 66% / 0.10), transparent 62%)"></div>
+            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 1000 620" fill="none" aria-hidden="true">
+              <ellipse cx="500" cy="480" rx="430" ry="360" stroke="hsl(39 82% 66%)" stroke-opacity="0.14" stroke-dasharray="3 9" />
+            </svg>
+            <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png" alt="Escudo do Grupo Vicentini" class="absolute left-1/2 top-[62%] -translate-x-1/2 -translate-y-1/2 w-[28%] h-[54%] object-contain" />
+
+            <div class="orbit-node" style="left:7%;top:77.4%">
+              <button class="orbit-dot" data-sol="0" aria-label="Animarh"><svg fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zM22 21v-2a4 4 0 00-3-3.87" /></svg></button>
+              <span class="orbit-label pointer-events-none absolute top-full mt-3 left-0 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-bone/35">Animarh</span>
+            </div>
+            <div class="orbit-node" style="left:12.8%;top:48.4%">
+              <button class="orbit-dot" data-sol="1" aria-label="EngNext"><svg fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" /></svg></button>
+              <span class="orbit-label pointer-events-none absolute top-full mt-3 left-0 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-bone/35">EngNext</span>
+            </div>
+            <div class="orbit-node" style="left:28.5%;top:27.1%">
+              <button class="orbit-dot" data-sol="2" aria-label="Patrick Nunes &amp; Advogados"><svg fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M7 7l-4 7h8L7 7zm10 0l-4 7h8l-4-7z" /></svg></button>
+              <span class="orbit-label pointer-events-none absolute top-full mt-3 left-0 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-bone/35">Patrick Nunes &amp; Advogados</span>
+            </div>
+            <div class="orbit-node" style="left:50%;top:19.4%">
+              <button class="orbit-dot" data-sol="3" aria-label="Vicentini Advisory"><svg fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12l-4 4 4 4M16 8l4-4-4-4M14 4l-4 16" /></svg></button>
+              <span class="orbit-label pointer-events-none absolute top-full mt-3 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-bone/35">Vicentini Advisory</span>
+            </div>
+            <div class="orbit-node" style="left:71.5%;top:27.1%">
+              <button class="orbit-dot" data-sol="4" aria-label="Manchester Corporate"><svg fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5" /></svg></button>
+              <span class="orbit-label pointer-events-none absolute top-full mt-3 right-0 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-bone/35">Manchester Corporate</span>
+            </div>
+            <div class="orbit-node" style="left:87.2%;top:48.4%">
+              <button class="orbit-dot" data-sol="5" aria-label="Setup"><svg fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 10l9-7 9 7M5 10v10h14V10M9 20v-6h6v6" /></svg></button>
+              <span class="orbit-label pointer-events-none absolute top-full mt-3 right-0 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-bone/35">Setup</span>
+            </div>
+            <div class="orbit-node" style="left:93%;top:77.4%">
+              <button class="orbit-dot" data-sol="6" aria-label="Novas soluções"><span class="text-lg leading-none">+</span></button>
+              <span class="orbit-label pointer-events-none absolute top-full mt-3 right-0 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-bone/35">Novas soluções</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full max-w-[760px] mx-auto relative">
+          <div class="solution-card relative overflow-hidden border border-bone/10 bg-gradient-to-br from-white/[0.045] via-transparent to-transparent p-8 md:p-10" data-detail="0">
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/50 to-transparent"></div>
+            <span class="inline-flex items-center border border-corpgold/30 px-3 py-1.5 text-[10px] uppercase tracking-[0.28em] text-corpgold">RH</span>
+            <h3 class="mt-9 font-display font-light text-3xl md:text-[2.6rem] leading-[1.05] tracking-tightest">Animarh</h3>
+            <p class="mt-5 text-[15px] text-bone/55 leading-relaxed max-w-xl">Estruturação de capital humano: recrutamento, seleção e gestão de pessoas para formar equipes à altura da sua operação.</p>
+            <div class="mt-9 pt-6 border-t border-bone/10"><a href="https://animarh.com.br/" target="_blank" rel="noreferrer" class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-bone/80 hover:text-corpgold transition-colors">Conheça a solução <span class="h-px w-7 bg-current"></span></a></div>
+          </div>
+          <div class="solution-card relative overflow-hidden border border-bone/10 bg-gradient-to-br from-white/[0.045] via-transparent to-transparent p-8 md:p-10" data-detail="1">
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/50 to-transparent"></div>
+            <span class="inline-flex items-center border border-corpgold/30 px-3 py-1.5 text-[10px] uppercase tracking-[0.28em] text-corpgold">Energia &amp; Insumos</span>
+            <h3 class="mt-9 font-display font-light text-3xl md:text-[2.6rem] leading-[1.05] tracking-tightest">EngNext</h3>
+            <p class="mt-5 text-[15px] text-bone/55 leading-relaxed max-w-xl">Economia mensurável em energia elétrica, gás, iluminação e refrigeração, com diagnóstico técnico de cada insumo da operação.</p>
+            <div class="mt-9 pt-6 border-t border-bone/10"><a href="#/energia" class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-bone/80 hover:text-corpgold transition-colors">Conheça a solução <span class="h-px w-7 bg-current"></span></a></div>
+          </div>
+          <div class="solution-card relative overflow-hidden border border-bone/10 bg-gradient-to-br from-white/[0.045] via-transparent to-transparent p-8 md:p-10" data-detail="2">
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/50 to-transparent"></div>
+            <span class="inline-flex items-center border border-corpgold/30 px-3 py-1.5 text-[10px] uppercase tracking-[0.28em] text-corpgold">Tributária</span>
+            <h3 class="mt-9 font-display font-light text-3xl md:text-[2.6rem] leading-[1.05] tracking-tightest">Patrick Nunes &amp; Advogados</h3>
+            <p class="mt-5 text-[15px] text-bone/55 leading-relaxed max-w-xl">Inteligência tributária que recupera caixa, reduz a carga de impostos e protege margens diante da reforma tributária.</p>
+            <div class="mt-9 pt-6 border-t border-bone/10"><a href="#/tributaria" class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-bone/80 hover:text-corpgold transition-colors">Conheça a solução <span class="h-px w-7 bg-current"></span></a></div>
+          </div>
+          <div class="solution-card is-active relative overflow-hidden border border-bone/10 bg-gradient-to-br from-white/[0.045] via-transparent to-transparent p-8 md:p-10" data-detail="3">
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/50 to-transparent"></div>
+            <span class="inline-flex items-center border border-corpgold/30 px-3 py-1.5 text-[10px] uppercase tracking-[0.28em] text-corpgold">Intermediação</span>
+            <h3 class="mt-9 font-display font-light text-3xl md:text-[2.6rem] leading-[1.05] tracking-tightest">Vicentini Advisory</h3>
+            <p class="mt-5 text-[15px] text-bone/55 leading-relaxed max-w-xl">Intermediação de negócios e assessoria em M&amp;A: conexões qualificadas, negociação conduzida de ponta a ponta e operações estruturadas com segurança.</p>
+            <div class="mt-9 pt-6 border-t border-bone/10"><a href="#/intermediacao" class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-bone/80 hover:text-corpgold transition-colors">Conheça a solução <span class="h-px w-7 bg-current"></span></a></div>
+          </div>
+          <div class="solution-card relative overflow-hidden border border-bone/10 bg-gradient-to-br from-white/[0.045] via-transparent to-transparent p-8 md:p-10" data-detail="4">
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/50 to-transparent"></div>
+            <span class="inline-flex items-center border border-corpgold/30 px-3 py-1.5 text-[10px] uppercase tracking-[0.28em] text-corpgold">Corporate</span>
+            <h3 class="mt-9 font-display font-light text-3xl md:text-[2.6rem] leading-[1.05] tracking-tightest">Manchester Corporate</h3>
+            <p class="mt-5 text-[15px] text-bone/55 leading-relaxed max-w-xl">Cartão corporativo pré-pago, pagamentos programados e tesouraria inteligente para controle financeiro, governança e mobilidade global.</p>
+            <div class="mt-9 pt-6 border-t border-bone/10"><a href="#/corporate" class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-bone/80 hover:text-corpgold transition-colors">Conheça a solução <span class="h-px w-7 bg-current"></span></a></div>
+          </div>
+          <div class="solution-card relative overflow-hidden border border-bone/10 bg-gradient-to-br from-white/[0.045] via-transparent to-transparent p-8 md:p-10" data-detail="5">
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/50 to-transparent"></div>
+            <span class="inline-flex items-center border border-corpgold/30 px-3 py-1.5 text-[10px] uppercase tracking-[0.28em] text-corpgold">Estrutura de Capital</span>
+            <h3 class="mt-9 font-display font-light text-3xl md:text-[2.6rem] leading-[1.05] tracking-tightest">Setup</h3>
+            <p class="mt-5 text-[15px] text-bone/55 leading-relaxed max-w-xl">Conta Segura com valores segregados, máquina de cartões com antecipação D+1 e estruturação de capital para decisões com previsibilidade.</p>
+            <div class="mt-9 pt-6 border-t border-bone/10"><a href="#/setup" class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-bone/80 hover:text-corpgold transition-colors">Conheça a solução <span class="h-px w-7 bg-current"></span></a></div>
+          </div>
+          <div class="solution-card relative overflow-hidden border border-bone/10 bg-gradient-to-br from-white/[0.045] via-transparent to-transparent p-8 md:p-10" data-detail="6">
+            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/50 to-transparent"></div>
+            <span class="inline-flex items-center border border-corpgold/30 px-3 py-1.5 text-[10px] uppercase tracking-[0.28em] text-corpgold">Em breve</span>
+            <h3 class="mt-9 font-display font-light text-3xl md:text-[2.6rem] leading-[1.05] tracking-tightest">Novas soluções</h3>
+            <p class="mt-5 text-[15px] text-bone/55 leading-relaxed max-w-xl">Novas frentes de atuação em preparação para ampliar a entrega de valor do grupo às empresas que caminham conosco.</p>
+            <div class="mt-9 pt-6 border-t border-bone/10"><span class="text-[11px] uppercase tracking-[0.26em] text-bone/30">Em breve</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="relative bg-obsidian text-bone border-y border-bone/10 py-6 md:py-7 overflow-hidden">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 mb-6"><span class="text-[11px] uppercase tracking-[0.3em] accent">Alguns clientes atendidos</span></div>
+    <div class="relative">
+      <div id="clients-track" class="flex w-max marquee gap-16 px-6">
+        <div class="client-item flex items-center justify-center min-w-[220px] h-10 text-corpgold font-display text-xl font-bold tracking-tight whitespace-nowrap">SucoBase</div>
+      </div>
+      <div class="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-24 bg-gradient-to-r from-obsidian to-transparent"></div>
+      <div class="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-24 bg-gradient-to-l from-obsidian to-transparent"></div>
+    </div>
+  </div>
+
+  <div id="contato-grupo" class="bg-obsidian text-bone py-20 md:py-32">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 grid lg:grid-cols-12 gap-12 lg:gap-20">
+      <div class="lg:col-span-5">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">Fale Conosco</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl tracking-tightest leading-[0.95]">O próximo passo do seu negócio começa por uma boa leitura do cenário.</h2>
+        <p class="mt-6 text-base md:text-lg leading-relaxed text-bone/60">Cada empresa chega ao grupo por um caminho diferente. Conte o seu cenário em poucas linhas e receba a análise de um especialista: método, discrição e foco em resultado, sem compromisso.</p>
+      </div>
+      <div class="lg:col-span-7">
+        <form class="lead-form flex flex-col gap-6" data-subject="Grupo Vicentini">
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">Nome completo</label><input class="field" name="nome" required /></div>
+            <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">Empresa</label><input class="field" name="empresa" required /></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">E-mail</label><input class="field" type="email" name="email" required /></div>
+            <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">Telefone / WhatsApp</label><input class="field" name="telefone" required /></div>
+          </div>
+          <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">Mensagem</label><textarea class="field" rows="4" name="mensagem" required placeholder="Descreva o seu desafio em poucas linhas."></textarea></div>
+          <button type="submit" class="btn self-start mt-2">Enviar solicitação
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+          </button>
+        </form>
+        <div class="lead-success hidden border border-bone/10 py-16 text-center">
+          <svg class="w-10 h-10 mx-auto accent mb-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+          <p class="font-display text-2xl">Solicitação enviada.</p>
+          <p class="mt-3 text-bone/60">Abrimos o WhatsApp para concluir o envio. Em breve entraremos em contato.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-obsidian text-bone/40 py-8 border-t border-bone/10">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 flex flex-col md:flex-row justify-between gap-3 text-[11px] uppercase tracking-[0.2em]">
+      <span>© <span class="year"></span> Grupo Vicentini. Todos os direitos reservados.</span>
+      <span>Inteligência Tributária · Energia · Intermediação · Finanças</span>
+    </div>
+  </footer>
+</section>
+
+<!-- ============ TRIBUTÁRIA ============ -->
+<section data-page="tributaria" data-accent="bronze" data-brand="shield">
+  <div class="relative bg-obsidian text-bone overflow-hidden min-h-screen flex items-center">
+    <div class="absolute inset-0 pointer-events-none opacity-[0.04]">
+      <div class="absolute left-1/2 top-0 bottom-0 w-px bg-bone"></div>
+      <div class="absolute top-1/2 left-0 right-0 h-px bg-bone"></div>
+    </div>
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 w-full grid lg:grid-cols-12 gap-8 items-center pt-28 pb-16">
+      <div class="lg:col-span-6 relative z-10">
+        <span class="inline-block text-[11px] uppercase tracking-[0.3em] accent mb-8 border-b accent-border pb-2">Inteligência Tributária</span>
+        <h1 class="font-display font-light text-4xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tightest text-balance">Recuperamos caixa e protegemos margens com estratégia tributária.</h1>
+        <p class="mt-8 text-bone/60 text-base md:text-lg max-w-md leading-relaxed">Um escritório de advocacia tributária que transforma o custo fiscal em vantagem competitiva — reduzindo impostos, negociando passivos e devolvendo dinheiro ao caixa da sua empresa.</p>
+        <div class="mt-10 flex flex-wrap items-center gap-4">
+          <a href="https://wa.me/551992559155?text=Ol%C3%A1%2C%20gostaria%20de%20uma%20avalia%C3%A7%C3%A3o%20tribut%C3%A1ria." target="_blank" rel="noreferrer" class="btn">Avaliação Gratuita
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+          </a>
+          <a href="#servicos" class="text-[12px] uppercase tracking-[0.2em] text-bone/70 link-line">Conheça os serviços</a>
+        </div>
+      </div>
+      <div class="lg:col-span-6 relative h-[340px] sm:h-[420px] md:h-[560px] lg:h-[680px]">
+        <div class="absolute inset-0 overflow-hidden border border-bone/10">
+          <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/c3d42db60_Designer1.png" alt="Patrick Nunes e Gilson Lopes — Sócios" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="servicos" class="bg-bone text-obsidian py-20 md:py-40">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 mb-16 md:mb-24">
+        <div class="lg:col-span-5">
+          <span class="text-[11px] uppercase tracking-[0.3em] text-bronze">Matriz Fiscal</span>
+          <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-6xl leading-[0.95] tracking-tightest">Tributo não é custo. É variável sob gestão.</h2>
+        </div>
+        <div class="lg:col-span-6 lg:col-start-7 flex items-end">
+          <p class="text-obsidian/60 text-base md:text-lg leading-relaxed">Cada serviço abaixo é uma frente de inteligência tributária pensada para devolver dinheiro ao caixa e blindar a operação da sua empresa contra riscos fiscais.</p>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3">
+        <div class="group relative border border-obsidian/10 p-8 md:p-10 min-h-[280px] flex flex-col justify-between transition-colors duration-500 hover:bg-obsidian hover:text-bone">
+          <span class="font-display font-light text-5xl text-obsidian/30 group-hover:text-bronze transition-colors duration-500">01</span>
+          <div class="mt-6"><h3 class="font-display text-2xl leading-tight">Recuperação de Impostos</h3><p class="mt-4 text-sm leading-relaxed text-obsidian/55 group-hover:text-bone/70 transition-colors duration-500">Identificamos e recuperamos tributos pagos indevidamente nos últimos 60 meses, restituindo ou compensando créditos junto à Receita Federal.</p></div>
+        </div>
+        <div class="group relative border border-obsidian/10 p-8 md:p-10 min-h-[280px] flex flex-col justify-between transition-colors duration-500 hover:bg-obsidian hover:text-bone">
+          <span class="font-display font-light text-5xl text-obsidian/30 group-hover:text-bronze transition-colors duration-500">02</span>
+          <div class="mt-6"><h3 class="font-display text-2xl leading-tight">Gestão de Passivos Fiscais</h3><p class="mt-4 text-sm leading-relaxed text-obsidian/55 group-hover:text-bone/70 transition-colors duration-500">Estratégias de compensação e parcelamento que reduzem juros e multas e renegociam dívidas com o Estado nas melhores condições.</p></div>
+        </div>
+        <div class="group relative border border-obsidian/10 p-8 md:p-10 min-h-[280px] flex flex-col justify-between transition-colors duration-500 hover:bg-obsidian hover:text-bone">
+          <span class="font-display font-light text-5xl text-obsidian/30 group-hover:text-bronze transition-colors duration-500">03</span>
+          <div class="mt-6"><h3 class="font-display text-2xl leading-tight">Planejamento Tributário</h3><p class="mt-4 text-sm leading-relaxed text-obsidian/55 group-hover:text-bone/70 transition-colors duration-500">Estruturação legal para que sua empresa pague o menor tributo permitido por lei, liberando caixa e protegendo a margem de lucro.</p></div>
+        </div>
+        <div class="group relative border border-obsidian/10 p-8 md:p-10 min-h-[280px] flex flex-col justify-between transition-colors duration-500 hover:bg-obsidian hover:text-bone">
+          <span class="font-display font-light text-5xl text-obsidian/30 group-hover:text-bronze transition-colors duration-500">04</span>
+          <div class="mt-6"><h3 class="font-display text-2xl leading-tight">Consultoria Tributária</h3><p class="mt-4 text-sm leading-relaxed text-obsidian/55 group-hover:text-bone/70 transition-colors duration-500">Resolução do dia a dia fiscal: aproveitamento de benefícios, prevenção de passivos e segurança nas operações correntes.</p></div>
+        </div>
+        <div class="group relative border border-obsidian/10 p-8 md:p-10 min-h-[280px] flex flex-col justify-between transition-colors duration-500 hover:bg-obsidian hover:text-bone">
+          <span class="font-display font-light text-5xl text-obsidian/30 group-hover:text-bronze transition-colors duration-500">05</span>
+          <div class="mt-6"><h3 class="font-display text-2xl leading-tight">Precatórios</h3><p class="mt-4 text-sm leading-relaxed text-obsidian/55 group-hover:text-bone/70 transition-colors duration-500">Avaliação, compra e negociação de créditos judiciais, transformando direitos em liquidez previsível para a sua empresa.</p></div>
+        </div>
+        <div class="group relative border border-obsidian/10 p-8 md:p-10 min-h-[280px] flex flex-col justify-between transition-colors duration-500 hover:bg-obsidian hover:text-bone">
+          <span class="font-display font-light text-5xl text-obsidian/30 group-hover:text-bronze transition-colors duration-500">06</span>
+          <div class="mt-6"><h3 class="font-display text-2xl leading-tight">Reforma Tributária</h3><p class="mt-4 text-sm leading-relaxed text-obsidian/55 group-hover:text-bone/70 transition-colors duration-500">Adaptação estratégica ao novo regime tributário, mapeando impactos e oportunidades antes que elas se tornem passivos.</p></div>
+        </div>
+      </div>
+      <div class="mt-16 flex flex-wrap items-center gap-3 text-sm text-obsidian/50">
+        <span>Atendemos Simples Nacional, Lucro Presumido e Lucro Real.</span>
+        <a href="#contato-tributaria" class="inline-flex items-center gap-1 text-bronze hover:gap-2 transition-all">Solicite um diagnóstico
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-obsidian text-bone py-20 md:py-40 relative overflow-hidden">
+    <div class="absolute pointer-events-none select-none font-display font-light text-[40vw] md:text-[26vw] leading-none text-bone/[0.03] -left-4 -top-10">PN</div>
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 relative">
+      <div class="max-w-2xl mb-14 md:mb-20">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">O Escritório</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-6xl leading-[0.95] tracking-tightest text-balance">Arquitetura fiscal construída para devolver caixa à sua empresa.</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-px bg-bone/10 border border-bone/10">
+        <div class="bg-obsidian p-8 md:p-12"><span class="font-display text-5xl text-bronze/40">—</span><h3 class="mt-6 text-[11px] uppercase tracking-[0.3em] accent">Missão</h3><p class="mt-5 text-bone/65 leading-relaxed">Entregar soluções tributárias que reduzem custo, aumentam margem e elevam o caixa — com qualidade, pontualidade e segurança jurídica.</p></div>
+        <div class="bg-obsidian p-8 md:p-12"><span class="font-display text-5xl text-bronze/40">—</span><h3 class="mt-6 text-[11px] uppercase tracking-[0.3em] accent">Visão</h3><p class="mt-5 text-bone/65 leading-relaxed">Ser a referência em inteligência tributária, unindo tecnologia e capacitação colaborativa para os melhores resultados dos nossos clientes.</p></div>
+        <div class="bg-obsidian p-8 md:p-12"><span class="font-display text-5xl text-bronze/40">—</span><h3 class="mt-6 text-[11px] uppercase tracking-[0.3em] accent">Valores</h3><p class="mt-5 text-bone/65 leading-relaxed">Ética e transparência em cada projeto. Disciplina, pontualidade e compromisso com a entrega de resultado sólido e sustentável.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-bone text-obsidian py-20 md:py-40">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="max-w-2xl mb-16 md:mb-28">
+        <span class="text-[11px] uppercase tracking-[0.3em] text-bronze">Os Estrategistas</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-6xl leading-[0.95] tracking-tightest">A inteligência por trás de cada decisão fiscal.</h2>
+      </div>
+      <div class="space-y-20 md:space-y-40">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+          <div class="lg:col-span-5">
+            <div class="relative aspect-[4/5] overflow-hidden"><img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/2691afc94_generated_image.png" alt="Patrick Nunes" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" /></div>
+          </div>
+          <div class="lg:col-span-6">
+            <span class="text-[11px] uppercase tracking-[0.3em] text-bronze">Sócio Fundador — Direção Jurídica &amp; Planejamento Tributário</span>
+            <h3 class="mt-5 font-display font-light text-3xl md:text-5xl tracking-tightest">Patrick Nunes</h3>
+            <p class="mt-7 text-obsidian/65 text-base md:text-lg leading-relaxed max-w-lg">Arquiteto da estratégia tributária do escritório. Comanda a direção jurídica e desenha, caso a caso, a estrutura fiscal que reduz o custo legal ao mínimo permitido, devolve caixa à empresa e blinda as margens. Sua atuação antecipa a reforma tributária, posicionando cada cliente com segurança, previsibilidade e vantagem competitiva sustentável.</p>
+            <div class="mt-8 flex flex-wrap gap-2">
+              <span class="text-[11px] uppercase tracking-[0.15em] border border-obsidian/20 px-4 py-2 text-obsidian/60">Inteligência Tributária</span>
+              <span class="text-[11px] uppercase tracking-[0.15em] border border-obsidian/20 px-4 py-2 text-obsidian/60">Planejamento Estratégico</span>
+              <span class="text-[11px] uppercase tracking-[0.15em] border border-obsidian/20 px-4 py-2 text-obsidian/60">Blindagem Fiscal</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+          <div class="lg:col-span-5 lg:order-2">
+            <div class="relative aspect-[4/5] overflow-hidden"><img src="https://media.base44.com/images/public/user_6953f47adf0bf96240b693e0/58f5dc8db_GilsonLopes-FotoExecutiva.png" alt="Gilson Lopes" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" /></div>
+          </div>
+          <div class="lg:col-span-6 lg:order-1">
+            <span class="text-[11px] uppercase tracking-[0.3em] text-bronze">Relacionamento com Clientes &amp; Entrega de Soluções Estratégicas</span>
+            <h3 class="mt-5 font-display font-light text-3xl md:text-5xl tracking-tightest">Gilson Lopes</h3>
+            <p class="mt-7 text-obsidian/65 text-base md:text-lg leading-relaxed max-w-lg">Transforma estratégia tributária em resultado concreto. Lidera as negociações comerciais e o relacionamento com o cliente, conduzindo a entrega das soluções com método e transparência — do diagnóstico fiscal à execução — para que cada projeto se converta em economia mensurável, recuperação de impostos e confiança duradoura.</p>
+            <div class="mt-8 flex flex-wrap gap-2">
+              <span class="text-[11px] uppercase tracking-[0.15em] border border-obsidian/20 px-4 py-2 text-obsidian/60">Negociações Comerciais</span>
+              <span class="text-[11px] uppercase tracking-[0.15em] border border-obsidian/20 px-4 py-2 text-obsidian/60">Execução Estratégica</span>
+              <span class="text-[11px] uppercase tracking-[0.15em] border border-obsidian/20 px-4 py-2 text-obsidian/60">Recuperação de Impostos</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="contato-tributaria" class="bg-obsidian text-bone py-20 md:py-32">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 grid lg:grid-cols-12 gap-12 lg:gap-20">
+      <div class="lg:col-span-5">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">Fale Conosco</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl tracking-tightest leading-[0.95]">Solicite sua avaliação tributária gratuita</h2>
+        <p class="mt-6 text-base md:text-lg leading-relaxed text-bone/60">Descubra quanto caixa sua empresa pode recuperar e como blindar suas margens com a reforma tributária.</p>
+      </div>
+      <div class="lg:col-span-7 form-slot" data-subject="Patrick Nunes &amp; Advogados — Tributária"></div>
+    </div>
+  </div>
+
+  <footer class="bg-obsidian text-bone/40 py-8 border-t border-bone/10">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 flex flex-col md:flex-row justify-between gap-3 text-[11px] uppercase tracking-[0.2em]">
+      <span>© <span class="year"></span> Grupo Vicentini. Todos os direitos reservados.</span>
+      <span>Inteligência Tributária · Energia · Intermediação · Finanças</span>
+    </div>
+  </footer>
+</section>
+
+<!-- ============ ENERGIA ============ -->
+<section data-page="energia" data-accent="enggreen" data-brand="engnext">
+  <div class="relative bg-engblack text-bone overflow-hidden min-h-screen flex items-center">
+    <div class="absolute inset-0">
+      <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/2db1e17b0_generated_image.png" alt="" class="w-full h-full object-cover opacity-40" />
+      <div class="absolute inset-0 bg-gradient-to-r from-engblack via-engblack/85 to-engblack/40"></div>
+    </div>
+    <div class="relative max-w-[1400px] mx-auto px-5 md:px-12 w-full pt-32 pb-24">
+      <span class="inline-block text-[11px] uppercase tracking-[0.3em] accent mb-8 border-b accent-border pb-2">EngNext · Energia &amp; Insumos</span>
+      <h1 class="font-display font-light text-4xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tightest text-balance max-w-4xl">Reduzimos o custo dos insumos que movem a sua <span class="accent">operação.</span></h1>
+      <p class="mt-8 text-bone/60 text-base md:text-lg max-w-xl leading-relaxed">A EngNext reduz os custos de energia elétrica, gás, iluminação e refrigeração. Diagnosticamos cada insumo da sua planta e entregamos economia mensurável, com transparência contratual e sem interromper a produção.</p>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a href="#contato-energia" class="btn">Avaliação Gratuita
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+        </a>
+        <a href="https://wa.me/551992559155?text=Ol%C3%A1%2C%20gostaria%20de%20uma%20avalia%C3%A7%C3%A3o." target="_blank" rel="noreferrer" class="text-[12px] uppercase tracking-[0.2em] text-bone/60 link-line">Falar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-engblack text-bone py-20 md:py-24">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="max-w-2xl mb-14">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">O que fazemos</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl leading-[0.95] tracking-tightest">Cada insumo, uma estratégia de economia.</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-px bg-bone/10 border border-bone/10">
+        <div class="bg-engblack p-8 md:p-10 hover:bg-enggreen/5 transition-colors">
+          <div class="flex items-baseline gap-4"><span class="font-display text-2xl text-enggreen/70">01</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Energia Elétrica</h3></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Gestão e otimização do custo de energia elétrica: análise de demanda, escolha do enquadramento tarifário e migração ao mercado livre com segurança.</p>
+        </div>
+        <div class="bg-engblack p-8 md:p-10 hover:bg-enggreen/5 transition-colors">
+          <div class="flex items-baseline gap-4"><span class="font-display text-2xl text-enggreen/70">02</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Gás Natural</h3></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Renegociação contratual, gestão de fornecimento e compra estruturada para reduzir o custo do gás natural sem comprometer a continuidade.</p>
+        </div>
+        <div class="bg-engblack p-8 md:p-10 hover:bg-enggreen/5 transition-colors">
+          <div class="flex items-baseline gap-4"><span class="font-display text-2xl text-enggreen/70">03</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Iluminação</h3></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Modernização da iluminação industrial e comercial com eficiência energética, reduzindo consumo e custo operacional sem perder produtividade.</p>
+        </div>
+        <div class="bg-engblack p-8 md:p-10 hover:bg-enggreen/5 transition-colors">
+          <div class="flex items-baseline gap-4"><span class="font-display text-2xl text-enggreen/70">04</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Refrigeração</h3></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Diagnóstico e otimização de sistemas de refrigeração e climatização, eliminando desperdício e protegendo a margem da operação.</p>
+        </div>
+      </div>
+      <div class="mt-14 grid md:grid-cols-3 gap-8 border-t border-bone/10 pt-12">
+        <div><p class="font-display font-light text-3xl md:text-4xl accent tracking-tightest">até 100%</p><p class="mt-3 text-bone/55 text-sm leading-relaxed">de flexibilidade contratual no mercado livre de energia</p></div>
+        <div><p class="font-display font-light text-3xl md:text-4xl accent tracking-tightest">R$ 500+</p><p class="mt-3 text-bone/55 text-sm leading-relaxed">faturas a partir de R$ 500/mês já elegíveis ao diagnóstico</p></div>
+        <div><p class="font-display font-light text-3xl md:text-4xl accent tracking-tightest">4 frentes</p><p class="mt-3 text-bone/55 text-sm leading-relaxed">energia, gás, iluminação e refrigeração em um só diagnóstico</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="contato-energia" class="bg-engblack text-bone py-20 md:py-24">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 grid lg:grid-cols-12 gap-12 lg:gap-20">
+      <div class="lg:col-span-5">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">Diagnóstico de Insumos</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl tracking-tightest leading-[0.95]">Solicite a análise da sua operação</h2>
+        <p class="mt-6 text-base md:text-lg leading-relaxed text-bone/60">Envie os dados da sua operação e receba um diagnóstico executivo do potencial de economia da sua planta. Devolutiva em até 3 dias úteis.</p>
+        <ul class="mt-8 space-y-3 text-sm text-bone/55">
+          <li>· Energia elétrica, gás, iluminação e refrigeração</li>
+          <li>· Economia mensurável, transparente e contratualmente garantida</li>
+          <li>· Análise sem compromisso e sem interrupção da produção</li>
+        </ul>
+      </div>
+      <div class="lg:col-span-7 form-slot" data-subject="EngNext — Energia &amp; Insumos"></div>
+    </div>
+  </div>
+
+  <footer class="bg-obsidian text-bone/40 py-8 border-t border-bone/10">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 flex flex-col md:flex-row justify-between gap-3 text-[11px] uppercase tracking-[0.2em]">
+      <span>© <span class="year"></span> Grupo Vicentini. Todos os direitos reservados.</span>
+      <span>Inteligência Tributária · Energia · Intermediação · Finanças</span>
+    </div>
+  </footer>
+</section>
+
+<!-- ============ INTERMEDIAÇÃO ============ -->
+<section data-page="intermediacao" data-accent="bronze" data-brand="shield">
+  <div class="relative bg-obsidian text-bone overflow-hidden min-h-screen flex items-center">
+    <div class="absolute inset-0">
+      <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/278dd38a6_generated_image.png" alt="" class="w-full h-full object-cover opacity-40" />
+      <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/85 to-obsidian/40"></div>
+    </div>
+    <div class="relative max-w-[1400px] mx-auto px-5 md:px-12 w-full pt-32 pb-24">
+      <span class="inline-block text-[11px] uppercase tracking-[0.3em] accent mb-8 border-b accent-border pb-2">Vicentini Advisory · Intermediação de Negócios</span>
+      <h1 class="font-display font-light text-4xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tightest text-balance max-w-4xl">Conectamos empresas às <span class="accent">oportunidades certas.</span></h1>
+      <p class="mt-8 text-bone/60 text-base md:text-lg max-w-xl leading-relaxed">A Vicentini Advisory atua na intermediação de negócios e em assessoria estratégica, aproximando empresas, compradores e investidores para transformar boas oportunidades em operações concluídas.</p>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a href="#contato-intermediacao" class="btn">Avaliação Gratuita
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+        </a>
+        <a href="https://wa.me/551992559155?text=Ol%C3%A1%2C%20gostaria%20de%20uma%20avalia%C3%A7%C3%A3o." target="_blank" rel="noreferrer" class="text-[12px] uppercase tracking-[0.2em] text-bone/60 link-line">Falar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-obsidian text-bone py-20 md:py-40">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="max-w-2xl mb-14 md:mb-20">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">Nossa atuação</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-6xl leading-[0.95] tracking-tightest">Relacionamento como ativo. Negócio como resultado.</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-px bg-bone/10 border border-bone/10">
+        <div class="bg-obsidian p-8 md:p-12"><span class="text-[11px] uppercase tracking-[0.3em] accent">Vicentini Advisory</span><h3 class="mt-6 font-display font-light text-2xl md:text-3xl tracking-tightest">Intermediação de Negócios</h3><p class="mt-5 text-bone/55 leading-relaxed">Aproximamos empresas de compradores, fornecedores e investidores em múltiplos setores da indústria, conduzindo a negociação de ponta a ponta com discrição e critério.</p></div>
+        <div class="bg-obsidian p-8 md:p-12"><span class="text-[11px] uppercase tracking-[0.3em] accent">Vicentini Advisory</span><h3 class="mt-6 font-display font-light text-2xl md:text-3xl tracking-tightest">M&amp;A · Fusões e Aquisições</h3><p class="mt-5 text-bone/55 leading-relaxed">Assessoria em fusões e aquisições, da prospecção ao fechamento: avaliação de ativos, desenho da operação e estruturação segura da transação.</p></div>
+        <div class="bg-obsidian p-8 md:p-12"><span class="text-[11px] uppercase tracking-[0.3em] accent">Vicentini Advisory</span><h3 class="mt-6 font-display font-light text-2xl md:text-3xl tracking-tightest">Consultoria Estratégica</h3><p class="mt-5 text-bone/55 leading-relaxed">Diagnóstico de oportunidades, desenho de operações e abertura de canais para acelerar o crescimento com decisões bem fundamentadas.</p></div>
+        <div class="bg-obsidian p-8 md:p-12"><span class="text-[11px] uppercase tracking-[0.3em] accent">Vicentini Advisory</span><h3 class="mt-6 font-display font-light text-2xl md:text-3xl tracking-tightest">Originação de Oportunidades</h3><p class="mt-5 text-bone/55 leading-relaxed">Mapeamos ativos, contratos e negócios com potencial de geração de valor e apresentamos o caminho mais curto para concretizá-los.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="contato-intermediacao" class="bg-obsidian text-bone py-20 md:py-32">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 grid lg:grid-cols-12 gap-12 lg:gap-20">
+      <div class="lg:col-span-5">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">Fale Conosco</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl tracking-tightest leading-[0.95]">Apresente a sua oportunidade</h2>
+        <p class="mt-6 text-base md:text-lg leading-relaxed text-bone/60">Conte o negócio que você quer estruturar, vender ou expandir. Avaliamos o cenário com sigilo e propomos o caminho mais seguro para concretizá-lo.</p>
+        <ul class="mt-8 space-y-3">
+          <li class="flex items-center gap-3 text-sm"><span class="h-px w-5 accent-bg"></span><span class="text-bone/70">Diagnóstico sem compromisso</span></li>
+          <li class="flex items-center gap-3 text-sm"><span class="h-px w-5 accent-bg"></span><span class="text-bone/70">Atendimento direto com um especialista</span></li>
+          <li class="flex items-center gap-3 text-sm"><span class="h-px w-5 accent-bg"></span><span class="text-bone/70">Confidencialidade garantida</span></li>
+        </ul>
+        <p class="mt-8 text-sm text-bone/60">Ou escreva diretamente para <a href="mailto:contato@grupovicentini.com" class="accent hover:underline">contato@grupovicentini.com</a>.</p>
+      </div>
+      <div class="lg:col-span-7 form-slot" data-subject="Vicentini Advisory — Intermediação"></div>
+    </div>
+  </div>
+
+  <footer class="bg-obsidian text-bone/40 py-8 border-t border-bone/10">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 flex flex-col md:flex-row justify-between gap-3 text-[11px] uppercase tracking-[0.2em]">
+      <span>© <span class="year"></span> Grupo Vicentini. Todos os direitos reservados.</span>
+      <span>Inteligência Tributária · Energia · Intermediação · Finanças</span>
+    </div>
+  </footer>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section data-page="setup" data-accent="athos" data-brand="shield">
+  <div class="relative bg-athosnavy text-bone overflow-hidden min-h-screen flex items-center">
+    <div class="absolute inset-0">
+      <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/fc606a8e795ec6b928d1a607bb4ce4d4_generated_image.png" alt="" class="w-full h-full object-cover opacity-40" />
+      <div class="absolute inset-0 bg-gradient-to-r from-athosnavy via-athosnavy/85 to-athosnavy/40"></div>
+    </div>
+    <div class="relative max-w-[1400px] mx-auto px-5 md:px-12 w-full pt-32 pb-24">
+      <span class="inline-block text-[11px] uppercase tracking-[0.3em] accent mb-8 border-b accent-border pb-2">Setup · Estrutura de Capital</span>
+      <h1 class="font-display font-light text-4xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tightest text-balance max-w-4xl">Previsibilidade financeira para o caixa da sua <span class="accent">operação.</span></h1>
+      <p class="mt-8 text-bone/60 text-base md:text-lg max-w-xl leading-relaxed">Conta Segura com valores segregados, máquina de cartões com antecipação D+1 e estruturação de capital. Do diagnóstico à governança, organizamos caixa, dívidas e investimentos para decidir com clareza.</p>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a href="#contato-setup" class="btn">Avaliação Gratuita
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+        </a>
+        <a href="https://wa.me/551992559155?text=Ol%C3%A1%2C%20gostaria%20de%20uma%20avalia%C3%A7%C3%A3o." target="_blank" rel="noreferrer" class="text-[12px] uppercase tracking-[0.2em] text-bone/60 link-line">Falar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-athosnavy text-bone py-20 md:py-24">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="max-w-2xl mb-14">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">O que fazemos</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl leading-[0.95] tracking-tightest">Previsibilidade financeira <span class="accent">começa aqui.</span></h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-px bg-bone/10 border border-bone/10">
+        <div class="bg-athosnavy p-8 md:p-10 hover:bg-athos/5 transition-colors">
+          <div class="flex items-baseline gap-4 flex-wrap"><span class="font-display text-2xl text-athos/70">01</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Conta Segura</h3><span class="text-[10px] uppercase tracking-[0.25em] accent border accent-border px-2 py-1">Novo</span></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Conta de pagamento com valores segregados: o caixa da empresa separado dos valores de terceiros, com PIX, TED e boletos em um só lugar.</p>
+        </div>
+        <div class="bg-athosnavy p-8 md:p-10 hover:bg-athos/5 transition-colors">
+          <div class="flex items-baseline gap-4 flex-wrap"><span class="font-display text-2xl text-athos/70">02</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Máquina de Cartões</h3><span class="text-[10px] uppercase tracking-[0.25em] accent border accent-border px-2 py-1">Novo</span></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Receba suas vendas com antecipação D+1: liquidez imediata para a operação e conciliação simples.</p>
+        </div>
+        <div class="bg-athosnavy p-8 md:p-10 hover:bg-athos/5 transition-colors">
+          <div class="flex items-baseline gap-4 flex-wrap"><span class="font-display text-2xl text-athos/70">03</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Diagnóstico Financeiro</h3></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Mapeamos fluxo de caixa, estrutura de capital e pontos de alavancagem para revelar onde o valor da operação está se perdendo.</p>
+        </div>
+        <div class="bg-athosnavy p-8 md:p-10 hover:bg-athos/5 transition-colors">
+          <div class="flex items-baseline gap-4 flex-wrap"><span class="font-display text-2xl text-athos/70">04</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Organização de Capital</h3></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Reorganizamos capital de giro, dívidas e investimentos para dar previsibilidade às decisões estratégicas.</p>
+        </div>
+        <div class="bg-athosnavy p-8 md:p-10 hover:bg-athos/5 transition-colors">
+          <div class="flex items-baseline gap-4 flex-wrap"><span class="font-display text-2xl text-athos/70">05</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Estruturação de Operações</h3></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Desenhamos a estrutura financeira adequada ao próximo movimento: crescimento, fusão, aquisição ou captação.</p>
+        </div>
+        <div class="bg-athosnavy p-8 md:p-10 hover:bg-athos/5 transition-colors">
+          <div class="flex items-baseline gap-4 flex-wrap"><span class="font-display text-2xl text-athos/70">06</span><h3 class="font-display font-light text-2xl md:text-3xl tracking-tightest">Governança e Controles</h3></div>
+          <p class="mt-5 text-bone/55 leading-relaxed">Controles e rituais de governança que dão ao gestor clareza sobre o caixa e segurança para decidir com método.</p>
+        </div>
+      </div>
+      <div class="mt-14 grid md:grid-cols-3 gap-8 border-t border-bone/10 pt-12">
+        <div><p class="font-display font-light text-3xl md:text-4xl accent tracking-tightest">D+1</p><p class="mt-3 text-bone/55 text-sm leading-relaxed">de antecipação das vendas no cartão, direto no caixa</p></div>
+        <div><p class="font-display font-light text-3xl md:text-4xl accent tracking-tightest">100%</p><p class="mt-3 text-bone/55 text-sm leading-relaxed">do caixa da empresa segregado dos valores de terceiros</p></div>
+        <div><p class="font-display font-light text-3xl md:text-4xl accent tracking-tightest">3 em 1</p><p class="mt-3 text-bone/55 text-sm leading-relaxed">PIX, TED e boletos na mesma conta</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-athosnavy text-bone py-20 md:py-32 border-t border-bone/10">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="max-w-2xl">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">Conta Segura · Você no comando</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-6xl leading-[0.95] tracking-tightest">Controle <span class="accent">100%</span> nas suas mãos.</h2>
+      </div>
+      <div class="mt-14 grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-bone/10 border border-bone/10">
+        <div class="bg-athosnavy p-8 md:p-10"><div class="flex items-center justify-between"><span class="font-display text-xl text-athos/70">01</span><svg class="w-5 h-5 text-athos/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M8 13h8 M8 17h5" /></svg></div><h3 class="mt-6 font-display font-light text-2xl tracking-tightest">Pagar contas</h3><p class="mt-4 text-bone/55 leading-relaxed">Quite água, luz, telefone, tributos e demais compromissos direto da conta, sem fila e sem burocracia.</p></div>
+        <div class="bg-athosnavy p-8 md:p-10"><div class="flex items-center justify-between"><span class="font-display text-xl text-athos/70">02</span><svg class="w-5 h-5 text-athos/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" /></svg></div><h3 class="mt-6 font-display font-light text-2xl tracking-tightest">Compras online</h3><p class="mt-4 text-bone/55 leading-relaxed">Use o saldo da conta para comprar na internet e pagar serviços digitais e fornecedores com o mesmo controle.</p></div>
+        <div class="bg-athosnavy p-8 md:p-10"><div class="flex items-center justify-between"><span class="font-display text-xl text-athos/70">03</span><svg class="w-5 h-5 text-athos/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg></div><h3 class="mt-6 font-display font-light text-2xl tracking-tightest">Enviar PIX</h3><p class="mt-4 text-bone/55 leading-relaxed">Transfira para qualquer chave PIX, a qualquer hora, com a agilidade que a rotina financeira exige.</p></div>
+        <div class="bg-athosnavy p-8 md:p-10"><div class="flex items-center justify-between"><span class="font-display text-xl text-athos/70">04</span><svg class="w-5 h-5 text-athos/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14" /></svg></div><h3 class="mt-6 font-display font-light text-2xl tracking-tightest">Emitir boletos</h3><p class="mt-4 text-bone/55 leading-relaxed">Gere boletos de cobrança para os seus clientes e receba os valores direto na conta da empresa.</p></div>
+        <div class="bg-athosnavy p-8 md:p-10"><div class="flex items-center justify-between"><span class="font-display text-xl text-athos/70">05</span><svg class="w-5 h-5 text-athos/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9" /></svg></div><h3 class="mt-6 font-display font-light text-2xl tracking-tightest">Pagar boletos</h3><p class="mt-4 text-bone/55 leading-relaxed">Quite fornecedores e despesas informando o código de barras, em poucos cliques.</p></div>
+        <div class="bg-athosnavy p-8 md:p-10"><div class="flex items-center justify-between"><span class="font-display text-xl text-athos/70">06</span><svg class="w-5 h-5 text-athos/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 16v-5M12 16V8M17 16v-3" /></svg></div><h3 class="mt-6 font-display font-light text-2xl tracking-tightest">Acompanhar tudo</h3><p class="mt-4 text-bone/55 leading-relaxed">Consulte entradas e saídas e mantenha cada movimentação sob controle em um só lugar.</p></div>
+      </div>
+      <div class="mt-10 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-athos/30 bg-athos/5 px-6 md:px-8 py-6">
+        <div class="flex items-center gap-4">
+          <svg class="w-8 h-8 text-athos shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4" /></svg>
+          <p class="text-bone/70">Gestão financeira com <strong class="text-bone">organização, transparência e autonomia</strong> — o caixa da empresa separado dos valores de terceiros.</p>
+        </div>
+        <a href="https://wa.me/551992559155?text=Ol%C3%A1%2C%20gostaria%20da%20apresenta%C3%A7%C3%A3o%20da%20Conta%20Segura." target="_blank" rel="noreferrer" class="btn shrink-0">Apresentação Conta Segura</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-athosnavy text-bone py-20 md:py-32 border-t border-bone/10 overflow-hidden">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div>
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">Liquidez para a operação</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-6xl leading-[0.95] tracking-tightest">Máquina de <span class="accent">Cartões</span></h2>
+        <p class="mt-7 text-base md:text-xl text-bone/60 leading-relaxed max-w-xl">Receba suas vendas com <strong class="font-semibold text-bone">antecipação D+1</strong>: o dinheiro da venda no dia seguinte, sustentando o giro da operação sem esperar o ciclo tradicional de repasse.</p>
+        <div class="mt-10 grid sm:grid-cols-3 gap-6 border-t border-bone/10 pt-8">
+          <div><h3 class="text-[11px] uppercase tracking-[0.3em] accent">Transparência</h3><p class="mt-3 text-sm text-bone/55 leading-relaxed">Clareza em cada movimentação.</p></div>
+          <div><h3 class="text-[11px] uppercase tracking-[0.3em] accent">Segurança</h3><p class="mt-3 text-sm text-bone/55 leading-relaxed">Tecnologia e conformidade.</p></div>
+          <div><h3 class="text-[11px] uppercase tracking-[0.3em] accent">Eficiência</h3><p class="mt-3 text-sm text-bone/55 leading-relaxed">Menos burocracia no dia a dia.</p></div>
+        </div>
+        <a href="https://wa.me/551992559155?text=Ol%C3%A1%2C%20gostaria%20de%20abrir%20minha%20Conta%20Segura." target="_blank" rel="noreferrer" class="btn mt-10">Abra sua Conta Segura</a>
+      </div>
+      <div class="relative">
+        <div class="absolute inset-0 -m-6 bg-athos/5 border border-athos/20 rounded-[3rem]"></div>
+        <div class="relative py-10">
+          <div class="mx-auto w-60 md:w-64 rounded-[2rem] border-4 border-athos bg-athosnavy p-5 shadow-2xl">
+            <div class="bg-athos text-athosnavy text-center text-xs font-bold tracking-[0.3em] py-3 rounded-lg">ATHOS PAY</div>
+            <div class="mt-4 bg-slate-200 rounded-lg px-4 py-6 text-center text-sm font-bold text-athosnavy">Digite o valor,<br />insira ou passe o cartão</div>
+            <div class="mt-5 grid grid-cols-3 gap-2">
+              <div class="h-4 rounded bg-white/10"></div><div class="h-4 rounded bg-white/10"></div><div class="h-4 rounded bg-white/10"></div>
+              <div class="h-4 rounded bg-white/10"></div><div class="h-4 rounded bg-white/10"></div><div class="h-4 rounded bg-white/10"></div>
+              <div class="h-4 rounded bg-white/10"></div><div class="h-4 rounded bg-white/10"></div><div class="h-4 rounded bg-white/10"></div>
+            </div>
+            <div class="h-20"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="contato-setup" class="bg-athosnavy text-bone py-20 md:py-32 border-t border-bone/10">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 grid lg:grid-cols-12 gap-12 lg:gap-20">
+      <div class="lg:col-span-5">
+        <span class="text-[11px] uppercase tracking-[0.3em] accent">Fale Conosco</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl tracking-tightest leading-[0.95]">Solicite o diagnóstico financeiro</h2>
+        <p class="mt-6 text-base md:text-lg leading-relaxed text-bone/60">Abra sua Conta Segura, conheça a máquina de cartões com antecipação D+1 e organize caixa, capital e governança com um plano claro para os próximos meses.</p>
+      </div>
+      <div class="lg:col-span-7 form-slot" data-subject="Setup — Estrutura de Capital"></div>
+    </div>
+  </div>
+
+  <footer class="bg-obsidian text-bone/40 py-8 border-t border-bone/10">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 flex flex-col md:flex-row justify-between gap-3 text-[11px] uppercase tracking-[0.2em]">
+      <span>© <span class="year"></span> Grupo Vicentini. Todos os direitos reservados.</span>
+      <span>Inteligência Tributária · Energia · Intermediação · Finanças</span>
+    </div>
+  </footer>
+</section>
+
+<!-- ============ CORPORATE ============ -->
+<section data-page="corporate" data-accent="corpgold" data-brand="corporate">
+  <div class="relative bg-corpnavy text-bone overflow-hidden min-h-screen flex items-center">
+    <img src="https://base44.app/api/apps/6acde9c1104d8e96c853c94b/files/mp/public/6acde9c1104d8e96c853c94b/b5f0e17502812d7bef7e56f62ad6506e_manchester-corporate-hero.png" alt="" class="absolute inset-0 h-full w-full object-cover" />
+    <div class="absolute inset-0 bg-gradient-to-r from-corpnavy/90 via-corpnavy/30 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-corpnavy via-transparent to-corpnavy/20"></div>
+    <div class="relative max-w-[1400px] mx-auto px-5 md:px-12 pt-36 pb-24 w-full">
+      <h1 class="font-display font-light text-4xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tightest text-balance max-w-4xl">
+        Seus <span class="font-bold text-corpgold">pagamentos</span><br />
+        suas <span class="font-bold text-corpgold">regras</span>,<br />
+        nossa <span class="font-bold text-corpgold">solução</span>.
+      </h1>
+      <p class="mt-7 text-[11px] md:text-[13px] uppercase tracking-[0.2em] text-bone/65">
+        <span class="font-semibold text-bone">Simples</span> para quem recebe. <span class="font-semibold text-bone">Seguro</span> para quem contrata.<br />
+        <span class="font-semibold text-bone">Inteligente</span> para o seu negócio.
+      </p>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a href="#quem-somos" class="btn">Conheça Agora
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="quem-somos" class="relative overflow-hidden bg-corpnavy text-bone py-20 md:py-36">
+    <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/1a33dbc3584391239cde09677785968a_generated_image.png" alt="" class="absolute inset-0 h-full w-full object-cover opacity-60" />
+    <div class="absolute inset-0 bg-gradient-to-r from-corpnavy via-corpnavy/85 to-corpnavy/80"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-corpnavy/75 via-corpnavy/25 to-corpnavy/90"></div>
+    <div class="relative max-w-[1400px] mx-auto px-5 md:px-12 grid lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="text-[11px] uppercase tracking-[0.3em] text-corpgold">Quem somos</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl tracking-tightest leading-[0.95]">Infraestrutura Financeira para <span class="font-bold text-corpgold">empresas modernas</span></h2>
+        <div class="mt-6 space-y-4 text-bone/60 text-base md:text-lg leading-relaxed">
+          <p>A Manchester conecta empresas e destinatários em uma única plataforma de distribuição financeira — do pedido ao comprovante, com regras claras e rastreabilidade em cada etapa.</p>
+          <p>Centralize ordens de pagamento, notas fiscais e comprovantes em um só ambiente, sem planilhas paralelas nem retrabalho.</p>
+          <p>Dashboards, relatórios e indicadores acompanham cada operação em tempo real, para decidir com base em dados.</p>
+        </div>
+      </div>
+      <div class="grid gap-3">
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-corpgold/30 bg-white/[0.03] px-5 py-5">
+          <div><p class="text-[15px] font-semibold tracking-tight">Cliente</p><p class="mt-1 text-[9px] uppercase tracking-[0.18em] text-corpgold/85">origem do recurso</p></div>
+          <svg class="w-5 h-5 text-corpgold" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" /></svg>
+        </div>
+        <div class="flex justify-center"><span class="h-7 w-px bg-gradient-to-b from-corpgold/20 to-corpgold/70"></span></div>
+        <div class="rounded-xl border border-corpgold bg-corpgold/5 px-5 py-7 text-center">
+          <svg class="mx-auto h-5 w-5 text-corpgold" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 10l9-7 9 7M5 10v10h14V10" /></svg>
+          <p class="mt-2.5 text-[15px] font-semibold tracking-tight text-corpgold">Manchester</p>
+          <p class="mt-1 text-[9px] uppercase tracking-[0.18em] text-bone/45">custódia e distribuição</p>
+        </div>
+        <div class="flex justify-center"><span class="h-7 w-px bg-gradient-to-b from-corpgold/20 to-corpgold/70"></span></div>
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-bone/15 bg-white/[0.03] px-5 py-5">
+          <div><p class="text-[15px] font-semibold tracking-tight">Destinatário</p><p class="mt-1 text-[9px] uppercase tracking-[0.18em] text-corpgold/85">recebe o pagamento</p></div>
+          <svg class="w-5 h-5 text-bone/50" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 3a4 4 0 100 8 4 4 0 000-8z" /></svg>
+        </div>
+        <p class="text-center text-[9px] uppercase tracking-[0.2em] text-bone/30">vários destinatários</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-corpgoldlight text-corpnavy py-20 md:py-28">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="max-w-4xl">
+        <span class="text-[11px] uppercase tracking-[0.3em] text-corpnavy/45">Gestão de pagamentos</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-6xl tracking-tightest leading-[0.95]">Viva o <span class="font-bold text-corpgold">Futuro</span> da Gestão de Pagamentos</h2>
+        <p class="mt-6 text-base md:text-lg leading-relaxed text-corpnavy/60">Centenas de pagamentos individuais reunidos em uma única nota fiscal. Contratos, comprovantes e documentos registrados, auditáveis e disponíveis a qualquer momento. Sua equipe e seus terceiros pagos com a praticidade e a segurança de uma operação estruturada.</p>
+      </div>
+      <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <article class="group flex flex-col overflow-hidden rounded-lg bg-corpnavy text-bone border border-corpnavy/20">
+          <div class="relative aspect-[4/3] overflow-hidden"><img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/2219814fe6feeabd9afb5a4a447f2151_pagamento-programado-calendario.png" alt="Pagamentos programados" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /><div class="absolute inset-0 bg-gradient-to-t from-corpnavy/80 via-transparent to-transparent"></div></div>
+          <div class="flex flex-1 flex-col px-6 py-7"><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Pagamentos programados</h3><p class="mt-3 text-sm leading-relaxed text-bone/60">Lotes agendados, datas definidas e aprovações registradas. A operação parte no momento certo, sem depender de lembretes.</p></div>
+        </article>
+        <article class="group flex flex-col overflow-hidden rounded-lg bg-corpnavy text-bone border border-corpnavy/20">
+          <div class="relative aspect-[4/3] overflow-hidden"><img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/c4a165aaa2b1fa75796f141bb30fb224_generated_image.png" alt="Rastreabilidade completa" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /><div class="absolute inset-0 bg-gradient-to-t from-corpnavy/80 via-transparent to-transparent"></div></div>
+          <div class="flex flex-1 flex-col px-6 py-7"><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Rastreabilidade completa</h3><p class="mt-3 text-sm leading-relaxed text-bone/60">Cada ordem, nota fiscal e comprovante percorre um caminho único e visível, do pedido à entrega, sem planilhas paralelas.</p></div>
+        </article>
+        <article class="group flex flex-col overflow-hidden rounded-lg bg-corpnavy text-bone border border-corpnavy/20">
+          <div class="relative aspect-[4/3] overflow-hidden"><img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/3539547689d1507fab0dd12d657b2bb4_generated_image.png" alt="Custo sob controle" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /><div class="absolute inset-0 bg-gradient-to-t from-corpnavy/80 via-transparent to-transparent"></div></div>
+          <div class="flex flex-1 flex-col px-6 py-7"><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Custo sob controle</h3><p class="mt-3 text-sm leading-relaxed text-bone/60">Menos retrabalho manual, menos falhas previsíveis e um custo por pagamento que a empresa consegue planejar.</p></div>
+        </article>
+        <article class="group flex flex-col overflow-hidden rounded-lg bg-corpnavy text-bone border border-corpnavy/20">
+          <div class="relative aspect-[4/3] overflow-hidden"><img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/7dc13b471fc5bb40597bd0c4e4b6bd1d_generated_image.png" alt="Experiência impecável" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /><div class="absolute inset-0 bg-gradient-to-t from-corpnavy/80 via-transparent to-transparent"></div></div>
+          <div class="flex flex-1 flex-col px-6 py-7"><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Experiência impecável</h3><p class="mt-3 text-sm leading-relaxed text-bone/60">Interface clara para quem opera e recebimento simples para quem recebe, do primeiro aviso ao comprovante.</p></div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-corpnavy text-bone py-16 md:py-20">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <span class="text-[11px] uppercase tracking-[0.3em] text-corpgold">Entrega de valor</span>
+      <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl tracking-tightest leading-[0.95] max-w-3xl"><span class="font-bold text-corpgold">Soluções Inteligentes</span> para múltiplos cenários.</h2>
+
+      <div class="mt-12 relative w-full bg-corpnavy border border-corpgold/15 rounded-2xl px-5 md:px-10 py-12 md:py-20 overflow-hidden">
+        <div class="relative grid lg:grid-cols-[1fr_auto_1fr] items-center gap-10 lg:gap-16">
+          <div class="order-2 lg:order-1 flex flex-col gap-6">
+            <p class="text-left lg:text-right text-[13px] md:text-sm leading-relaxed text-bone/75 border-b border-corpgold/40 pb-5">Compras presenciais na rede credenciada, conforme saldo e aceitação da bandeira.</p>
+            <p class="text-left lg:text-right text-[13px] md:text-sm leading-relaxed text-bone/75 border-b border-corpgold/40 pb-5">Compras online em estabelecimentos compatíveis, limitadas ao saldo disponível.</p>
+            <p class="text-left lg:text-right text-[13px] md:text-sm leading-relaxed text-bone/75 border-b border-corpgold/40 pb-5">Transferência do saldo para conta bancária cadastrada, conforme regras da plataforma.</p>
+          </div>
+          <div class="order-1 lg:order-2 flex flex-col items-center gap-5">
+            <p class="text-center font-display font-light text-lg md:text-xl tracking-tightest text-corpgold">Cartão Internacional Manchester VISA</p>
+            <div class="relative">
+              <div class="pointer-events-none absolute -inset-10 rounded-full bg-corpgold/10 blur-[60px]"></div>
+              <img src="https://base44.app/api/apps/6acde9c1104d8e96c853c94b/files/mp/public/6acde9c1104d8e96c853c94b/86bc7ff9ffeac465191431edf2bfc8dc_cartao-manchester-visa.png" alt="Cartão internacional Manchester VISA" class="relative w-[260px] md:w-[340px] aspect-[1.586/1] object-contain drop-shadow-[0_35px_55px_rgba(0,0,0,0.6)]" />
+            </div>
+            <div class="flex gap-3">
+              <span class="px-5 py-1.5 rounded-full border border-corpgold text-corpgold text-xs">Físico</span>
+              <span class="px-5 py-1.5 rounded-full border border-bone/20 text-bone/80 text-xs">Digital</span>
+            </div>
+          </div>
+          <div class="order-3 flex flex-col gap-6">
+            <p class="text-left text-[13px] md:text-sm leading-relaxed text-bone/75 border-b border-corpgold/40 pb-5">Saques em dinheiro no Banco24Horas.</p>
+            <p class="text-left text-[13px] md:text-sm leading-relaxed text-bone/75 border-b border-corpgold/40 pb-5">Recarga de celular.</p>
+            <p class="text-left text-[13px] md:text-sm leading-relaxed text-bone/75 border-b border-corpgold/40 pb-5">Aplicativo digital para consultar saldo, fazer transferências e pagar contas.</p>
+          </div>
+        </div>
+        <p class="mt-12 text-center text-[10px] uppercase tracking-[0.35em] text-bone/25">Manchester · VISA</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-corpgoldlight text-corpnavy py-20 md:py-28">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+      <div class="max-w-3xl">
+        <span class="text-[11px] uppercase tracking-[0.3em] text-corpnavy/45">Aplicabilidade</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-6xl tracking-tightest leading-[0.95]">Todos os Pagamentos numa <span class="font-bold text-corpgold">operação sólida</span>.</h2>
+        <p class="mt-6 text-base md:text-lg leading-relaxed text-corpnavy/60">Da premiação individual ao lote de pagamentos programados, a mesma estrutura sustenta decisões, comprovantes e auditoria. Cada frente da empresa opera com regras próprias, sob um único padrão de controle.</p>
+      </div>
+      <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="relative flex flex-col overflow-hidden rounded-lg border border-corpgold/20 bg-gradient-to-br from-[hsl(222_28%_22%)] via-[hsl(222_42%_12%)] to-[hsl(222_48%_7%)] px-6 py-8 text-bone"><span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/60 to-transparent"></span><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Premiações por Desempenho</h3><span class="mt-4 h-px w-8 bg-corpgold/50"></span><p class="mt-4 text-[13px] leading-relaxed text-bone/60">Resultados reconhecidos com valores creditados direto no cartão do colaborador.</p></div>
+        <div class="relative flex flex-col overflow-hidden rounded-lg border border-corpgold/20 bg-gradient-to-br from-[hsl(222_28%_22%)] via-[hsl(222_42%_12%)] to-[hsl(222_48%_7%)] px-6 py-8 text-bone"><span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/60 to-transparent"></span><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Bonificações</h3><span class="mt-4 h-px w-8 bg-corpgold/50"></span><p class="mt-4 text-[13px] leading-relaxed text-bone/60">Variáveis pagas de forma recorrente, com regras definidas e comprovante emitido.</p></div>
+        <div class="relative flex flex-col overflow-hidden rounded-lg border border-corpgold/20 bg-gradient-to-br from-[hsl(222_28%_22%)] via-[hsl(222_42%_12%)] to-[hsl(222_48%_7%)] px-6 py-8 text-bone"><span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/60 to-transparent"></span><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Ajudas de Custo</h3><span class="mt-4 h-px w-8 bg-corpgold/50"></span><p class="mt-4 text-[13px] leading-relaxed text-bone/60">Transporte, alimentação e home office reunidos em um único crédito mensal.</p></div>
+        <div class="relative flex flex-col overflow-hidden rounded-lg border border-corpgold/20 bg-gradient-to-br from-[hsl(222_28%_22%)] via-[hsl(222_42%_12%)] to-[hsl(222_48%_7%)] px-6 py-8 text-bone"><span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/60 to-transparent"></span><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Reembolsos</h3><span class="mt-4 h-px w-8 bg-corpgold/50"></span><p class="mt-4 text-[13px] leading-relaxed text-bone/60">Despesas aprovadas devolvidas sem planilhas, com histórico e rastreio completos.</p></div>
+        <div class="relative flex flex-col overflow-hidden rounded-lg border border-corpgold/20 bg-gradient-to-br from-[hsl(222_28%_22%)] via-[hsl(222_42%_12%)] to-[hsl(222_48%_7%)] px-6 py-8 text-bone"><span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/60 to-transparent"></span><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Cartão de Crédito Corporativo</h3><span class="mt-4 h-px w-8 bg-corpgold/50"></span><p class="mt-4 text-[13px] leading-relaxed text-bone/60">Cartão internacional VISA para as despesas da empresa, com limite por centro de custo.</p></div>
+        <div class="relative flex flex-col overflow-hidden rounded-lg border border-corpgold/20 bg-gradient-to-br from-[hsl(222_28%_22%)] via-[hsl(222_42%_12%)] to-[hsl(222_48%_7%)] px-6 py-8 text-bone"><span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/60 to-transparent"></span><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Pagamentos Programados</h3><span class="mt-4 h-px w-8 bg-corpgold/50"></span><p class="mt-4 text-[13px] leading-relaxed text-bone/60">Lotes agendados e aprovados que partem no dia certo, sem intervenção manual.</p></div>
+        <div class="relative flex flex-col overflow-hidden rounded-lg border border-corpgold/20 bg-gradient-to-br from-[hsl(222_28%_22%)] via-[hsl(222_42%_12%)] to-[hsl(222_48%_7%)] px-6 py-8 text-bone"><span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/60 to-transparent"></span><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Benefícios Corporativos</h3><span class="mt-4 h-px w-8 bg-corpgold/50"></span><p class="mt-4 text-[13px] leading-relaxed text-bone/60">Metas, premiações e pacotes de benefícios administrados em uma única conta.</p><span class="mt-auto pt-5 text-[9px] uppercase tracking-[0.3em] text-corpgold/80">Em breve</span></div>
+        <div class="relative flex flex-col overflow-hidden rounded-lg border border-corpgold/20 bg-gradient-to-br from-[hsl(222_28%_22%)] via-[hsl(222_42%_12%)] to-[hsl(222_48%_7%)] px-6 py-8 text-bone"><span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-corpgold/60 to-transparent"></span><h3 class="font-display font-light text-xl tracking-tightest leading-snug">Cartões Crypto</h3><span class="mt-4 h-px w-8 bg-corpgold/50"></span><p class="mt-4 text-[13px] leading-relaxed text-bone/60">Ativos digitais sob a mesma governança e os mesmos controles dos demais cartões.</p><span class="mt-auto pt-5 text-[9px] uppercase tracking-[0.3em] text-corpgold/80">Em breve</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="contato-corporate" class="bg-corpnavy text-bone py-20 md:py-32">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 grid lg:grid-cols-12 gap-12 lg:gap-20">
+      <div class="lg:col-span-5">
+        <span class="text-[11px] uppercase tracking-[0.3em] text-corpgold">Fale Conosco</span>
+        <h2 class="mt-6 font-display font-light text-3xl sm:text-4xl md:text-5xl tracking-tightest leading-[0.95]">O próximo padrão da sua operação de pagamentos começa numa conversa.</h2>
+        <p class="mt-6 text-base md:text-lg leading-relaxed text-bone/60">Toda operação revela oportunidades: menos etapas manuais, mais controle e a mesma confiança em cada pagamento. Conte como a sua funciona hoje e receba uma leitura precisa do que pode ser simplificado.</p>
+      </div>
+      <div class="lg:col-span-7 form-slot" data-subject="Corporate — Pagamentos Corporativos"></div>
+    </div>
+  </div>
+
+  <footer class="bg-obsidian text-bone">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-12 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div>
+        <img src="https://base44.app/api/apps/6acde9c1104d8e96c853c94b/files/mp/public/6acde9c1104d8e96c853c94b/d2d914af1705c62cb5e16c56de6c4364_manchester-corporate-logo.png" alt="Manchester Corporate" class="h-9 w-auto" />
+        <p class="mt-5 text-[13px] leading-relaxed text-bone/50">Infraestrutura financeira para empresas modernas. Pagamentos, cartões e tesouraria sob um único padrão de controle.</p>
+      </div>
+      <div>
+        <p class="text-[10px] uppercase tracking-[0.3em] text-corpgold">Navegação</p>
+        <ul class="mt-4 space-y-2 text-[13px] text-bone/60">
+          <li><a href="#/grupo" class="hover:text-corpgold transition-colors">Grupo</a></li>
+          <li><a href="#/intermediacao" class="hover:text-corpgold transition-colors">Intermediação</a></li>
+          <li><a href="#/tributaria" class="hover:text-corpgold transition-colors">Tributária</a></li>
+          <li><a href="#/energia" class="hover:text-corpgold transition-colors">Energia</a></li>
+          <li><a href="#/setup" class="hover:text-corpgold transition-colors">Setup</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-[10px] uppercase tracking-[0.3em] text-corpgold">Contato</p>
+        <ul class="mt-4 space-y-2 text-[13px] text-bone/60">
+          <li><a href="mailto:contato@manchesterpay.com.br" class="hover:text-corpgold transition-colors">contato@manchesterpay.com.br</a></li>
+          <li><a href="https://wa.me/551992559155" target="_blank" rel="noreferrer" class="hover:text-corpgold transition-colors">(19) 99255-9155</a></li>
+          <li><a href="https://manchester-corporate.gilson-cdb.workers.dev/" target="_blank" rel="noreferrer" class="hover:text-corpgold transition-colors">Acessar Plataforma</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-[10px] uppercase tracking-[0.3em] text-corpgold">Social</p>
+        <div class="mt-4 flex items-center gap-4 text-bone/50">
+          <a href="https://www.linkedin.com/company/manchester-corporate/home/?viewAsMember=true" target="_blank" rel="noreferrer" aria-label="LinkedIn" class="hover:text-corpgold transition-colors"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-.9 1.8-1.9 3.6-1.9 3.9 0 4.6 2.5 4.6 5.7V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9z" /></svg></a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" class="hover:text-corpgold transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-bone/10">
+      <div class="max-w-[1400px] mx-auto px-5 md:px-12 py-6 flex flex-col md:flex-row justify-between gap-3 text-[10px] uppercase tracking-[0.2em] text-bone/35">
+        <span>© <span class="year"></span> Manchester Corporate. Todos os direitos reservados.</span>
+        <span>Pagamentos Corporativos · Infraestrutura Financeira</span>
+      </div>
+    </div>
+  </footer>
+</section>
+
+</main>
+
+<script>
+/* ============================================================
+   Dicionário de idiomas (PT → EN / IT)
+   ============================================================ */
+const T = {
+  en: {
+    Grupo: "Group",
+    Intermediação: "Intermediation",
+    Corporate: "Corporate",
+    Tributária: "Tax",
+    Energia: "Energy",
+    Setup: "Setup",
+    "Fale Conosco": "Contact Us",
+    "Falar no WhatsApp": "Talk on WhatsApp",
+    "Falar com um especialista": "Talk to a specialist",
+    "Alguns clientes atendidos": "Selected clients",
+    "Grupo Vicentini": "Vicentini Group",
+    "Grupo Vicentini. Todos os direitos reservados.": "Vicentini Group. All rights reserved.",
+    "Manchester Corporate. Todos os direitos reservados.": "Manchester Corporate. All rights reserved.",
+    "Inteligência Tributária · Energia · Intermediação · Finanças": "Tax Intelligence · Energy · Intermediation · Finance",
+    "Pagamentos Corporativos · Infraestrutura Financeira": "Corporate Payments · Financial Infrastructure",
+    "Reduzimos custos, estruturamos capital e": "We reduce costs, structure capital and",
+    "abrimos mercados": "open markets",
+    "A inteligência estratégica para o crescimento do seu negócio.": "The strategic intelligence behind your business growth.",
+    "Reunimos conhecimento, experiência e soluções integradas para ajudar sua empresa a reduzir custos, proteger sua rentabilidade e aproveitar oportunidades de crescimento com segurança, eficiência e previsibilidade.": "We bring together knowledge, experience and integrated solutions to help your company cut costs, protect profitability and seize growth opportunities with confidence, efficiency and predictability.",
+    "Conheça as soluções": "Explore the solutions",
+    "Nossa Entrega de Valor": "Our Value Delivery",
+    "Soluções Empresariais Estratégicas": "Strategic Business Solutions",
+    "Selecione uma frente de atuação para conhecer a solução do grupo": "Select a practice area to explore the group's solution",
+    RH: "HR",
+    "Energia & Insumos": "Energy & Inputs",
+    "Estrutura de Capital": "Capital Structure",
+    "Em breve": "Coming soon",
+    "Novas soluções": "New solutions",
+    "Patrick Nunes & Advogados": "Patrick Nunes & Attorneys",
+    "Estruturação de capital humano: recrutamento, seleção e gestão de pessoas para formar equipes à altura da sua operação.": "Human capital structuring: recruitment, selection and people management to build teams that match your operation.",
+    "Economia mensurável em energia elétrica, gás, iluminação e refrigeração, com diagnóstico técnico de cada insumo da operação.": "Measurable savings in electricity, gas, lighting and refrigeration, with a technical assessment of every input in the operation.",
+    "Inteligência tributária que recupera caixa, reduz a carga de impostos e protege margens diante da reforma tributária.": "Tax intelligence that recovers cash, reduces the tax burden and protects margins ahead of the tax reform.",
+    "Intermediação de negócios e assessoria em M&A: conexões qualificadas, negociação conduzida de ponta a ponta e operações estruturadas com segurança.": "Business intermediation and M&A advisory: qualified connections, end-to-end negotiation and safely structured deals.",
+    "Cartão corporativo pré-pago, pagamentos programados e tesouraria inteligente para controle financeiro, governança e mobilidade global.": "Prepaid corporate card, scheduled payments and smart treasury for financial control, governance and global mobility.",
+    "Conta Segura com valores segregados, máquina de cartões com antecipação D+1 e estruturação de capital para decisões com previsibilidade.": "Secure Account with segregated funds, card machine with next-day settlement and capital structuring for predictable decisions.",
+    "Novas frentes de atuação em preparação para ampliar a entrega de valor do grupo às empresas que caminham conosco.": "New practice areas in preparation to expand the value the group delivers to the companies that walk with us.",
+    "Conheça a solução": "Explore the solution",
+    "O próximo passo do seu negócio começa por uma boa leitura do cenário.": "Your business's next step starts with a clear reading of the landscape.",
+    "Cada empresa chega ao grupo por um caminho diferente. Conte o seu cenário em poucas linhas e receba a análise de um especialista: método, discrição e foco em resultado, sem compromisso.": "Every company reaches the group by a different path. Describe your scenario in a few lines and receive a specialist's analysis: method, discretion and focus on results, with no obligation.",
+    "Nome completo": "Full name",
+    Empresa: "Company",
+    "E-mail": "Email",
+    "Telefone / WhatsApp": "Phone / WhatsApp",
+    Mensagem: "Message",
+    "Descreva o seu desafio em poucas linhas.": "Describe your challenge in a few lines.",
+    "Enviar solicitação": "Send request",
+    "Solicitação enviada.": "Request sent.",
+    "Abrimos o WhatsApp para concluir o envio. Em breve entraremos em contato.": "We opened WhatsApp so you can complete the submission. We will be in touch shortly.",
+    "Inteligência Tributária": "Tax Intelligence",
+    "Recuperamos caixa e protegemos margens com estratégia tributária.": "We recover cash and protect margins through tax strategy.",
+    "Um escritório de advocacia tributária que transforma o custo fiscal em vantagem competitiva — reduzindo impostos, negociando passivos e devolvendo dinheiro ao caixa da sua empresa.": "A tax law firm that turns tax cost into competitive advantage — reducing taxes, renegotiating liabilities and returning cash to your company.",
+    "Avaliação Gratuita": "Free Assessment",
+    "Conheça os serviços": "Explore the services",
+    "Matriz Fiscal": "Tax Matrix",
+    "Tributo não é custo. É variável sob gestão.": "Tax is not a cost. It is a variable under management.",
+    "Cada serviço abaixo é uma frente de inteligência tributária pensada para devolver dinheiro ao caixa e blindar a operação da sua empresa contra riscos fiscais.": "Each service below is a tax intelligence practice designed to return cash to your business and shield your operation from tax risk.",
+    "Recuperação de Impostos": "Tax Recovery",
+    "Identificamos e recuperamos tributos pagos indevidamente nos últimos 60 meses, restituindo ou compensando créditos junto à Receita Federal.": "We identify and recover taxes paid unduly over the last 60 months, restituting or offsetting credits with the Federal Revenue.",
+    "Gestão de Passivos Fiscais": "Tax Liability Management",
+    "Estratégias de compensação e parcelamento que reduzem juros e multas e renegociam dívidas com o Estado nas melhores condições.": "Offset and installment strategies that reduce interest and penalties and renegotiate government debts on the best terms.",
+    "Planejamento Tributário": "Tax Planning",
+    "Estruturação legal para que sua empresa pague o menor tributo permitido por lei, liberando caixa e protegendo a margem de lucro.": "Legal structuring so your company pays the lowest tax allowed by law, freeing cash and protecting profit margins.",
+    "Consultoria Tributária": "Tax Advisory",
+    "Resolução do dia a dia fiscal: aproveitamento de benefícios, prevenção de passivos e segurança nas operações correntes.": "Day-to-day tax support: use of benefits, liability prevention and confidence in routine operations.",
+    Precatórios: "Judicial Credits",
+    "Avaliação, compra e negociação de créditos judiciais, transformando direitos em liquidez previsível para a sua empresa.": "Assessment, purchase and negotiation of judicial credits, turning rights into predictable liquidity.",
+    "Reforma Tributária": "Tax Reform",
+    "Adaptação estratégica ao novo regime tributário, mapeando impactos e oportunidades antes que elas se tornem passivos.": "Strategic adaptation to the new tax regime, mapping impacts and opportunities before they become liabilities.",
+    "Atendemos Simples Nacional, Lucro Presumido e Lucro Real.": "We serve companies under Simples Nacional, Lucro Presumido and Lucro Real.",
+    "Solicite um diagnóstico": "Request an assessment",
+    "O Escritório": "The Firm",
+    "Arquitetura fiscal construída para devolver caixa à sua empresa.": "A tax architecture built to return cash to your company.",
+    Missão: "Mission",
+    "Entregar soluções tributárias que reduzem custo, aumentam margem e elevam o caixa — com qualidade, pontualidade e segurança jurídica.": "To deliver tax solutions that reduce cost, increase margin and raise cash — with quality, punctuality and legal certainty.",
+    Visão: "Vision",
+    "Ser a referência em inteligência tributária, unindo tecnologia e capacitação colaborativa para os melhores resultados dos nossos clientes.": "To be the reference in tax intelligence, combining technology and collaborative expertise for the best client results.",
+    Valores: "Values",
+    "Ética e transparência em cada projeto. Disciplina, pontualidade e compromisso com a entrega de resultado sólido e sustentável.": "Ethics and transparency in every project. Discipline, punctuality and commitment to solid, sustainable results.",
+    "Os Estrategistas": "The Strategists",
+    "A inteligência por trás de cada decisão fiscal.": "The intelligence behind every tax decision.",
+    "Sócio Fundador — Direção Jurídica & Planejamento Tributário": "Founding Partner — Legal Direction & Tax Planning",
+    "Relacionamento com Clientes & Entrega de Soluções Estratégicas": "Client Relations & Strategic Solution Delivery",
+    "Inteligência Tributária · Planejamento Estratégico": "Tax Intelligence · Strategic Planning",
+    "Planejamento Estratégico": "Strategic Planning",
+    "Blindagem Fiscal": "Tax Shielding",
+    "Negociações Comerciais": "Commercial Negotiations",
+    "Execução Estratégica": "Strategic Execution",
+    "Recuperação de Impostos": "Tax Recovery",
+    "Solicite sua avaliação tributária gratuita": "Request your free tax assessment",
+    "Descubra quanto caixa sua empresa pode recuperar e como blindar suas margens com a reforma tributária.": "Discover how much cash your company can recover and how to protect your margins through the tax reform.",
+    "EngNext · Energia & Insumos": "EngNext · Energy & Inputs",
+    "Reduzimos o custo dos insumos que movem a sua": "We reduce the cost of the inputs that move your",
+    "operação.": "operation.",
+    "A EngNext reduz os custos de energia elétrica, gás, iluminação e refrigeração. Diagnosticamos cada insumo da sua planta e entregamos economia mensurável, com transparência contratual e sem interromper a produção.": "EngNext reduces the costs of electricity, gas, lighting and refrigeration. We assess every input in your plant and deliver measurable savings, with contractual transparency and no production downtime.",
+    "O que fazemos": "What we do",
+    "Cada insumo, uma estratégia de economia.": "Every input, a savings strategy.",
+    "Energia Elétrica": "Electricity",
+    "Gestão e otimização do custo de energia elétrica: análise de demanda, escolha do enquadramento tarifário e migração ao mercado livre com segurança.": "Management and optimization of electricity costs: demand analysis, tariff structure selection and safe migration to the free market.",
+    "Gás Natural": "Natural Gas",
+    "Renegociação contratual, gestão de fornecimento e compra estruturada para reduzir o custo do gás natural sem comprometer a continuidade.": "Contract renegotiation, supply management and structured purchasing to lower natural gas costs without compromising continuity.",
+    Iluminação: "Lighting",
+    "Modernização da iluminação industrial e comercial com eficiência energética, reduzindo consumo e custo operacional sem perder produtividade.": "Modernization of industrial and commercial lighting with energy efficiency, cutting consumption and operating costs without losing productivity.",
+    Refrigeração: "Refrigeration",
+    "Diagnóstico e otimização de sistemas de refrigeração e climatização, eliminando desperdício e protegendo a margem da operação.": "Assessment and optimization of refrigeration and HVAC systems, eliminating waste and protecting operating margins.",
+    "até 100%": "up to 100%",
+    "de flexibilidade contratual no mercado livre de energia": "of contractual flexibility in the free energy market",
+    "faturas a partir de R$ 500/mês já elegíveis ao diagnóstico": "bills from R$ 500/month already eligible for the assessment",
+    "4 frentes": "4 fronts",
+    "energia, gás, iluminação e refrigeração em um só diagnóstico": "energy, gas, lighting and refrigeration in one assessment",
+    "Diagnóstico de Insumos": "Input Assessment",
+    "Solicite a análise da sua operação": "Request an analysis of your operation",
+    "Envie os dados da sua operação e receba um diagnóstico executivo do potencial de economia da sua planta. Devolutiva em até 3 dias úteis.": "Send your operation data and receive an executive assessment of your plant's savings potential. Feedback within 3 business days.",
+    "· Energia elétrica, gás, iluminação e refrigeração": "· Electricity, gas, lighting and refrigeration",
+    "· Economia mensurável, transparente e contratualmente garantida": "· Measurable, transparent and contractually guaranteed savings",
+    "· Análise sem compromisso e sem interrupção da produção": "· Analysis with no obligation and no production downtime",
+    "Vicentini Advisory · Intermediação de Negócios": "Vicentini Advisory · Business Intermediation",
+    "Conectamos empresas às": "We connect companies to",
+    "oportunidades certas.": "the right opportunities.",
+    "A Vicentini Advisory atua na intermediação de negócios e em assessoria estratégica, aproximando empresas, compradores e investidores para transformar boas oportunidades em operações concluídas.": "Vicentini Advisory works in business intermediation and strategic advisory, bringing companies, buyers and investors together to turn good opportunities into completed deals.",
+    "Nossa atuação": "Our practice",
+    "Relacionamento como ativo. Negócio como resultado.": "Relationships as an asset. Deals as the result.",
+    "Intermediação de Negócios": "Business Intermediation",
+    "Aproximamos empresas de compradores, fornecedores e investidores em múltiplos setores da indústria, conduzindo a negociação de ponta a ponta com discrição e critério.": "We bring companies together with buyers, suppliers and investors across industries, leading the negotiation end to end with discretion and judgement.",
+    "M&A · Fusões e Aquisições": "M&A · Mergers and Acquisitions",
+    "Assessoria em fusões e aquisições, da prospecção ao fechamento: avaliação de ativos, desenho da operação e estruturação segura da transação.": "Mergers and acquisitions advisory, from prospecting to closing: asset valuation, deal design and safe transaction structuring.",
+    "Consultoria Estratégica": "Strategic Advisory",
+    "Diagnóstico de oportunidades, desenho de operações e abertura de canais para acelerar o crescimento com decisões bem fundamentadas.": "Opportunity assessment, deal design and channel development to accelerate growth with well-founded decisions.",
+    "Originação de Oportunidades": "Opportunity Origination",
+    "Mapeamos ativos, contratos e negócios com potencial de geração de valor e apresentamos o caminho mais curto para concretizá-los.": "We map assets, contracts and businesses with value-generation potential and present the shortest path to realize them.",
+    "Apresente a sua oportunidade": "Present your opportunity",
+    "Conte o negócio que você quer estruturar, vender ou expandir. Avaliamos o cenário com sigilo e propomos o caminho mais seguro para concretizá-lo.": "Tell us about the deal you want to structure, sell or expand. We assess the scenario in confidence and propose the safest path to close it.",
+    "Diagnóstico sem compromisso": "Assessment with no obligation",
+    "Atendimento direto com um especialista": "Direct contact with a specialist",
+    "Confidencialidade garantida": "Guaranteed confidentiality",
+    "Setup · Estrutura de Capital": "Setup · Capital Structure",
+    "Previsibilidade financeira para o caixa da sua": "Financial predictability for your operation's",
+    "Conta Segura com valores segregados, máquina de cartões com antecipação D+1 e estruturação de capital. Do diagnóstico à governança, organizamos caixa, dívidas e investimentos para decidir com clareza.": "Secure Account with segregated funds, card machine with next-day settlement and capital structuring. From assessment to governance, we organize cash, debt and investments so you decide with clarity.",
+    "Previsibilidade financeira": "Financial predictability",
+    "começa aqui.": "starts here.",
+    "Conta Segura": "Secure Account",
+    Novo: "New",
+    "Máquina de Cartões": "Card Machine",
+    "Receba suas vendas com antecipação D+1: liquidez imediata para a operação e conciliação simples.": "Receive your sales with next-day settlement: immediate liquidity for the operation and simple reconciliation.",
+    "Diagnóstico Financeiro": "Financial Assessment",
+    "Mapeamos fluxo de caixa, estrutura de capital e pontos de alavancagem para revelar onde o valor da operação está se perdendo.": "We map cash flow, capital structure and leverage points to reveal where the operation's value is being lost.",
+    "Organização de Capital": "Capital Organization",
+    "Reorganizamos capital de giro, dívidas e investimentos para dar previsibilidade às decisões estratégicas.": "We reorganize working capital, debt and investments to give strategic decisions predictability.",
+    "Estruturação de Operações": "Deal Structuring",
+    "Desenhamos a estrutura financeira adequada ao próximo movimento: crescimento, fusão, aquisição ou captação.": "We design the financial structure for your next move: growth, merger, acquisition or fundraising.",
+    "Governança e Controles": "Governance and Controls",
+    "Controles e rituais de governança que dão ao gestor clareza sobre o caixa e segurança para decidir com método.": "Controls and governance routines that give managers clarity on cash and confidence to decide with method.",
+    "D+1": "D+1",
+    "de antecipação das vendas no cartão, direto no caixa": "settlement of card sales, straight into your cash",
+    "100%": "100%",
+    "do caixa da empresa segregado dos valores de terceiros": "of company cash segregated from third-party funds",
+    "3 em 1": "3 in 1",
+    "PIX, TED e boletos na mesma conta": "PIX, transfers and bank slips in one account",
+    "Conta Segura · Você no comando": "Secure Account · You in control",
+    "Controle": "Control",
+    "nas suas mãos.": "in your hands.",
+    "Pagar contas": "Pay bills",
+    "Quite água, luz, telefone, tributos e demais compromissos direto da conta, sem fila e sem burocracia.": "Pay water, electricity, phone, taxes and other commitments straight from the account, with no queues and no red tape.",
+    "Compras online": "Online purchases",
+    "Use o saldo da conta para comprar na internet e pagar serviços digitais e fornecedores com o mesmo controle.": "Use the account balance to shop online and pay digital services and suppliers with the same control.",
+    "Enviar PIX": "Send PIX",
+    "Transfira para qualquer chave PIX, a qualquer hora, com a agilidade que a rotina financeira exige.": "Transfer to any PIX key, at any time, with the speed your financial routine demands.",
+    "Emitir boletos": "Issue bank slips",
+    "Gere boletos de cobrança para os seus clientes e receba os valores direto na conta da empresa.": "Generate collection slips for your clients and receive the funds directly in the company account.",
+    "Pagar boletos": "Pay bank slips",
+    "Quite fornecedores e despesas informando o código de barras, em poucos cliques.": "Settle suppliers and expenses by entering the barcode, in a few clicks.",
+    "Acompanhar tudo": "Track everything",
+    "Consulte entradas e saídas e mantenha cada movimentação sob controle em um só lugar.": "Check inflows and outflows and keep every movement under control in one place.",
+    "Gestão financeira com": "Financial management with",
+    "organização, transparência e autonomia": "organization, transparency and autonomy",
+    "— o caixa da empresa separado dos valores de terceiros.": "— company cash kept apart from third-party funds.",
+    "Apresentação Conta Segura": "Secure Account Presentation",
+    "Liquidez para a operação": "Liquidity for the operation",
+    "Máquina de": "Card",
+    "Receba suas vendas com": "Receive your sales with",
+    "antecipação D+1": "next-day settlement",
+    ": o dinheiro da venda no dia seguinte, sustentando o giro da operação sem esperar o ciclo tradicional de repasse.": ": the sale money the next day, sustaining working capital without waiting for the traditional settlement cycle.",
+    Transparência: "Transparency",
+    "Clareza em cada movimentação.": "Clarity in every movement.",
+    Segurança: "Security",
+    "Tecnologia e conformidade.": "Technology and compliance.",
+    Eficiência: "Efficiency",
+    "Menos burocracia no dia a dia.": "Less red tape every day.",
+    "Abra sua Conta Segura": "Open your Secure Account",
+    "Solicite o diagnóstico financeiro": "Request your financial assessment",
+    "Abra sua Conta Segura, conheça a máquina de cartões com antecipação D+1 e organize caixa, capital e governança com um plano claro para os próximos meses.": "Open your Secure Account, discover the card machine with next-day settlement and organize cash, capital and governance with a clear plan for the coming months.",
+    "Seus": "Your",
+    pagamentos: "payments",
+    suas: "your",
+    regras: "rules",
+    nossa: "our",
+    solução: "solution",
+    "Simples": "Simple",
+    "para quem recebe.": "for those who receive.",
+    "Seguro": "Secure",
+    "para quem contrata.": "for those who hire.",
+    "Inteligente": "Smart",
+    "para o seu negócio.": "for your business.",
+    "Conheça Agora": "Discover Now",
+    "Quem somos": "Who we are",
+    "Infraestrutura Financeira para": "Financial Infrastructure for",
+    "empresas modernas": "modern companies",
+    "A Manchester conecta empresas e destinatários em uma única plataforma de distribuição financeira — do pedido ao comprovante, com regras claras e rastreabilidade em cada etapa.": "Manchester connects companies and recipients on a single financial distribution platform — from order to receipt, with clear rules and traceability at every step.",
+    "Centralize ordens de pagamento, notas fiscais e comprovantes em um só ambiente, sem planilhas paralelas nem retrabalho.": "Centralize payment orders, invoices and receipts in one place, with no parallel spreadsheets or rework.",
+    "Dashboards, relatórios e indicadores acompanham cada operação em tempo real, para decidir com base em dados.": "Dashboards, reports and indicators track every operation in real time, so you decide based on data.",
+    Cliente: "Client",
+    "origem do recurso": "source of funds",
+    Manchester: "Manchester",
+    "custódia e distribuição": "custody and distribution",
+    Destinatário: "Recipient",
+    "recebe o pagamento": "receives the payment",
+    "vários destinatários": "multiple recipients",
+    "Gestão de pagamentos": "Payment management",
+    "Viva o": "Live the",
+    Futuro: "Future",
+    "da Gestão de Pagamentos": "of Payment Management",
+    "Centenas de pagamentos individuais reunidos em uma única nota fiscal. Contratos, comprovantes e documentos registrados, auditáveis e disponíveis a qualquer momento. Sua equipe e seus terceiros pagos com a praticidade e a segurança de uma operação estruturada.": "Hundreds of individual payments gathered into a single invoice. Contracts, receipts and documents recorded, auditable and available at any time. Your team and your third parties paid with the convenience and security of a structured operation.",
+    "Pagamentos programados": "Scheduled payments",
+    "Lotes agendados, datas definidas e aprovações registradas. A operação parte no momento certo, sem depender de lembretes.": "Scheduled batches, defined dates and recorded approvals. The operation starts at the right moment, without relying on reminders.",
+    "Rastreabilidade completa": "Full traceability",
+    "Cada ordem, nota fiscal e comprovante percorre um caminho único e visível, do pedido à entrega, sem planilhas paralelas.": "Every order, invoice and receipt follows a single, visible path from request to delivery, with no parallel spreadsheets.",
+    "Custo sob controle": "Cost under control",
+    "Menos retrabalho manual, menos falhas previsíveis e um custo por pagamento que a empresa consegue planejar.": "Less manual rework, fewer predictable errors and a cost per payment the company can plan for.",
+    "Experiência impecável": "Flawless experience",
+    "Interface clara para quem opera e recebimento simples para quem recebe, do primeiro aviso ao comprovante.": "A clear interface for operators and simple receipt for recipients, from the first notice to the receipt.",
+    "Entrega de valor": "Value delivery",
+    "Soluções Inteligentes": "Smart Solutions",
+    "para múltiplos cenários.": "for multiple scenarios.",
+    "Cartão Internacional Manchester VISA": "Manchester VISA International Card",
+    "Compras presenciais na rede credenciada, conforme saldo e aceitação da bandeira.": "In-person purchases at accredited merchants, subject to balance and brand acceptance.",
+    "Compras online em estabelecimentos compatíveis, limitadas ao saldo disponível.": "Online purchases at compatible merchants, limited to the available balance.",
+    "Transferência do saldo para conta bancária cadastrada, conforme regras da plataforma.": "Balance transfer to a registered bank account, under the platform's rules.",
+    "Saques em dinheiro no Banco24Horas.": "Cash withdrawals at Banco24Horas.",
+    "Recarga de celular.": "Mobile top-up.",
+    "Aplicativo digital para consultar saldo, fazer transferências e pagar contas.": "Digital app to check balances, make transfers and pay bills.",
+    Físico: "Physical",
+    Digital: "Digital",
+    Aplicabilidade: "Applicability",
+    "Todos os Pagamentos numa": "All Payments in one",
+    "operação sólida": "solid operation",
+    "Da premiação individual ao lote de pagamentos programados, a mesma estrutura sustenta decisões, comprovantes e auditoria. Cada frente da empresa opera com regras próprias, sob um único padrão de controle.": "From an individual award to a batch of scheduled payments, the same structure supports decisions, receipts and audits. Every area of the company operates with its own rules, under a single control standard.",
+    "Premiações por Desempenho": "Performance Awards",
+    "Resultados reconhecidos com valores creditados direto no cartão do colaborador.": "Results recognized with amounts credited straight to the employee's card.",
+    Bonificações: "Bonuses",
+    "Variáveis pagas de forma recorrente, com regras definidas e comprovante emitido.": "Recurring variable pay, with defined rules and an issued receipt.",
+    "Ajudas de Custo": "Allowances",
+    "Transporte, alimentação e home office reunidos em um único crédito mensal.": "Transport, meals and home office combined into a single monthly credit.",
+    Reembolsos: "Reimbursements",
+    "Despesas aprovadas devolvidas sem planilhas, com histórico e rastreio completos.": "Approved expenses refunded without spreadsheets, with full history and tracking.",
+    "Cartão de Crédito Corporativo": "Corporate Credit Card",
+    "Cartão internacional VISA para as despesas da empresa, com limite por centro de custo.": "International VISA card for company expenses, with limits per cost center.",
+    "Pagamentos Programados": "Scheduled Payments",
+    "Lotes agendados e aprovados que partem no dia certo, sem intervenção manual.": "Scheduled, approved batches that start on the right day, with no manual intervention.",
+    "Benefícios Corporativos": "Corporate Benefits",
+    "Metas, premiações e pacotes de benefícios administrados em uma única conta.": "Goals, awards and benefit packages managed in a single account.",
+    "Cartões Crypto": "Crypto Cards",
+    "Ativos digitais sob a mesma governança e os mesmos controles dos demais cartões.": "Digital assets under the same governance and controls as the other cards.",
+    "O próximo padrão da sua operação de pagamentos começa numa conversa.": "The next standard for your payments operation starts with a conversation.",
+    "Toda operação revela oportunidades: menos etapas manuais, mais controle e a mesma confiança em cada pagamento. Conte como a sua funciona hoje e receba uma leitura precisa do que pode ser simplificado.": "Every operation reveals opportunities: fewer manual steps, more control and the same confidence in every payment. Tell us how yours works today and receive a precise reading of what can be simplified.",
+    Navegação: "Navigation",
+    Contato: "Contact",
+    Social: "Social",
+    "Infraestrutura financeira para empresas modernas. Pagamentos, cartões e tesouraria sob um único padrão de controle.": "Financial infrastructure for modern companies. Payments, cards and treasury under a single control standard.",
+    "Acessar Plataforma": "Access Platform"
+  },
+  it: {
+    Grupo: "Gruppo",
+    Intermediação: "Intermediazione",
+    Corporate: "Corporate",
+    Tributária: "Fiscale",
+    Energia: "Energia",
+    Setup: "Setup",
+    "Fale Conosco": "Contattaci",
+    "Falar no WhatsApp": "Parla su WhatsApp",
+    "Falar com um especialista": "Parla con uno specialista",
+    "Alguns clientes atendidos": "Alcuni clienti seguiti",
+    "Grupo Vicentini": "Gruppo Vicentini",
+    "Grupo Vicentini. Todos os direitos reservados.": "Gruppo Vicentini. Tutti i diritti riservati.",
+    "Manchester Corporate. Todos os direitos reservados.": "Manchester Corporate. Tutti i diritti riservati.",
+    "Inteligência Tributária · Energia · Intermediação · Finanças": "Intelligenza Fiscale · Energia · Intermediazione · Finanza",
+    "Pagamentos Corporativos · Infraestrutura Financeira": "Pagamenti Corporate · Infrastruttura Finanziaria",
+    "Reduzimos custos, estruturamos capital e": "Riduciamo i costi, strutturiamo capitale e",
+    "abrimos mercados": "apriamo mercati",
+    "A inteligência estratégica para o crescimento do seu negócio.": "L'intelligenza strategica per la crescita della tua azienda.",
+    "Reunimos conhecimento, experiência e soluções integradas para ajudar sua empresa a reduzir custos, proteger sua rentabilidade e aproveitar oportunidades de crescimento com segurança, eficiência e previsibilidade.": "Uniamo conoscenza, esperienza e soluzioni integrate per aiutare la tua azienda a ridurre i costi, proteggere la redditività e cogliere opportunità di crescita con sicurezza, efficienza e prevedibilità.",
+    "Conheça as soluções": "Scopri le soluzioni",
+    "Nossa Entrega de Valor": "La nostra proposta di valore",
+    "Soluções Empresariais Estratégicas": "Soluzioni Aziendali Strategiche",
+    "Selecione uma frente de atuação para conhecer a solução do grupo": "Seleziona un'area di attività per conoscere la soluzione del gruppo",
+    RH: "HR",
+    "Energia & Insumos": "Energia & Input",
+    "Estrutura de Capital": "Struttura di Capitale",
+    "Em breve": "Prossimamente",
+    "Novas soluções": "Nuove soluzioni",
+    "Patrick Nunes & Advogados": "Patrick Nunes & Avvocati",
+    "Estruturação de capital humano: recrutamento, seleção e gestão de pessoas para formar equipes à altura da sua operação.": "Strutturazione del capitale umano: selezione, ricerca e gestione delle persone per formare team all'altezza della tua operazione.",
+    "Economia mensurável em energia elétrica, gás, iluminação e refrigeração, com diagnóstico técnico de cada insumo da operação.": "Risparmio misurabile in energia elettrica, gas, illuminazione e refrigerazione, con diagnosi tecnica di ogni input dell'operazione.",
+    "Inteligência tributária que recupera caixa, reduz a carga de impostos e protege margens diante da reforma tributária.": "Intelligenza fiscale che recupera liquidità, riduce il carico fiscale e protegge i margini in vista della riforma fiscale.",
+    "Intermediação de negócios e assessoria em M&A: conexões qualificadas, negociação conduzida de ponta a ponta e operações estruturadas com segurança.": "Intermediazione d'affari e advisory M&A: connessioni qualificate, negoziazione gestita dall'inizio alla fine e operazioni strutturate con sicurezza.",
+    "Cartão corporativo pré-pago, pagamentos programados e tesouraria inteligente para controle financeiro, governança e mobilidade global.": "Carta corporate prepagata, pagamenti programmati e tesoreria intelligente per controllo finanziario, governance e mobilità globale.",
+    "Conta Segura com valores segregados, máquina de cartões com antecipação D+1 e estruturação de capital para decisões com previsibilidade.": "Conto Sicuro con fondi segregati, POS con accredito in giornata e strutturazione di capitale per decisioni prevedibili.",
+    "Novas frentes de atuação em preparação para ampliar a entrega de valor do grupo às empresas que caminham conosco.": "Nuove aree di attività in preparazione per ampliare il valore che il gruppo offre alle aziende che camminano con noi.",
+    "Conheça a solução": "Scopri la soluzione",
+    "O próximo passo do seu negócio começa por uma boa leitura do cenário.": "Il prossimo passo della tua azienda inizia da una buona lettura dello scenario.",
+    "Cada empresa chega ao grupo por um caminho diferente. Conte o seu cenário em poucas linhas e receba a análise de um especialista: método, discrição e foco em resultado, sem compromisso.": "Ogni azienda arriva al gruppo da un percorso diverso. Racconta il tuo scenario in poche righe e ricevi l'analisi di uno specialista: metodo, discrezione e attenzione al risultato, senza impegno.",
+    "Nome completo": "Nome completo",
+    Empresa: "Azienda",
+    "E-mail": "E-mail",
+    "Telefone / WhatsApp": "Telefono / WhatsApp",
+    Mensagem: "Messaggio",
+    "Descreva o seu desafio em poucas linhas.": "Descrivi la tua sfida in poche righe.",
+    "Enviar solicitação": "Invia richiesta",
+    "Solicitação enviada.": "Richiesta inviata.",
+    "Abrimos o WhatsApp para concluir o envio. Em breve entraremos em contato.": "Abbiamo aperto WhatsApp per completare l'invio. Ti contatteremo presto.",
+    "Inteligência Tributária": "Intelligenza Fiscale",
+    "Recuperamos caixa e protegemos margens com estratégia tributária.": "Recuperiamo liquidità e proteggiamo i margini con strategia fiscale.",
+    "Um escritório de advocacia tributária que transforma o custo fiscal em vantagem competitiva — reduzindo impostos, negociando passivos e devolvendo dinheiro ao caixa da sua empresa.": "Uno studio legale fiscale che trasforma il costo fiscale in vantaggio competitivo — riducendo imposte, rinegoziando passività e restituendo liquidità alla tua azienda.",
+    "Avaliação Gratuita": "Valutazione Gratuita",
+    "Conheça os serviços": "Scopri i servizi",
+    "Matriz Fiscal": "Matrice Fiscale",
+    "Tributo não é custo. É variável sob gestão.": "L'imposta non è un costo. È una variabile sotto gestione.",
+    "Cada serviço abaixo é uma frente de inteligência tributária pensada para devolver dinheiro ao caixa e blindar a operação da sua empresa contra riscos fiscais.": "Ogni servizio qui sotto è un'area di intelligenza fiscale pensata per restituire liquidità e proteggere l'operazione della tua azienda dai rischi fiscali.",
+    "Recuperação de Impostos": "Recupero Imposte",
+    "Identificamos e recuperamos tributos pagos indevidamente nos últimos 60 meses, restituindo ou compensando créditos junto à Receita Federal.": "Identifichiamo e recuperiamo imposte pagate indebitamente negli ultimi 60 mesi, restituendo o compensando crediti presso il Fisco.",
+    "Gestão de Passivos Fiscais": "Gestione Passività Fiscali",
+    "Estratégias de compensação e parcelamento que reduzem juros e multas e renegociam dívidas com o Estado nas melhores condições.": "Strategie di compensazione e rateizzazione che riducono interessi e sanzioni e rinegoziano i debiti con lo Stato alle migliori condizioni.",
+    "Planejamento Tributário": "Pianificazione Fiscale",
+    "Estruturação legal para que sua empresa pague o menor tributo permitido por lei, liberando caixa e protegendo a margem de lucro.": "Strutturazione legale affinché la tua azienda paghi la minor imposta consentita dalla legge, liberando liquidità e proteggendo il margine.",
+    "Consultoria Tributária": "Consulenza Fiscale",
+    "Resolução do dia a dia fiscal: aproveitamento de benefícios, prevenção de passivos e segurança nas operações correntes.": "Supporto fiscale quotidiano: utilizzo dei benefici, prevenzione delle passività e sicurezza nelle operazioni correnti.",
+    Precatórios: "Crediti Giudiziari",
+    "Avaliação, compra e negociação de créditos judiciais, transformando direitos em liquidez previsível para a sua empresa.": "Valutazione, acquisto e negoziazione di crediti giudiziari, trasformando diritti in liquidità prevedibile.",
+    "Reforma Tributária": "Riforma Fiscale",
+    "Adaptação estratégica ao novo regime tributário, mapeando impactos e oportunidades antes que elas se tornem passivos.": "Adattamento strategico al nuovo regime fiscale, mappando impatti e opportunità prima che diventino passività.",
+    "Atendemos Simples Nacional, Lucro Presumido e Lucro Real.": "Serviamo aziende con regime Simples Nacional, Lucro Presumido e Lucro Real.",
+    "Solicite um diagnóstico": "Richiedi una diagnosi",
+    "O Escritório": "Lo Studio",
+    "Arquitetura fiscal construída para devolver caixa à sua empresa.": "Un'architettura fiscale costruita per restituire liquidità alla tua azienda.",
+    Missão: "Missione",
+    "Entregar soluções tributárias que reduzem custo, aumentam margem e elevam o caixa — com qualidade, pontualidade e segurança jurídica.": "Offrire soluzioni fiscali che riducono i costi, aumentano il margine e incrementano la liquidità — con qualità, puntualità e sicurezza giuridica.",
+    Visão: "Visione",
+    "Ser a referência em inteligência tributária, unindo tecnologia e capacitação colaborativa para os melhores resultados dos nossos clientes.": "Essere il riferimento nell'intelligenza fiscale, unendo tecnologia e competenza collaborativa per i migliori risultati dei nostri clienti.",
+    Valores: "Valori",
+    "Ética e transparência em cada projeto. Disciplina, pontualidade e compromisso com a entrega de resultado sólido e sustentável.": "Etica e trasparenza in ogni progetto. Disciplina, puntualità e impegno per un risultato solido e sostenibile.",
+    "Os Estrategistas": "Gli Strateghi",
+    "A inteligência por trás de cada decisão fiscal.": "L'intelligenza dietro ogni decisione fiscale.",
+    "Sócio Fundador — Direção Jurídica & Planejamento Tributário": "Socio Fondatore — Direzione Legale & Pianificazione Fiscale",
+    "Relacionamento com Clientes & Entrega de Soluções Estratégicas": "Relazione con i Clienti & Consegna di Soluzioni Strategiche",
+    "Planejamento Estratégico": "Pianificazione Strategica",
+    "Blindagem Fiscal": "Protezione Fiscale",
+    "Negociações Comerciais": "Negoziazioni Commerciali",
+    "Execução Estratégica": "Esecuzione Strategica",
+    "Recuperação de Impostos": "Recupero Imposte",
+    "Solicite sua avaliação tributária gratuita": "Richiedi la tua valutazione fiscale gratuita",
+    "Descubra quanto caixa sua empresa pode recuperar e como blindar suas margens com a reforma tributária.": "Scopri quanta liquidità può recuperare la tua azienda e come proteggere i margini con la riforma fiscale.",
+    "EngNext · Energia & Insumos": "EngNext · Energia & Input",
+    "Reduzimos o custo dos insumos que movem a sua": "Riduciamo il costo degli input che muovono la tua",
+    "operação.": "operazione.",
+    "A EngNext reduz os custos de energia elétrica, gás, iluminação e refrigeração. Diagnosticamos cada insumo da sua planta e entregamos economia mensurável, com transparência contratual e sem interromper a produção.": "EngNext riduce i costi di energia elettrica, gas, illuminazione e refrigerazione. Analizziamo ogni input del tuo stabilimento e offriamo un risparmio misurabile, con trasparenza contrattuale e senza interrompere la produzione.",
+    "O que fazemos": "Cosa facciamo",
+    "Cada insumo, uma estratégia de economia.": "Ogni input, una strategia di risparmio.",
+    "Energia Elétrica": "Energia Elettrica",
+    "Gestão e otimização do custo de energia elétrica: análise de demanda, escolha do enquadramento tarifário e migração ao mercado livre com segurança.": "Gestione e ottimizzazione del costo dell'energia elettrica: analisi della domanda, scelta della struttura tariffaria e migrazione sicura al mercato libero.",
+    "Gás Natural": "Gas Naturale",
+    "Renegociação contratual, gestão de fornecimento e compra estruturada para reduzir o custo do gás natural sem comprometer a continuidade.": "Rinegoziazione contrattuale, gestione della fornitura e acquisto strutturato per ridurre il costo del gas naturale senza compromettere la continuità.",
+    Iluminação: "Illuminazione",
+    "Modernização da iluminação industrial e comercial com eficiência energética, reduzindo consumo e custo operacional sem perder produtividade.": "Modernizzazione dell'illuminazione industriale e commerciale con efficienza energetica, riducendo consumi e costi operativi senza perdere produttività.",
+    Refrigeração: "Refrigerazione",
+    "Diagnóstico e otimização de sistemas de refrigeração e climatização, eliminando desperdício e protegendo a margem da operação.": "Diagnosi e ottimizzazione dei sistemi di refrigerazione e climatizzazione, eliminando gli sprechi e proteggendo il margine operativo.",
+    "até 100%": "fino al 100%",
+    "de flexibilidade contratual no mercado livre de energia": "di flessibilità contrattuale nel mercato libero dell'energia",
+    "faturas a partir de R$ 500/mês já elegíveis ao diagnóstico": "bollette da R$ 500/mese già idonee alla diagnosi",
+    "4 frentes": "4 aree",
+    "energia, gás, iluminação e refrigeração em um só diagnóstico": "energia, gas, illuminazione e refrigerazione in un'unica diagnosi",
+    "Diagnóstico de Insumos": "Diagnosi degli Input",
+    "Solicite a análise da sua operação": "Richiedi l'analisi della tua operazione",
+    "Envie os dados da sua operação e receba um diagnóstico executivo do potencial de economia da sua planta. Devolutiva em até 3 dias úteis.": "Invia i dati della tua operazione e ricevi una diagnosi executive del potenziale di risparmio del tuo stabilimento. Riscontro entro 3 giorni lavorativi.",
+    "· Energia elétrica, gás, iluminação e refrigeração": "· Energia elettrica, gas, illuminazione e refrigerazione",
+    "· Economia mensurável, transparente e contratualmente garantida": "· Risparmio misurabile, trasparente e garantito contrattualmente",
+    "· Análise sem compromisso e sem interrupção da produção": "· Analisi senza impegno e senza interruzione della produzione",
+    "Vicentini Advisory · Intermediação de Negócios": "Vicentini Advisory · Intermediazione d'Affari",
+    "Conectamos empresas às": "Colleghiamo le aziende alle",
+    "oportunidades certas.": "giuste opportunità.",
+    "A Vicentini Advisory atua na intermediação de negócios e em assessoria estratégica, aproximando empresas, compradores e investidores para transformar boas oportunidades em operações concluídas.": "Vicentini Advisory opera nell'intermediazione d'affari e nell'advisory strategico, avvicinando aziende, acquirenti e investitori per trasformare buone opportunità in operazioni concluse.",
+    "Nossa atuação": "La nostra attività",
+    "Relacionamento como ativo. Negócio como resultado.": "La relazione come asset. Il business come risultato.",
+    "Intermediação de Negócios": "Intermediazione d'Affari",
+    "Aproximamos empresas de compradores, fornecedores e investidores em múltiplos setores da indústria, conduzindo a negociação de ponta a ponta com discrição e critério.": "Avviciniamo aziende a acquirenti, fornitori e investitori in diversi settori industriali, guidando la negoziazione dall'inizio alla fine con discrezione e criterio.",
+    "M&A · Fusões e Aquisições": "M&A · Fusioni e Acquisizioni",
+    "Assessoria em fusões e aquisições, da prospecção ao fechamento: avaliação de ativos, desenho da operação e estruturação segura da transação.": "Assistenza in fusioni e acquisizioni, dalla prospezione alla chiusura: valutazione degli asset, disegno dell'operazione e strutturazione sicura della transazione.",
+    "Consultoria Estratégica": "Consulenza Strategica",
+    "Diagnóstico de oportunidades, desenho de operações e abertura de canais para acelerar o crescimento com decisões bem fundamentadas.": "Diagnosi delle opportunità, disegno delle operazioni e apertura di canali per accelerare la crescita con decisioni ben fondate.",
+    "Originação de Oportunidades": "Origination di Opportunità",
+    "Mapeamos ativos, contratos e negócios com potencial de geração de valor e apresentamos o caminho mais curto para concretizá-los.": "Mappiamo asset, contratti e attività con potenziale di creazione di valore e indichiamo il percorso più breve per concretizzarli.",
+    "Apresente a sua oportunidade": "Presenta la tua opportunità",
+    "Conte o negócio que você quer estruturar, vender ou expandir. Avaliamos o cenário com sigilo e propomos o caminho mais seguro para concretizá-lo.": "Racconta l'operazione che vuoi strutturare, vendere o espandere. Valutiamo lo scenario con riservatezza e proponiamo il percorso più sicuro per concretizzarla.",
+    "Diagnóstico sem compromisso": "Diagnosi senza impegno",
+    "Atendimento direto com um especialista": "Contatto diretto con uno specialista",
+    "Confidencialidade garantida": "Riservatezza garantita",
+    "Setup · Estrutura de Capital": "Setup · Struttura di Capitale",
+    "Previsibilidade financeira para o caixa da sua": "Prevedibilità finanziaria per la liquidità della tua",
+    "Conta Segura com valores segregados, máquina de cartões com antecipação D+1 e estruturação de capital. Do diagnóstico à governança, organizamos caixa, dívidas e investimentos para decidir com clareza.": "Conto Sicuro con fondi segregati, POS con accredito in giornata e strutturazione di capitale. Dalla diagnosi alla governance, organizziamo liquidità, debiti e investimenti per decidere con chiarezza.",
+    "Previsibilidade financeira": "Prevedibilità finanziaria",
+    "começa aqui.": "inizia qui.",
+    "Conta Segura": "Conto Sicuro",
+    Novo: "Novità",
+    "Máquina de Cartões": "POS",
+    "Receba suas vendas com antecipação D+1: liquidez imediata para a operação e conciliação simples.": "Ricevi le tue vendite con accredito in giornata: liquidità immediata per l'operazione e riconciliazione semplice.",
+    "Diagnóstico Financeiro": "Diagnosi Finanziaria",
+    "Mapeamos fluxo de caixa, estrutura de capital e pontos de alavancagem para revelar onde o valor da operação está se perdendo.": "Mappiamo flusso di cassa, struttura di capitale e punti di leva per rivelare dove il valore dell'operazione si sta perdendo.",
+    "Organização de Capital": "Organizzazione del Capitale",
+    "Reorganizamos capital de giro, dívidas e investimentos para dar previsibilidade às decisões estratégicas.": "Riorganizziamo capitale circolante, debiti e investimenti per dare prevedibilità alle decisioni strategiche.",
+    "Estruturação de Operações": "Strutturazione di Operazioni",
+    "Desenhamos a estrutura financeira adequada ao próximo movimento: crescimento, fusão, aquisição ou captação.": "Progettiamo la struttura finanziaria adeguata al prossimo movimento: crescita, fusione, acquisizione o raccolta.",
+    "Governança e Controles": "Governance e Controlli",
+    "Controles e rituais de governança que dão ao gestor clareza sobre o caixa e segurança para decidir com método.": "Controlli e rituali di governance che danno al manager chiarezza sulla liquidità e sicurezza per decidere con metodo.",
+    "D+1": "D+1",
+    "de antecipação das vendas no cartão, direto no caixa": "di accredito delle vendite con carta, direttamente in cassa",
+    "100%": "100%",
+    "do caixa da empresa segregado dos valores de terceiros": "della liquidità aziendale segregata dai fondi di terzi",
+    "3 em 1": "3 in 1",
+    "PIX, TED e boletos na mesma conta": "PIX, bonifici e bollettini nello stesso conto",
+    "Conta Segura · Você no comando": "Conto Sicuro · Tu al comando",
+    Controle: "Controllo",
+    "nas suas mãos.": "nelle tue mani.",
+    "Pagar contas": "Pagare bollette",
+    "Quite água, luz, telefone, tributos e demais compromissos direto da conta, sem fila e sem burocracia.": "Paga acqua, luce, telefono, tributi e altri impegni direttamente dal conto, senza code e senza burocrazia.",
+    "Compras online": "Acquisti online",
+    "Use o saldo da conta para comprar na internet e pagar serviços digitais e fornecedores com o mesmo controle.": "Usa il saldo del conto per acquistare online e pagare servizi digitali e fornitori con lo stesso controllo.",
+    "Enviar PIX": "Inviare PIX",
+    "Transfira para qualquer chave PIX, a qualquer hora, com a agilidade que a rotina financeira exige.": "Trasferisci a qualsiasi chiave PIX, a qualsiasi ora, con l'agilità che la routine finanziaria richiede.",
+    "Emitir boletos": "Emettere bollettini",
+    "Gere boletos de cobrança para os seus clientes e receba os valores direto na conta da empresa.": "Genera bollettini di incasso per i tuoi clienti e ricevi gli importi direttamente sul conto aziendale.",
+    "Pagar boletos": "Pagare bollettini",
+    "Quite fornecedores e despesas informando o código de barras, em poucos cliques.": "Salda fornitori e spese inserendo il codice a barre, in pochi clic.",
+    "Acompanhar tudo": "Monitorare tutto",
+    "Consulte entradas e saídas e mantenha cada movimentazione sob controle em um só lugar.": "Consulta entrate e uscite e mantieni ogni movimento sotto controllo in un unico posto.",
+    "Gestão financeira com": "Gestione finanziaria con",
+    "organização, transparência e autonomia": "organizzazione, trasparenza e autonomia",
+    "— o caixa da empresa separado dos valores de terceiros.": "— la liquidità aziendale separata dai fondi di terzi.",
+    "Apresentação Conta Segura": "Presentazione Conto Sicuro",
+    "Liquidez para a operação": "Liquidità per l'operazione",
+    "Máquina de": "POS",
+    "Receba suas vendas com": "Ricevi le tue vendite con",
+    "antecipação D+1": "accredito in giornata",
+    ": o dinheiro da venda no dia seguinte, sustentando o giro da operação sem esperar o ciclo tradicional de repasse.": ": il denaro della vendita il giorno dopo, sostenendo il circolante senza attendere il ciclo tradizionale di accredito.",
+    Transparência: "Trasparenza",
+    "Clareza em cada movimentação.": "Chiarezza in ogni movimento.",
+    Segurança: "Sicurezza",
+    "Tecnologia e conformidade.": "Tecnologia e conformità.",
+    Eficiência: "Efficienza",
+    "Menos burocracia no dia a dia.": "Meno burocrazia ogni giorno.",
+    "Abra sua Conta Segura": "Apri il tuo Conto Sicuro",
+    "Solicite o diagnóstico financeiro": "Richiedi la diagnosi finanziaria",
+    "Abra sua Conta Segura, conheça a máquina de cartões com antecipação D+1 e organize caixa, capital e governança com um plano claro para os próximos meses.": "Apri il tuo Conto Sicuro, scopri il POS con accredito in giornata e organizza liquidità, capitale e governance con un piano chiaro per i prossimi mesi.",
+    Seus: "I tuoi",
+    pagamentos: "pagamenti",
+    suas: "le tue",
+    regras: "regole",
+    nossa: "la nostra",
+    solução: "soluzione",
+    Simples: "Semplice",
+    "para quem recebe.": "per chi riceve.",
+    Seguro: "Sicuro",
+    "para quem contrata.": "per chi assume.",
+    Inteligente: "Intelligente",
+    "para o seu negócio.": "per il tuo business.",
+    "Conheça Agora": "Scopri ora",
+    "Quem somos": "Chi siamo",
+    "Infraestrutura Financeira para": "Infrastruttura Finanziaria per",
+    "empresas modernas": "aziende moderne",
+    "A Manchester conecta empresas e destinatários em uma única plataforma de distribuição financeira — do pedido ao comprovante, com regras claras e rastreabilidade em cada etapa.": "Manchester collega aziende e destinatari in un'unica piattaforma di distribuzione finanziaria — dall'ordine alla ricevuta, con regole chiare e tracciabilità in ogni fase.",
+    "Centralize ordens de pagamento, notas fiscais e comprovantes em um só ambiente, sem planilhas paralelas nem retrabalho.": "Centralizza ordini di pagamento, fatture e ricevute in un unico ambiente, senza fogli di calcolo paralleli né rilavorazioni.",
+    "Dashboards, relatórios e indicadores acompanham cada operação em tempo real, para decidir com base em dados.": "Dashboard, report e indicatori seguono ogni operazione in tempo reale, per decidere sulla base dei dati.",
+    Cliente: "Cliente",
+    "origem do recurso": "origine dei fondi",
+    Manchester: "Manchester",
+    "custódia e distribuição": "custodia e distribuzione",
+    Destinatário: "Destinatario",
+    "recebe o pagamento": "riceve il pagamento",
+    "vários destinatários": "più destinatari",
+    "Gestão de pagamentos": "Gestione dei pagamenti",
+    "Viva o": "Vivi il",
+    Futuro: "Futuro",
+    "da Gestão de Pagamentos": "della Gestione dei Pagamenti",
+    "Centenas de pagamentos individuais reunidos em uma única nota fiscal. Contratos, comprovantes e documentos registrados, auditáveis e disponíveis a qualquer momento. Sua equipe e seus terceiros pagos com a praticidade e a segurança de uma operação estruturada.": "Centinaia di pagamenti individuali riuniti in un'unica fattura. Contratti, ricevute e documenti registrati, verificabili e disponibili in qualsiasi momento. Il tuo team e i tuoi terzi pagati con la praticità e la sicurezza di un'operazione strutturata.",
+    "Pagamentos programados": "Pagamenti programmati",
+    "Lotes agendados, datas definidas e aprovações registradas. A operação parte no momento certo, sem depender de lembretes.": "Lotti pianificati, date definite e approvazioni registrate. L'operazione parte al momento giusto, senza dipendere da promemoria.",
+    "Rastreabilidade completa": "Tracciabilità completa",
+    "Cada ordem, nota fiscal e comprovante percorre um caminho único e visível, do pedido à entrega, sem planilhas paralelas.": "Ogni ordine, fattura e ricevuta segue un percorso unico e visibile, dalla richiesta alla consegna, senza fogli paralleli.",
+    "Custo sob controle": "Costo sotto controllo",
+    "Menos retrabalho manual, menos falhas previsíveis e um custo por pagamento que a empresa consegue planejar.": "Meno rilavorazione manuale, meno errori prevedibili e un costo per pagamento che l'azienda riesce a pianificare.",
+    "Experiência impecável": "Esperienza impeccabile",
+    "Interface clara para quem opera e recebimento simples para quem recebe, do primeiro aviso ao comprovante.": "Interfaccia chiara per chi opera e ricezione semplice per chi riceve, dal primo avviso alla ricevuta.",
+    "Entrega de valor": "Consegna di valore",
+    "Soluções Inteligentes": "Soluzioni Intelligenti",
+    "para múltiplos cenários.": "per molteplici scenari.",
+    "Cartão Internacional Manchester VISA": "Carta Internazionale Manchester VISA",
+    "Compras presenciais na rede credenciada, conforme saldo e aceitação da bandeira.": "Acquisti in presenza presso la rete convenzionata, in base al saldo e all'accettazione del marchio.",
+    "Compras online em estabelecimentos compatíveis, limitadas ao saldo disponível.": "Acquisti online presso esercenti compatibili, limitati al saldo disponibile.",
+    "Transferência do saldo para conta bancária cadastrada, conforme regras da plataforma.": "Trasferimento del saldo su conto bancario registrato, secondo le regole della piattaforma.",
+    "Saques em dinheiro no Banco24Horas.": "Prelievi in contanti presso Banco24Horas.",
+    "Recarga de celular.": "Ricarica del cellulare.",
+    "Aplicativo digital para consultar saldo, fazer transferências e pagar contas.": "App digitale per consultare il saldo, fare trasferimenti e pagare bollette.",
+    Físico: "Fisica",
+    Digital: "Digitale",
+    Aplicabilidade: "Applicabilità",
+    "Todos os Pagamentos numa": "Tutti i Pagamenti in un'unica",
+    "operação sólida": "operazione solida",
+    "Da premiação individual ao lote de pagamentos programados, a mesma estrutura sustenta decisões, comprovantes e auditoria. Cada frente da empresa opera com regras próprias, sob um único padrão de controle.": "Dal premio individuale al lotto di pagamenti programmati, la stessa struttura sostiene decisioni, ricevute e audit. Ogni area dell'azienda opera con regole proprie, sotto un unico standard di controllo.",
+    "Premiações por Desempenho": "Premi per Performance",
+    "Resultados reconhecidos com valores creditados direto no cartão do colaborador.": "Risultati riconosciuti con importi accreditati direttamente sulla carta del collaboratore.",
+    Bonificações: "Bonus",
+    "Variáveis pagas de forma recorrente, com regras definidas e comprovante emitido.": "Variabili pagate in modo ricorrente, con regole definite e ricevuta emessa.",
+    "Ajudas de Custo": "Rimborsi spese",
+    "Transporte, alimentação e home office reunidos em um único crédito mensal.": "Trasporti, pasti e home office riuniti in un unico credito mensile.",
+    Reembolsos: "Rimborsi",
+    "Despesas aprovadas devolvidas sem planilhas, com histórico e rastreio completos.": "Spese approvate rimborsate senza fogli di calcolo, con storico e tracciamento completi.",
+    "Cartão de Crédito Corporativo": "Carta di Credito Corporate",
+    "Cartão internacional VISA para as despesas da empresa, com limite por centro de custo.": "Carta internazionale VISA per le spese aziendali, con limite per centro di costo.",
+    "Pagamentos Programados": "Pagamenti Programmati",
+    "Lotes agendados e aprovados que partem no dia certo, sem intervenção manual.": "Lotti pianificati e approvati che partono nel giorno giusto, senza intervento manuale.",
+    "Benefícios Corporativos": "Benefit Corporate",
+    "Metas, premiações e pacotes de benefícios administrados em uma única conta.": "Obiettivi, premi e pacchetti di benefit gestiti in un unico conto.",
+    "Cartões Crypto": "Carte Crypto",
+    "Ativos digitais sob a mesma governança e os mesmos controles dos demais cartões.": "Asset digitali sotto la stessa governance e gli stessi controlli delle altre carte.",
+    "O próximo padrão da sua operação de pagamentos começa numa conversa.": "Il prossimo standard della tua operazione di pagamenti inizia da una conversazione.",
+    "Toda operação revela oportunidades: menos etapas manuais, mais controle e a mesma confiança em cada pagamento. Conte como a sua funciona hoje e receba uma leitura precisa do que pode ser simplificado.": "Ogni operazione rivela opportunità: meno passaggi manuali, più controllo e la stessa fiducia in ogni pagamento. Raccontaci come funziona oggi e ricevi una lettura precisa di ciò che può essere semplificato.",
+    Navegação: "Navigazione",
+    Contato: "Contatti",
+    Social: "Social",
+    "Infraestrutura financeira para empresas modernas. Pagamentos, cartões e tesouraria sob um único padrão de controle.": "Infrastruttura finanziaria per aziende moderne. Pagamenti, carte e tesoreria sotto un unico standard di controllo.",
+    "Acessar Plataforma": "Accedi alla Piattaforma"
+  }
+};
+
+/* ============================================================
+   Formulário de contato (WhatsApp)
+   ============================================================ */
+const WHATSAPP = "551992559155";
+const FORM_HTML = `
+  <form class="lead-form flex flex-col gap-6">
+    <div class="grid sm:grid-cols-2 gap-6">
+      <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">Nome completo</label><input class="field" name="nome" required /></div>
+      <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">Empresa</label><input class="field" name="empresa" required /></div>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-6">
+      <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">E-mail</label><input class="field" type="email" name="email" required /></div>
+      <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">Telefone / WhatsApp</label><input class="field" name="telefone" required /></div>
+    </div>
+    <div><label class="block text-[11px] uppercase tracking-[0.2em] mb-2 text-bone/60">Mensagem</label><textarea class="field" rows="4" name="mensagem" required placeholder="Descreva o seu desafio em poucas linhas."></textarea></div>
+    <button type="submit" class="btn self-start mt-2">Enviar solicitação
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" /></svg>
+    </button>
+  </form>
+  <div class="lead-success hidden border border-bone/10 py-16 text-center">
+    <svg class="w-10 h-10 mx-auto accent mb-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+    <p class="font-display text-2xl">Solicitação enviada.</p>
+    <p class="mt-3 text-bone/60">Abrimos o WhatsApp para concluir o envio. Em breve entraremos em contato.</p>
+  </div>`;
+
+document.querySelectorAll(".form-slot").forEach((slot) => {
+  slot.innerHTML = FORM_HTML;
+});
+
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest("form.lead-form");
+  if (!form) return;
+  e.preventDefault();
+  const data = new FormData(form);
+  const slot = form.closest(".form-slot");
+  const subject = slot ? slot.dataset.subject : "Grupo Vicentini";
+  const lines = [
+    "*Nova solicitação — " + subject + "*",
+    "*Nome:* " + (data.get("nome") || ""),
+    "*Empresa:* " + (data.get("empresa") || ""),
+    "*E-mail:* " + (data.get("email") || ""),
+    "*Telefone:* " + (data.get("telefone") || ""),
+    "*Mensagem:* " + (data.get("mensagem") || "")
+  ];
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  form.classList.add("hidden");
+  const ok = form.parentElement.querySelector(".lead-success");
+  if (ok) ok.classList.remove("hidden");
+});
+
+/* ============================================================
+   Clientes
+   ============================================================ */
+const CLIENTS = ["SucoBase", "Construtora JBarbi", "Construmarchi", "Noiter Monitoramento", "Credilink", "Confirme", "Bauducco", "Avatim", "BloomBen", "JL Cargas", "TSR Engenharia", "Engnext", "IGA Mogi", "3BL Consultoria", "Unicidades", "Maestro Sistemas", "Postos Santa Marta", "Coffee Time 22"];
+const track = document.getElementById("clients-track");
+if (track) {
+  const template = track.firstElementChild;
+  track.innerHTML = "";
+  [...CLIENTS, ...CLIENTS].forEach((name) => {
+    const node = template.cloneNode(true);
+    node.textContent = name;
+    track.appendChild(node);
+  });
+}
+
+/* ============================================================
+   Idioma
+   ============================================================ */
+let lang = localStorage.getItem("gv_lang") || "pt";
+if (lang !== "en" && lang !== "it") lang = "pt";
+
+function applyLang() {
+  const dict = lang === "pt" ? null : T[lang];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      if (parent.closest("script,style,noscript,textarea,[data-no-translate]")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((node) => {
+    if (node.__src === undefined) node.__src = node.nodeValue;
+    const source = node.__src;
+    const core = source.replace(/\s+/g, " ").trim();
+    const hit = dict && dict[core];
+    if (hit) {
+      const lead = source.match(/^\s*/)[0];
+      const trail = source.match(/\s*$/)[0];
+      node.nodeValue = lead + hit + trail;
+    } else {
+      node.nodeValue = source;
+    }
+  });
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
+  document.querySelectorAll("[data-lang]").forEach((flag) => {
+    flag.classList.toggle("is-active", flag.dataset.lang === lang);
+  });
+  localStorage.setItem("gv_lang", lang);
+}
+
+document.querySelectorAll("[data-lang]").forEach((flag) => {
+  flag.addEventListener("click", () => {
+    lang = flag.dataset.lang;
+    applyLang();
+  });
+});
+
+/* ============================================================
+   Rotas
+   ============================================================ */
+const BRANDS = {
+  grupo: ["GRUPO VICENTINI", "Corporate Advisory"],
+  tributaria: ["PATRICK NUNES", "& ADVOGADOS"],
+  intermediacao: ["VICENTINI ADVISORY", "Intermediação"],
+  setup: ["SETUP", "Estrutura de Capital"]
+};
+
+const TITLES = {
+  grupo: "Grupo Vicentini — Inteligência de Negócios",
+  tributaria: "Patrick Nunes & Advogados — Inteligência Tributária",
+  energia: "EngNext — Energia & Insumos",
+  intermediacao: "Vicentini Advisory — Intermediação de Negócios",
+  setup: "Setup — Estrutura de Capital",
+  corporate: "Manchester Corporate — Pagamentos Corporativos"
+};
+
+const menu = document.getElementById("mobile-menu");
+const iconMenu = document.getElementById("icon-menu");
+const iconClose = document.getElementById("icon-close");
+
+function closeMenu() {
+  menu.classList.remove("open");
+  iconMenu.classList.remove("hidden");
+  iconClose.classList.add("hidden");
+}
+
+document.getElementById("menu-btn").addEventListener("click", () => {
+  const open = menu.classList.toggle("open");
+  iconMenu.classList.toggle("hidden", open);
+  iconClose.classList.toggle("hidden", !open);
+});
+
+let routed = false;
+
+function route() {
+  if (routed && location.hash && !location.hash.startsWith("#/")) return;
+  routed = true;
+  const key = (location.hash || "#/grupo").replace(/^#\//, "").split("?")[0] || "grupo";
+  const page = document.querySelector('[data-page="' + key + '"]');
+  const current = page ? key : "grupo";
+  const active = page || document.querySelector('[data-page="grupo"]');
+
+  document.querySelectorAll("[data-page]").forEach((section) => {
+    section.classList.toggle("active", section === active);
+  });
+
+  document.documentElement.dataset.accent = active.dataset.accent;
+  document.querySelectorAll("[data-brand]").forEach((brand) => {
+    brand.classList.toggle("on", brand.dataset.brand === (active.dataset.brand || "shield"));
+  });
+
+  const names = BRANDS[current];
+  if (names) {
+    document.getElementById("brand-name").textContent = names[0];
+    document.getElementById("brand-sub").textContent = names[1];
+  }
+
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    link.classList.toggle("is-active", link.getAttribute("href") === "#/" + current);
+  });
+
+  document.title = TITLES[current] || TITLES.grupo;
+  closeMenu();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+window.addEventListener("hashchange", route);
+route();
+
+/* ============================================================
+   Header, órbita e ano
+   ============================================================ */
+const header = document.getElementById("hdr");
+const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 30);
+onScroll();
+window.addEventListener("scroll", onScroll);
+
+document.querySelectorAll("[data-sol]").forEach((dot) => {
+  const activate = () => {
+    const index = dot.dataset.sol;
+    document.querySelectorAll("[data-sol]").forEach((d) => d.classList.toggle("is-active", d === dot));
+    document.querySelectorAll("[data-detail]").forEach((card) => {
+      card.classList.toggle("is-active", card.dataset.detail === index);
+    });
+  };
+  dot.addEventListener("click", activate);
+  dot.addEventListener("mouseenter", activate);
+  dot.addEventListener("focus", activate);
+});
+
+const initial = document.querySelector('[data-sol="3"]');
+if (initial) {
+  initial.classList.add("is-active");
+  document.querySelectorAll("[data-detail]").forEach((card) => {
+    card.classList.toggle("is-active", card.dataset.detail === "3");
+  });
+}
+
+document.querySelectorAll(".year").forEach((el) => {
+  el.textContent = new Date().getFullYear();
+});
+
+applyLang();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Projeto Cloudflare Pages — Grupo Vicentini (NÃO usar para Manchester Corporate)
+# Deploy: wrangler pages deploy . --project-name=grupo-vicentini
+# Requer: CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN no ambiente (nunca versionar tokens)
+
+name = "grupo-vicentini"
+compatibility_date = "2025-12-01"
+pages_build_output_dir = "."
