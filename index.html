@@ -38,7 +38,7 @@ tailwind.config = {
   }
 };
 </script>
-<style>
+<style id="gv-css">
   html { scroll-behavior: smooth; }
   body { background: hsl(240 6% 4%); color: hsl(40 14% 94%); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   ::selection { background: var(--accent); color: hsl(240 6% 4%); }
@@ -54,8 +54,8 @@ tailwind.config = {
   [data-page] { display: none; }
   [data-page].active { display: block; }
   .nav-link.is-active { color: var(--accent); }
-  [data-brand] { display: none; }
-  [data-brand].on { display: flex; }
+  #hdr [data-brand] { display: none; }
+  #hdr [data-brand].on { display: flex; }
   .flag { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; opacity: .45; outline: 1px solid hsl(40 14% 94% / .2); transition: all .3s; cursor: pointer; }
   .flag.is-active { opacity: 1; outline-color: var(--accent); }
   #hdr.scrolled { background: hsl(240 6% 4% / .95); backdrop-filter: blur(8px); border-bottom: 1px solid hsl(40 14% 94% / .1); }
@@ -944,6 +944,7 @@ tailwind.config = {
 
 </main>
 
+
 <script>
 /* ============================================================
    Dicionário de idiomas (PT → EN / IT)
@@ -1216,7 +1217,7 @@ const T = {
     Navegação: "Navigation",
     Contato: "Contact",
     Social: "Social",
-    "Infraestrutura financeira para empresas modernas. Pagamentos, cartões e tesouraria sob um único padrão de controle.": "Financial infrastructure for modern companies. Payments, cards and treasury under a single control standard.",
+    "Infraestrutura financeira para empresas modernas. Pagamentos, cartões e tesouraria sob um único padrão de controle.": "Financial infrastructure for modern companies. Payments, cards and treasury under a single control standard."
   },
   it: {
     Grupo: "Gruppo",
@@ -1484,7 +1485,7 @@ const T = {
     Navegação: "Navigazione",
     Contato: "Contatti",
     Social: "Social",
-    "Infraestrutura financeira para empresas modernas. Pagamentos, cartões e tesouraria sob um único padrão de controle.": "Infrastruttura finanziaria per aziende moderne. Pagamenti, carte e tesoreria sotto un unico standard di controllo.",
+    "Infraestrutura financeira para empresas modernas. Pagamentos, cartões e tesouraria sob um único padrão de controle.": "Infrastruttura finanziaria per aziende moderne. Pagamenti, carte e tesoreria sotto un unico standard di controllo."
   }
 };
 
@@ -1648,7 +1649,7 @@ function route() {
   });
 
   document.documentElement.dataset.accent = active.dataset.accent;
-  document.querySelectorAll("[data-brand]").forEach((brand) => {
+  document.querySelectorAll("#hdr [data-brand]").forEach((brand) => {
     brand.classList.toggle("on", brand.dataset.brand === (active.dataset.brand || "shield"));
   });
 
