@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plataforma — Grupo Vicentini</title>
+<meta name="description" content="CRM e pipelines de projetos do Grupo Vicentini." />
+<link rel="icon" href="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --obsidian: #0a0a0c;
+    --obsidian-2: #121216;
+    --bone: #f1eee8;
+    --bone-dim: rgba(241, 238, 232, 0.55);
+    --bone-faint: rgba(241, 238, 232, 0.12);
+    --bronze: #b8956c;
+    --bronze-soft: rgba(184, 149, 108, 0.18);
+    --line: rgba(241, 238, 232, 0.1);
+    --danger: #d4746a;
+    --ok: #6fbf8f;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "DM Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--font-body);
+    background: var(--obsidian);
+    color: var(--bone);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  a { color: inherit; }
+
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(184,149,108,.22), transparent 55%),
+      radial-gradient(700px 420px at 90% 0%, rgba(184,149,108,.1), transparent 50%),
+      linear-gradient(180deg, #0a0a0c 0%, #101015 100%);
+  }
+
+  .screen { position: relative; z-index: 1; min-height: 100vh; display: none; }
+  .screen.on { display: flex; flex-direction: column; }
+
+  /* —— Login —— */
+  #screen-login { align-items: center; justify-content: center; padding: 2rem 1.25rem; }
+  .login-card {
+    width: min(420px, 100%);
+    border: 1px solid var(--line);
+    background: rgba(18, 18, 22, 0.88);
+    backdrop-filter: blur(12px);
+    padding: 2.25rem 1.75rem 1.75rem;
+  }
+  .login-brand { display: flex; align-items: center; gap: .85rem; margin-bottom: 2rem; }
+  .login-brand img { width: 42px; height: 42px; object-fit: contain; }
+  .login-brand .name { font-family: var(--font-display); font-weight: 500; letter-spacing: .18em; font-size: 12px; text-transform: uppercase; }
+  .login-brand .sub { margin-top: .35rem; font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: var(--bronze); }
+  .login-card h1 { font-family: var(--font-display); font-weight: 300; font-size: clamp(1.8rem, 4vw, 2.2rem); letter-spacing: -.03em; margin: 0 0 .5rem; }
+  .login-card .lede { color: var(--bone-dim); font-size: .95rem; line-height: 1.5; margin: 0 0 1.75rem; }
+  .field { display: flex; flex-direction: column; gap: .45rem; margin-bottom: 1rem; }
+  .field label { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--bone-dim); }
+  .field input {
+    width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+    padding: .85rem 0; outline: none; transition: border-color .25s;
+  }
+  .field input:focus { border-bottom-color: var(--bronze); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    width: 100%; padding: 1rem 1.25rem; margin-top: .5rem;
+    background: var(--bronze); color: var(--obsidian);
+    font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600;
+    transition: background .25s, transform .15s;
+  }
+  .btn:hover { background: var(--bone); }
+  .btn.ghost {
+    width: auto; background: transparent; color: var(--bone-dim);
+    border: 1px solid var(--line); padding: .65rem 1rem;
+  }
+  .btn.ghost:hover { color: var(--bone); border-color: var(--bronze); }
+  .btn.sm { width: auto; padding: .7rem 1rem; font-size: 10px; }
+  .login-err { min-height: 1.25rem; color: var(--danger); font-size: .85rem; margin: .25rem 0 .5rem; }
+  .sample-note {
+    margin-top: 1.35rem; padding-top: 1.1rem; border-top: 1px solid var(--line);
+    font-size: .78rem; color: var(--bone-dim); line-height: 1.55;
+  }
+  .sample-note code {
+    display: inline-block; margin: .15rem .1rem; padding: .15rem .4rem;
+    border: 1px solid var(--line); color: var(--bronze); font-size: .72rem;
+  }
+
+  /* —— App shell —— */
+  #screen-app { min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .9rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 10, 12, .92);
+    backdrop-filter: blur(10px);
+  }
+  .topbar-left { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+  .topbar-left img { width: 32px; height: 32px; object-fit: contain; }
+  .topbar-left .titles { min-width: 0; }
+  .topbar-left .titles strong {
+    display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar-left .titles span { font-size: 10px; color: var(--bronze); letter-spacing: .18em; text-transform: uppercase; }
+  .topbar-right { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; justify-content: flex-end; }
+  .pill {
+    font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+    padding: .4rem .65rem; border: 1px solid var(--line); color: var(--bone-dim);
+  }
+  .pill.role-admin { border-color: rgba(184,149,108,.45); color: var(--bronze); }
+  .pill.role-partner { border-color: rgba(111,191,143,.4); color: var(--ok); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: calc(100vh - 61px);
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .sidebar.open { display: block; border-bottom: 1px solid var(--line); }
+  }
+  .sidebar {
+    border-right: 1px solid var(--line);
+    background: rgba(18,18,22,.55);
+    padding: 1.25rem 1rem;
+  }
+  .nav-label {
+    font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--bone-dim); margin: 0 0 .75rem .5rem;
+  }
+  .nav-item {
+    width: 100%; text-align: left; padding: .8rem .75rem; margin-bottom: .25rem;
+    border: 1px solid transparent; color: var(--bone-dim); font-size: .9rem;
+    transition: all .2s;
+  }
+  .nav-item:hover { color: var(--bone); background: var(--bone-faint); }
+  .nav-item.on {
+    color: var(--bone); border-color: var(--line); background: var(--bronze-soft);
+  }
+  .nav-item small { display: block; margin-top: .25rem; font-size: 10px; letter-spacing: .08em; color: var(--bone-dim); }
+
+  .main { padding: 1.25rem; }
+  .main-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+  }
+  .main-head h2 {
+    margin: 0; font-family: var(--font-display); font-weight: 300;
+    font-size: clamp(1.6rem, 3vw, 2rem); letter-spacing: -.03em;
+  }
+  .main-head p { margin: .4rem 0 0; color: var(--bone-dim); font-size: .9rem; max-width: 42rem; }
+
+  .banner {
+    margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid var(--line);
+    background: var(--bronze-soft); color: var(--bone-dim); font-size: .82rem;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(200px, 1fr));
+    gap: .85rem;
+    overflow-x: auto;
+    padding-bottom: .5rem;
+  }
+  .col {
+    min-height: 420px; border: 1px solid var(--line);
+    background: rgba(18,18,22,.65); display: flex; flex-direction: column;
+  }
+  .col-h {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .85rem .9rem; border-bottom: 1px solid var(--line);
+  }
+  .col-h strong { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+  .col-h span {
+    font-size: 10px; color: var(--bone-dim); border: 1px solid var(--line);
+    min-width: 1.5rem; text-align: center; padding: .15rem .35rem;
+  }
+  .col-b { padding: .65rem; display: flex; flex-direction: column; gap: .55rem; flex: 1; }
+
+  .card {
+    border: 1px solid var(--line); background: rgba(10,10,12,.75);
+    padding: .85rem; text-align: left; transition: border-color .2s, transform .15s;
+  }
+  .card:hover { border-color: rgba(184,149,108,.55); transform: translateY(-1px); }
+  .card .t { font-size: .95rem; font-weight: 600; margin: 0 0 .35rem; }
+  .card .m { font-size: .78rem; color: var(--bone-dim); line-height: 1.45; margin: 0 0 .65rem; }
+  .card .meta { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .tag {
+    font-size: 9px; letter-spacing: .12em; text-transform: uppercase;
+    padding: .25rem .45rem; border: 1px solid var(--line); color: var(--bone-dim);
+  }
+  .card-actions { display: flex; gap: .35rem; margin-top: .7rem; flex-wrap: wrap; }
+  .card-actions button {
+    font-size: 9px; letter-spacing: .12em; text-transform: uppercase;
+    padding: .35rem .5rem; border: 1px solid var(--line); color: var(--bone-dim);
+  }
+  .card-actions button:hover { color: var(--bronze); border-color: var(--bronze); }
+
+  .empty {
+    color: var(--bone-dim); font-size: .8rem; padding: 1rem .5rem; text-align: center;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,.62); padding: 1rem;
+  }
+  .modal-backdrop.on { display: flex; }
+  .modal {
+    width: min(520px, 100%); border: 1px solid var(--line);
+    background: var(--obsidian-2); padding: 1.5rem;
+  }
+  .modal h3 { margin: 0 0 1rem; font-family: var(--font-display); font-weight: 300; font-size: 1.5rem; }
+  .modal .row { display: grid; gap: .85rem; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.25rem; }
+  textarea {
+    width: 100%; min-height: 90px; resize: vertical; background: transparent;
+    border: 1px solid var(--line); padding: .75rem; outline: none;
+  }
+  textarea:focus, select:focus { border-color: var(--bronze); }
+  select {
+    width: 100%; background: var(--obsidian); border: 0; border-bottom: 1px solid var(--line);
+    padding: .85rem 0; outline: none;
+  }
+</style>
+</head>
+<body>
+<div class="bg-mesh" aria-hidden="true"></div>
+
+<!-- LOGIN -->
+<section id="screen-login" class="screen on">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png" alt="" />
+      <div>
+        <div class="name">Grupo Vicentini</div>
+        <div class="sub">Plataforma</div>
+      </div>
+    </div>
+    <h1>Bem-vindo de volta</h1>
+    <p class="lede">Acesse sua conta para acompanhar pipelines e indicações.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required placeholder="seu@email.com" />
+      </div>
+      <div class="field">
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+      </div>
+      <div class="login-err" id="login-err" aria-live="polite"></div>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    <div class="sample-note">
+      Contas de demonstração (sample data):
+      <div><code>admin@grupovicentini.com</code> / <code>vicentini-admin</code> — visão completa</div>
+      <div><code>parceiro@grupovicentini.com</code> / <code>vicentini-parceiro</code> — indicações</div>
+    </div>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="screen-app" class="screen">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn ghost sm" id="btn-menu" type="button" aria-label="Menu">Menu</button>
+      <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png" alt="" />
+      <div class="titles">
+        <strong>Grupo Vicentini</strong>
+        <span>CRM · Projetos</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill" id="user-pill"></span>
+      <span class="pill" id="role-pill"></span>
+      <button class="btn ghost sm" id="btn-logout" type="button">Sair</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <p class="nav-label">Pipelines</p>
+      <div id="nav-pipelines"></div>
+      <p class="nav-label" style="margin-top:1.25rem">Conta</p>
+      <button class="nav-item" type="button" id="nav-overview">Visão geral</button>
+    </aside>
+
+    <main class="main">
+      <div class="banner" id="sample-banner">
+        Dados de demonstração neste navegador. Em produção, projetos e parceiros ficam no servidor (Cloudflare D1).
+      </div>
+      <div class="main-head">
+        <div>
+          <h2 id="view-title">Pipeline</h2>
+          <p id="view-sub">Acompanhe o andamento dos projetos.</p>
+        </div>
+        <button class="btn sm" id="btn-new" type="button">Novo projeto</button>
+      </div>
+      <div id="view-board" class="board"></div>
+      <div id="view-overview" style="display:none"></div>
+    </main>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h3 id="modal-title">Novo projeto</h3>
+    <form id="project-form" class="row">
+      <div class="field">
+        <label for="p-title">Título</label>
+        <input id="p-title" required maxlength="120" placeholder="Ex.: Holding familiar — revisão tributária" />
+      </div>
+      <div class="field">
+        <label for="p-company">Empresa / cliente</label>
+        <input id="p-company" required maxlength="120" placeholder="Razão social ou nome fantasia" />
+      </div>
+      <div class="field">
+        <label for="p-pipeline">Vertical</label>
+        <select id="p-pipeline" required></select>
+      </div>
+      <div class="field">
+        <label for="p-stage">Etapa</label>
+        <select id="p-stage" required></select>
+      </div>
+      <div class="field">
+        <label for="p-notes">Notas</label>
+        <textarea id="p-notes" maxlength="800" placeholder="Contexto, valor estimado, próximo passo…"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn ghost sm" type="button" id="modal-cancel">Cancelar</button>
+        <button class="btn sm" type="submit">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  { id: "lead", label: "Lead" },
+  { id: "qualificacao", label: "Qualificação" },
+  { id: "proposta", label: "Proposta" },
+  { id: "negociacao", label: "Negociação" },
+  { id: "fechado", label: "Fechado" },
+];
+
+const PIPELINES = [
+  { id: "intermediacao", label: "Intermediação", blurb: "Negócios e conexões estratégicas." },
+  { id: "tributaria", label: "Inteligência Tributária", blurb: "Oportunidades e estruturação fiscal." },
+  { id: "captacao", label: "Captação de Recursos", blurb: "Estruturação e captação de capital." },
+  { id: "insumos", label: "Insumos Fabrís", blurb: "Redução de custo com insumos." },
+];
+
+const USERS = {
+  "admin@grupovicentini.com": {
+    email: "admin@grupovicentini.com",
+    password: "vicentini-admin",
+    name: "Gilson Lopes",
+    role: "admin",
+  },
+  "parceiro@grupovicentini.com": {
+    email: "parceiro@grupovicentini.com",
+    password: "vicentini-parceiro",
+    name: "Parceiro Demonstração",
+    role: "partner",
+  },
+};
+
+const STORE_KEY = "gv_plataforma_v1";
+const SESSION_KEY = "gv_plataforma_session_v1";
+
+const state = {
+  user: null,
+  pipeline: "intermediacao",
+  view: "board",
+  projects: [],
+};
+
+function uid() {
+  return "p_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+function loadStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (raw && Array.isArray(raw.projects)) return raw;
+  } catch (_) {}
+  const seed = {
+    projects: [
+      {
+        id: uid(),
+        title: "Grupo industrial — M&A parcial",
+        company: "Cliente demonstração A",
+        pipeline: "intermediacao",
+        stage: "negociacao",
+        notes: "Sample: intermediação em andamento.",
+        ownerEmail: "admin@grupovicentini.com",
+        partnerEmail: "parceiro@grupovicentini.com",
+        createdAt: Date.now() - 86400000 * 4,
+      },
+      {
+        id: uid(),
+        title: "Revisão de créditos tributários",
+        company: "Cliente demonstração B",
+        pipeline: "tributaria",
+        stage: "proposta",
+        notes: "Sample: proposta enviada.",
+        ownerEmail: "admin@grupovicentini.com",
+        partnerEmail: null,
+        createdAt: Date.now() - 86400000 * 2,
+      },
+      {
+        id: uid(),
+        title: "Captação para expansão",
+        company: "Cliente demonstração C",
+        pipeline: "captacao",
+        stage: "qualificacao",
+        notes: "Sample: diligência inicial.",
+        ownerEmail: "admin@grupovicentini.com",
+        partnerEmail: "parceiro@grupovicentini.com",
+        createdAt: Date.now() - 86400000,
+      },
+      {
+        id: uid(),
+        title: "Contrato de energia / insumos",
+        company: "Cliente demonstração D",
+        pipeline: "insumos",
+        stage: "lead",
+        notes: "Sample: indicação do parceiro.",
+        ownerEmail: "admin@grupovicentini.com",
+        partnerEmail: "parceiro@grupovicentini.com",
+        createdAt: Date.now() - 3600000,
+      },
+    ],
+  };
+  localStorage.setItem(STORE_KEY, JSON.stringify(seed));
+  return seed;
+}
+
+function saveStore() {
+  localStorage.setItem(STORE_KEY, JSON.stringify({ projects: state.projects }));
+}
+
+function visibleProjects() {
+  if (!state.user) return [];
+  if (state.user.role === "admin") return state.projects;
+  return state.projects.filter(
+    (p) => p.partnerEmail === state.user.email || p.ownerEmail === state.user.email
+  );
+}
+
+function pipelineMeta(id) {
+  return PIPELINES.find((p) => p.id === id) || PIPELINES[0];
+}
+
+function showLogin() {
+  document.getElementById("screen-login").classList.add("on");
+  document.getElementById("screen-app").classList.remove("on");
+}
+
+function showApp() {
+  document.getElementById("screen-login").classList.remove("on");
+  document.getElementById("screen-app").classList.add("on");
+  document.getElementById("user-pill").textContent = state.user.name;
+  const role = document.getElementById("role-pill");
+  role.textContent = state.user.role === "admin" ? "Admin" : "Parceiro";
+  role.className = "pill " + (state.user.role === "admin" ? "role-admin" : "role-partner");
+  renderNav();
+  render();
+}
+
+function renderNav() {
+  const root = document.getElementById("nav-pipelines");
+  root.innerHTML = PIPELINES.map((p) => {
+    const count = visibleProjects().filter((x) => x.pipeline === p.id).length;
+    return `<button class="nav-item ${state.view === "board" && state.pipeline === p.id ? "on" : ""}" data-pipe="${p.id}" type="button">
+      ${p.label}<small>${count} projeto(s)</small>
+    </button>`;
+  }).join("");
+  root.querySelectorAll("[data-pipe]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.pipeline = btn.dataset.pipe;
+      state.view = "board";
+      document.getElementById("sidebar").classList.remove("open");
+      renderNav();
+      render();
+    });
+  });
+  document.getElementById("nav-overview").classList.toggle("on", state.view === "overview");
+}
+
+function renderBoard() {
+  const board = document.getElementById("view-board");
+  const meta = pipelineMeta(state.pipeline);
+  document.getElementById("view-title").textContent = meta.label;
+  document.getElementById("view-sub").textContent = meta.blurb;
+  document.getElementById("btn-new").style.display = "inline-flex";
+
+  const items = visibleProjects().filter((p) => p.pipeline === state.pipeline);
+  board.innerHTML = STAGES.map((stage) => {
+    const cards = items.filter((p) => p.stage === stage.id);
+    return `<div class="col" data-stage="${stage.id}">
+      <div class="col-h"><strong>${stage.label}</strong><span>${cards.length}</span></div>
+      <div class="col-b">
+        ${cards.length ? cards.map(cardHtml).join("") : '<div class="empty">Sem cards</div>'}
+      </div>
+    </div>`;
+  }).join("");
+
+  board.querySelectorAll("[data-move]").forEach((btn) => {
+    btn.addEventListener("click", () => moveProject(btn.dataset.id, btn.dataset.move));
+  });
+  board.querySelectorAll("[data-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!confirm("Remover este projeto?")) return;
+      state.projects = state.projects.filter((p) => p.id !== btn.dataset.del);
+      saveStore();
+      renderNav();
+      render();
+    });
+  });
+}
+
+function cardHtml(p) {
+  const stageIdx = STAGES.findIndex((s) => s.id === p.stage);
+  const prev = stageIdx > 0 ? STAGES[stageIdx - 1].id : null;
+  const next = stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].id : null;
+  const canDelete = state.user.role === "admin" || p.partnerEmail === state.user.email;
+  return `<article class="card">
+    <p class="t">${escapeHtml(p.title)}</p>
+    <p class="m">${escapeHtml(p.company)}${p.notes ? " · " + escapeHtml(p.notes) : ""}</p>
+    <div class="meta">
+      ${p.partnerEmail ? `<span class="tag">Indicação</span>` : `<span class="tag">Direto</span>`}
+      ${state.user.role === "admin" && p.partnerEmail ? `<span class="tag">${escapeHtml(p.partnerEmail)}</span>` : ""}
+    </div>
+    <div class="card-actions">
+      ${prev ? `<button type="button" data-move="${prev}" data-id="${p.id}">←</button>` : ""}
+      ${next ? `<button type="button" data-move="${next}" data-id="${p.id}">→</button>` : ""}
+      ${canDelete ? `<button type="button" data-del="${p.id}">Excluir</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function renderOverview() {
+  document.getElementById("view-title").textContent = "Visão geral";
+  document.getElementById("view-sub").textContent =
+    state.user.role === "admin"
+      ? "Resumo de todos os pipelines."
+      : "Resumo das suas indicações.";
+  document.getElementById("btn-new").style.display = "inline-flex";
+  const root = document.getElementById("view-overview");
+  const items = visibleProjects();
+  root.innerHTML = `<div class="board" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));min-height:auto">
+    ${PIPELINES.map((pipe) => {
+      const n = items.filter((p) => p.pipeline === pipe.id).length;
+      const closed = items.filter((p) => p.pipeline === pipe.id && p.stage === "fechado").length;
+      return `<button class="card" type="button" data-jump="${pipe.id}">
+        <p class="t">${pipe.label}</p>
+        <p class="m">${pipe.blurb}</p>
+        <div class="meta">
+          <span class="tag">${n} ativos</span>
+          <span class="tag">${closed} fechados</span>
+        </div>
+      </button>`;
+    }).join("")}
+  </div>`;
+  root.querySelectorAll("[data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.pipeline = btn.dataset.jump;
+      state.view = "board";
+      renderNav();
+      render();
+    });
+  });
+}
+
+function render() {
+  const board = document.getElementById("view-board");
+  const overview = document.getElementById("view-overview");
+  if (state.view === "overview") {
+    board.style.display = "none";
+    overview.style.display = "block";
+    renderOverview();
+  } else {
+    overview.style.display = "none";
+    board.style.display = "grid";
+    renderBoard();
+  }
+}
+
+function moveProject(id, stage) {
+  const p = state.projects.find((x) => x.id === id);
+  if (!p) return;
+  p.stage = stage;
+  saveStore();
+  renderNav();
+  render();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function openModal() {
+  const pipeSelect = document.getElementById("p-pipeline");
+  const stageSelect = document.getElementById("p-stage");
+  pipeSelect.innerHTML = PIPELINES.map(
+    (p) => `<option value="${p.id}" ${p.id === state.pipeline ? "selected" : ""}>${p.label}</option>`
+  ).join("");
+  stageSelect.innerHTML = STAGES.map(
+    (s) => `<option value="${s.id}">${s.label}</option>`
+  ).join("");
+  document.getElementById("p-title").value = "";
+  document.getElementById("p-company").value = "";
+  document.getElementById("p-notes").value = "";
+  document.getElementById("modal").classList.add("on");
+  document.getElementById("p-title").focus();
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("on");
+}
+
+document.getElementById("login-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+  const err = document.getElementById("login-err");
+  const user = USERS[email];
+  if (!user || user.password !== password) {
+    err.textContent = "E-mail ou senha inválidos.";
+    return;
+  }
+  err.textContent = "";
+  state.user = { email: user.email, name: user.name, role: user.role };
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(state.user));
+  const store = loadStore();
+  state.projects = store.projects;
+  showApp();
+});
+
+document.getElementById("btn-logout").addEventListener("click", () => {
+  sessionStorage.removeItem(SESSION_KEY);
+  state.user = null;
+  showLogin();
+});
+
+document.getElementById("btn-new").addEventListener("click", openModal);
+document.getElementById("modal-cancel").addEventListener("click", closeModal);
+document.getElementById("modal").addEventListener("click", (e) => {
+  if (e.target.id === "modal") closeModal();
+});
+
+document.getElementById("project-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const project = {
+    id: uid(),
+    title: document.getElementById("p-title").value.trim(),
+    company: document.getElementById("p-company").value.trim(),
+    pipeline: document.getElementById("p-pipeline").value,
+    stage: document.getElementById("p-stage").value,
+    notes: document.getElementById("p-notes").value.trim(),
+    ownerEmail: "admin@grupovicentini.com",
+    partnerEmail: state.user.role === "partner" ? state.user.email : null,
+    createdAt: Date.now(),
+  };
+  state.projects.unshift(project);
+  state.pipeline = project.pipeline;
+  state.view = "board";
+  saveStore();
+  closeModal();
+  renderNav();
+  render();
+});
+
+document.getElementById("nav-overview").addEventListener("click", () => {
+  state.view = "overview";
+  document.getElementById("sidebar").classList.remove("open");
+  renderNav();
+  render();
+});
+
+document.getElementById("btn-menu").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("open");
+});
+
+(function boot() {
+  const store = loadStore();
+  state.projects = store.projects;
+  try {
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    if (session && USERS[session.email]) {
+      state.user = session;
+      showApp();
+      return;
+    }
+  } catch (_) {}
+  showLogin();
+})();
+</script>
+</body>
+</html>
