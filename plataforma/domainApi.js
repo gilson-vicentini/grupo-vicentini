@@ -5,6 +5,7 @@ import { computePendencies, canAdvanceToProposal } from "./pendencies.js";
 import { renderFinancialProposalHtml } from "./proposalHtml.js";
 import { validateAttachmentMeta, decodeBase64Payload } from "./attachments.js";
 import { digitsOnly } from "./validators.js";
+import { computeSettlement, renderSettlementReportHtml, DEFAULT_ACR_LINES } from "./settlementReport.js";
 
 const ACTIVITY_TYPES = ["meeting", "call", "visit", "email", "reminder"];
 const ACTIVITY_STATUS = ["open", "done"];
@@ -637,4 +638,189 @@ export async function createClientInvoice(projectId, body, userEmail) {
   return mapClientInvoice(rows[0]);
 }
 
-export { ACTIVITY_TYPES, publicLeadData, computePendencies, canAdvanceToProposal, renderFinancialProposalHtml, digitsOnly };
+function parseJsonField(value, fallback) {
+  if (value && typeof value === "object") return value;
+  if (typeof value !== "string") return fallback;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+
+export function mapEnergySettlement(row) {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    competence: row.competence,
+    consumerUnit: row.consumer_unit || "",
+    energyInvoiceNumber: row.energy_invoice_number || "",
+    energyInvoiceAmount: num(row.energy_invoice_amount),
+    energyKwh: num(row.energy_kwh),
+    energyCharges: num(row.energy_charges),
+    distributorInvoiceNumber: row.distributor_invoice_number || "",
+    distributorInvoiceAmount: num(row.distributor_invoice_amount),
+    acrLines: parseJsonField(row.acr_lines, []),
+    captiveEnergyTotal: num(row.captive_energy_total),
+    captiveDistributorTotal: num(row.captive_distributor_total),
+    captiveTotal: num(row.captive_total),
+    freeMarketSubtotal: num(row.free_market_subtotal),
+    engnextFeeFixed: num(row.engnext_fee_fixed),
+    engnextFeePercent: num(row.engnext_fee_percent),
+    engnextFee: num(row.engnext_fee),
+    engnextFeeTotal: num(row.engnext_fee_total),
+    grossSavings: num(row.gross_savings),
+    netSavings: num(row.net_savings),
+    savingsPercent: num(row.savings_percent),
+    notes: row.notes || "",
+    reportHtml: row.report_html || "",
+    createdByEmail: row.created_by_email,
+    createdAt: new Date(row.created_at).getTime(),
+    updatedAt: new Date(row.updated_at).getTime(),
+  };
+}
+
+export async function listEnergySettlements(projectId = null) {
+  const rows = projectId
+    ? await sql(
+        "select * from energy_settlements where project_id = $1 order by competence desc",
+        [projectId]
+      )
+    : await sql("select * from energy_settlements order by competence desc limit 500");
+  return rows.map(mapEnergySettlement);
+}
+
+export async function getEnergySettlement(id) {
+  const rows = await sql("select * from energy_settlements where id = $1 limit 1", [id]);
+  return rows[0] ? mapEnergySettlement(rows[0]) : null;
+}
+
+export async function upsertEnergySettlement(projectMapped, body, userEmail) {
+  const competence = str(body.competence, 7);
+  if (!/^\d{4}-\d{2}$/.test(competence)) {
+    const err = new Error("invalid_competence");
+    err.status = 400;
+    throw err;
+  }
+  const energyInvoiceAmount = num(body.energyInvoiceAmount);
+  const distributorInvoiceAmount = num(body.distributorInvoiceAmount);
+  if (energyInvoiceAmount == null || distributorInvoiceAmount == null) {
+    const err = new Error("invoices_required");
+    err.status = 400;
+    throw err;
+  }
+  const acrLines = Array.isArray(body.acrLines)
+    ? body.acrLines
+    : DEFAULT_ACR_LINES.map((d) => ({ ...d }));
+  const input = {
+    consumerUnit: str(body.consumerUnit, 80),
+    energyInvoiceNumber: str(body.energyInvoiceNumber, 80),
+    energyInvoiceAmount,
+    energyKwh: num(body.energyKwh),
+    energyCharges: num(body.energyCharges) ?? 0,
+    distributorInvoiceNumber: str(body.distributorInvoiceNumber, 80),
+    distributorInvoiceAmount,
+    acrLines,
+    captiveEnergyTotal: num(body.captiveEnergyTotal),
+    captiveDistributorTotal: num(body.captiveDistributorTotal),
+    engnextFeeFixed: num(body.engnextFeeFixed) ?? 0,
+    engnextFeePercent: num(body.engnextFeePercent) ?? 20,
+    engnextFee: num(body.engnextFee),
+  };
+  const calc = computeSettlement(input);
+  const reportHtml = renderSettlementReportHtml({
+    project: projectMapped,
+    competence,
+    input,
+    calc,
+  });
+  const id = crypto.randomUUID();
+  const rows = await sql(
+    `insert into energy_settlements
+      (id, project_id, competence, consumer_unit, energy_invoice_number, energy_invoice_amount, energy_kwh,
+       energy_charges, distributor_invoice_number, distributor_invoice_amount, acr_lines,
+       captive_energy_total, captive_distributor_total, captive_total, free_market_subtotal,
+       engnext_fee_fixed, engnext_fee_percent, engnext_fee, engnext_fee_total,
+       gross_savings, net_savings, savings_percent, notes, report_html, created_by_email)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25)
+     on conflict (project_id, competence) do update set
+       consumer_unit = excluded.consumer_unit,
+       energy_invoice_number = excluded.energy_invoice_number,
+       energy_invoice_amount = excluded.energy_invoice_amount,
+       energy_kwh = excluded.energy_kwh,
+       energy_charges = excluded.energy_charges,
+       distributor_invoice_number = excluded.distributor_invoice_number,
+       distributor_invoice_amount = excluded.distributor_invoice_amount,
+       acr_lines = excluded.acr_lines,
+       captive_energy_total = excluded.captive_energy_total,
+       captive_distributor_total = excluded.captive_distributor_total,
+       captive_total = excluded.captive_total,
+       free_market_subtotal = excluded.free_market_subtotal,
+       engnext_fee_fixed = excluded.engnext_fee_fixed,
+       engnext_fee_percent = excluded.engnext_fee_percent,
+       engnext_fee = excluded.engnext_fee,
+       engnext_fee_total = excluded.engnext_fee_total,
+       gross_savings = excluded.gross_savings,
+       net_savings = excluded.net_savings,
+       savings_percent = excluded.savings_percent,
+       notes = excluded.notes,
+       report_html = excluded.report_html,
+       updated_at = now()
+     returning *`,
+    [
+      id,
+      projectMapped.id,
+      competence,
+      input.consumerUnit,
+      input.energyInvoiceNumber,
+      calc.energyInvoiceAmount,
+      calc.energyKwh,
+      calc.energyCharges,
+      input.distributorInvoiceNumber,
+      calc.distributorInvoiceAmount,
+      JSON.stringify(calc.acrLines || []),
+      calc.gastoEnergiaAntes,
+      calc.gastoDistribAntes,
+      calc.faturaAntes,
+      calc.faturaDepois,
+      calc.engnextFeeFixed,
+      calc.engnextFeePercent,
+      calc.engnextFee,
+      calc.engnextFeeTotal,
+      calc.grossSavings,
+      calc.netSavings,
+      calc.savingsPercent,
+      str(body.notes, 800),
+      reportHtml,
+      userEmail,
+    ]
+  );
+  await upsertEnergyMonth(
+    projectMapped.id,
+    {
+      competence,
+      energyCost: calc.energyInvoiceAmount,
+      gridCost: calc.distributorInvoiceAmount,
+      engnextCost: calc.engnextFeeTotal,
+      grossSavings: calc.grossSavings,
+      netSavings: calc.netSavings,
+      consumptionKwh: calc.energyKwh,
+      validated: true,
+      notes: str(body.notes, 800) || `Apuração ${competence}`,
+    },
+    userEmail
+  );
+  return mapEnergySettlement(rows[0]);
+}
+
+export {
+  ACTIVITY_TYPES,
+  publicLeadData,
+  computePendencies,
+  canAdvanceToProposal,
+  renderFinancialProposalHtml,
+  digitsOnly,
+  computeSettlement,
+  renderSettlementReportHtml,
+  DEFAULT_ACR_LINES,
+};

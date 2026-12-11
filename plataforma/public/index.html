@@ -34,6 +34,36 @@
     --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
     --radius: .75rem;
     --font: "Inter", system-ui, -apple-system, sans-serif;
+    --accent: var(--gold);
+    --accent-soft: var(--gold-soft);
+  }
+  body.brand-engnext {
+    --navy: #0d1411;
+    --navy-2: #1b2420;
+    --gold: #018914;
+    --gold-soft: #2ecc4a;
+    --gold-bar: linear-gradient(90deg, #018914, #2ecc4a, #018914);
+    --surface: #f5f7f6;
+    --text: #2a3430;
+    --muted: #5c6862;
+    --muted-2: #8fa098;
+    --border: #e3e8e5;
+    --border-soft: #eef8ef;
+    --success: #018914;
+    --energy: #018914;
+    --accent: #018914;
+    --accent-soft: #2ecc4a;
+  }
+  body.brand-engnext .nav-item.on,
+  body.brand-engnext .nav-item.sub.on { background: var(--gold); color: #fff; }
+  body.brand-engnext .btn-primary { background: var(--gold); }
+  body.brand-engnext .btn-primary:hover { background: #01760f; }
+  body.brand-engnext .btn-success { background: var(--gold); }
+  .top-brand-logo { height: 1.85rem; width: auto; display: none; }
+  body.brand-engnext .top-brand-logo { display: block; }
+  body.brand-engnext .side-brand .t2 { color: var(--gold-soft); }
+  .powered-by {
+    padding: .35rem .75rem 0; font-size: .62rem; color: rgba(255,255,255,.42); line-height: 1.35;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -568,16 +598,17 @@
         </button>
         <div class="nav-sub">
           <button class="nav-item sub" type="button" data-view="clients">Lista de Clientes</button>
-          <button class="nav-item sub" type="button" data-view="orders">Pedidos</button>
+          <button class="nav-item sub energy-company-only" type="button" data-view="monthly_settlement" style="display:none">Apuração Mensal</button>
+          <button class="nav-item sub vicentini-only" type="button" data-view="orders">Pedidos</button>
           <button class="nav-item sub admin-only" type="button" data-view="recipients">Destinatários</button>
-          <button class="nav-item sub" type="button" data-view="invoices">Notas Fiscais</button>
-          <button class="nav-item sub" type="button" data-view="finance_panel">Painel Financeiro</button>
+          <button class="nav-item sub vicentini-only" type="button" data-view="invoices">Notas Fiscais</button>
+          <button class="nav-item sub vicentini-only" type="button" data-view="finance_panel">Painel Financeiro</button>
         </div>
       </div>
 
       <button class="nav-item admin-only" type="button" data-view="partners" id="nav-partners">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Parceiros
+        Empresas
       </button>
       <button class="nav-item" type="button" data-view="activities">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -617,7 +648,8 @@
       </div>
     </nav>
     <div class="side-foot">
-      <div class="ver">Corporate · Vicentini</div>
+      <div class="ver" id="side-foot-ver">Corporate · Vicentini</div>
+      <div class="powered-by">Powered by: Grupo Vicentini</div>
       <button class="side-logout" type="button" id="btn-logout">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
         Sair
@@ -635,6 +667,7 @@
         </div>
       </div>
       <div class="topbar-right">
+        <img class="top-brand-logo" id="top-brand-logo" src="/brand/engnext-logo.png" alt="Engnext" />
         <span class="pill" id="user-pill"></span>
         <span class="pill" id="role-pill"></span>
       </div>
@@ -949,7 +982,9 @@ const VIEW_META = {
   recipients: ["Destinatários", "Cadastro de destinatários de pagamento"],
   invoices: ["Notas Fiscais", "Emissões e anexos fiscais"],
   finance_panel: ["Painel Financeiro", "Indicadores financeiros dos clientes"],
-  partners: ["Parceiros", "Cadastro, padrões comerciais e estudos de caso"],
+  partners: ["Empresas", "Cadastro, padrões comerciais e estudos de caso"],
+  monthly_settlement: ["Apuração Mensal", "Apure o resultado mensal dos clientes de energia"],
+  settlement_form: ["Apurar resultado", "Notas fiscais e relatório cativo × livre"],
   activities: ["Atividades", "Visitas, ligações, reuniões e e-mails"],
   comms: ["Comunicação", "Mensagens e avisos da operação"],
   cashflow: ["Fluxo de Caixa", "Entradas e saídas consolidadas"],
@@ -999,6 +1034,7 @@ const state = {
   clientDashCache: null,
   clientInvoices: [],
   clientTickets: [],
+  settlementProjectId: null,
 };
 
 async function api(pathname, options = {}) {
@@ -1063,6 +1099,39 @@ function showLogin() {
   document.getElementById("screen-login").classList.add("on");
   document.getElementById("screen-app").classList.remove("on");
 }
+function isEngnextBrand(user = state.user) {
+  return user?.brand === "engnext" || user?.partnerSlug === "engnext";
+}
+
+function isEnergyCompany(user = state.user) {
+  return (
+    user?.role === "partner" &&
+    (user?.partnerSlug === "engnext" || user?.partnerServiceType === "energy")
+  );
+}
+
+function applyBrandShell() {
+  const eng = isEngnextBrand();
+  document.body.classList.toggle("brand-engnext", eng);
+  const brandEl = document.querySelector(".side-brand .t1");
+  const brandEl2 = document.querySelector(".side-brand .t2");
+  const sideImg = document.querySelector(".side-brand img");
+  if (eng) {
+    if (brandEl) brandEl.textContent = "ENGNEXT";
+    if (brandEl2) brandEl2.textContent = "Energia";
+    if (sideImg) sideImg.src = "/brand/engnext-logo-white.png";
+    document.getElementById("side-foot-ver").textContent = "Engnext · Performance";
+  } else {
+    if (brandEl) brandEl.textContent = "GRUPO";
+    if (brandEl2) brandEl2.textContent = "Vicentini";
+    if (sideImg) {
+      sideImg.src =
+        "https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png";
+    }
+    document.getElementById("side-foot-ver").textContent = "Corporate · Vicentini";
+  }
+}
+
 function showApp() {
   document.getElementById("screen-setup").classList.remove("on");
   document.getElementById("screen-login").classList.remove("on");
@@ -1070,21 +1139,45 @@ function showApp() {
   document.getElementById("user-pill").textContent = state.user.name;
   document.getElementById("side-user-name").textContent = state.user.name;
   document.getElementById("side-user-email").textContent = state.user.email || "";
-  const roleLabel = state.user.role === "admin" ? "Admin" : state.user.role === "client" ? "Cliente Engnext" : "Parceiro";
+  const roleLabel =
+    state.user.role === "admin"
+      ? "Admin · Grupo Vicentini"
+      : state.user.role === "client"
+        ? "Cliente Engnext"
+        : state.user.partnerName || "Empresa";
   document.getElementById("side-user-role").textContent = roleLabel;
   const role = document.getElementById("role-pill");
   role.textContent = roleLabel;
-  role.className = "pill " + (state.user.role === "admin" ? "role-admin" : state.user.role === "client" ? "role-partner" : "role-partner");
+  role.className = "pill " + (state.user.role === "admin" ? "role-admin" : "role-partner");
+  applyBrandShell();
+
   document.querySelectorAll(".admin-only").forEach((el) => {
     el.style.display = state.user.role === "admin" ? "" : "none";
   });
   const isClient = state.user.role === "client";
+  const energyCo = isEnergyCompany();
   document.querySelectorAll("#side-nav > .nav-item:not(.client-only), #side-nav > .nav-group:not(.client-only)").forEach((el) => {
     el.style.display = isClient ? "none" : "";
   });
   document.querySelectorAll(".client-only").forEach((el) => {
     el.style.display = isClient ? "" : "none";
   });
+  document.querySelectorAll(".energy-company-only").forEach((el) => {
+    el.style.display = energyCo || state.user.role === "admin" ? "" : "none";
+  });
+  document.querySelectorAll(".vicentini-only").forEach((el) => {
+    el.style.display = energyCo ? "none" : isClient ? "none" : "";
+  });
+  // Empresa Engnext: hide non-energy CRM surface
+  if (energyCo) {
+    state.serviceFilter = "energy";
+    document.querySelectorAll('[data-view="cashflow"], [data-view="comms"]').forEach((el) => {
+      el.style.display = "none";
+    });
+    document.getElementById("group-system")?.style && (document.getElementById("group-system").style.display = "none");
+  } else if (!isClient && state.user.role === "admin") {
+    document.getElementById("group-system").style.display = "";
+  }
   if (isClient) {
     state.view = "engnext";
     buildClientYearNav();
@@ -1145,7 +1238,7 @@ function setView(view) {
   document.querySelectorAll(".nav-item[data-view]").forEach((el) => {
     el.classList.toggle("on", el.dataset.view === view);
   });
-  if (["clients", "payment_orders", "recipients", "invoices", "finance_panel", "orders"].includes(view)) {
+  if (["clients", "payment_orders", "recipients", "invoices", "finance_panel", "orders", "monthly_settlement", "settlement_form"].includes(view)) {
     document.getElementById("group-clients")?.classList.add("open");
   }
   if (view === "client_finance") document.getElementById("group-client-finance")?.classList.add("open");
@@ -1421,8 +1514,8 @@ function renderPartners() {
   const list = state.partners || [];
   return `
     <div class="page-head">
-      <div><h1>Parceiros</h1><p>Cadastro, padrões comerciais e estudos de caso.</p></div>
-      ${state.user?.role === "admin" ? `<button class="btn btn-success btn-sm" type="button" id="btn-new-partner">+ Novo parceiro</button>` : ""}
+      <div><h1>Empresas</h1><p>Cadastro, padrões comerciais e estudos de caso.</p></div>
+      ${state.user?.role === "admin" ? `<button class="btn btn-success btn-sm" type="button" id="btn-new-partner">+ Nova empresa</button>` : ""}
     </div>
     <div class="partner-grid">
       ${list.map((h) => {
@@ -1701,6 +1794,10 @@ function renderViewHtml() {
       return `<div id="client-finance-root">${emptyBox("Carregando…", "Buscando notas fiscais.")}</div>`;
     case "client_tickets":
       return `<div id="client-tickets-root">${emptyBox("Carregando…", "Carregando chamados.")}</div>`;
+    case "monthly_settlement":
+      return renderMonthlySettlementList();
+    case "settlement_form":
+      return `<div id="settlement-form-root">${emptyBox("Carregando…", "Preparando apuração.")}</div>`;
     case "orders":
       return placeholderPage(
         "Nenhum pedido",
@@ -1710,6 +1807,162 @@ function renderViewHtml() {
     default:
       return renderPipeline();
   }
+}
+
+function energyClients() {
+  return filteredProjects().filter((p) => p.serviceType === "energy" && p.stage !== "closed_lost");
+}
+
+function renderMonthlySettlementList() {
+  const list = energyClients();
+  return `
+    <div class="page-head">
+      <div><h1>Apuração Mensal</h1><p>Clientes Engnext · apure o resultado com as notas fiscais do mês</p></div>
+    </div>
+    <div class="panel">
+      <div class="table-wrap"><table class="data" style="min-width:640px">
+        <thead><tr><th>Cliente</th><th>CNPJ</th><th>Estágio</th><th></th></tr></thead>
+        <tbody>
+          ${
+            list
+              .map(
+                (p) => `<tr>
+              <td style="font-weight:600">${escapeHtml(p.company)}</td>
+              <td>${escapeHtml(p.cnpj || "—")}</td>
+              <td>${escapeHtml(STAGES.find((s) => s.id === p.stage)?.label || p.stage)}</td>
+              <td><button class="btn btn-success btn-sm" type="button" data-apurar="${escapeHtml(p.id)}">Apurar resultado</button></td>
+            </tr>`
+              )
+              .join("") ||
+            `<tr><td colspan="4" style="color:var(--muted)">Nenhum cliente de energia disponível.</td></tr>`
+          }
+        </tbody>
+      </table></div>
+    </div>`;
+}
+
+const ACR_LINE_DEFS = [
+  { key: "demanda_ponta", label: "Demanda Ponta", unit: "R$ /kW", group: "demanda" },
+  { key: "demanda_ponta_ultrapassagem", label: "Demanda Ponta Ultrapassagem", unit: "R$ /kW", group: "demanda" },
+  { key: "demanda_ponta_sobra", label: "Demanda Ponta Sobra", unit: "R$ /kW", group: "demanda" },
+  { key: "demanda_fora", label: "Demanda Fora Ponta", unit: "R$ /kW", group: "demanda" },
+  { key: "demanda_fora_ultrapassagem", label: "Demanda F. Ponta Ultrapassagem", unit: "R$ /kW", group: "demanda" },
+  { key: "demanda_fora_sobra", label: "Demanda Fora Sobra", unit: "R$ /kW", group: "demanda" },
+  { key: "tusd_ponta", label: "TUSD Encargos Ponta", unit: "R$/MWh", group: "tusd" },
+  { key: "tusd_fora", label: "TUSD Encargos Fora Ponta", unit: "R$/MWh", group: "tusd" },
+  { key: "consumo_ponta", label: "Consumo Ponta", unit: "R$/MWh", group: "energia" },
+  { key: "consumo_fora", label: "Consumo Fora Ponta", unit: "R$/MWh", group: "energia" },
+  { key: "bandeira_ponta", label: "Adic. Bandeira Tarifária Ponta", unit: "R$/MWh", group: "energia" },
+  { key: "bandeira_fora", label: "Adic. Bandeira Tarifária Fora Ponta", unit: "R$/MWh", group: "energia" },
+  { key: "reativos_ponta", label: "Reativos Ponta", unit: "R$/MWh", group: "outros" },
+  { key: "reativos_fora", label: "Reativos Fora Ponta", unit: "R$/MWh", group: "outros" },
+  { key: "reativos_demanda", label: "Reativos Demanda", unit: "R$/MWh", group: "outros" },
+  { key: "cip", label: "CIP", unit: "R$", group: "outros" },
+];
+
+async function loadSettlementForm() {
+  const root = document.getElementById("settlement-form-root");
+  if (!root) return;
+  const project = state.projects.find((p) => p.id === state.settlementProjectId);
+  if (!project) {
+    root.innerHTML = emptyBox("Cliente não encontrado", "Volte à lista de apuração.");
+    return;
+  }
+  let prior = null;
+  try {
+    const data = await api("/api/projects/" + project.id + "/settlements");
+    prior = (data.settlements || [])[0] || null;
+  } catch (_) {}
+  const lines = prior?.acrLines?.length ? prior.acrLines : ACR_LINE_DEFS.map((d) => ({ ...d, amount: "", rateWithoutTax: "", rateWithTax: "", total: "" }));
+  root.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1>Apurar resultado</h1>
+        <p>${escapeHtml(project.company)} · relatório cativo × mercado livre</p>
+      </div>
+      <button class="btn btn-outline btn-sm" type="button" id="btn-back-settlement">Voltar</button>
+    </div>
+    <form id="settlement-form" class="eng-shell">
+      <div class="panel" style="padding:1rem">
+        <h3 style="margin:0 0 .75rem;font-size:.95rem">Competência e unidade</h3>
+        <div class="grid-2">
+          <div class="field"><label>Competência (AAAA-MM)</label><input id="st-comp" required maxlength="7" value="${escapeHtml(prior?.competence || "")}" placeholder="2026-07" /></div>
+          <div class="field"><label>Unidade consumidora</label><input id="st-uc" value="${escapeHtml(prior?.consumerUnit || "")}" placeholder="200774036" /></div>
+          <div class="field"><label>Consumo total (kWh / MWh da medição)</label><input id="st-kwh" type="number" step="0.01" value="${prior?.energyKwh ?? ""}" /></div>
+          <div class="field"><label>Fee variável Engnext (%)</label><input id="st-fee-pct" type="number" step="0.01" value="${prior?.engnextFeePercent ?? 20}" /></div>
+        </div>
+      </div>
+      <div class="panel" style="padding:1rem">
+        <h3 style="margin:0 0 .35rem;font-size:.95rem">DEPOIS DA ENGNEXT — notas fiscais</h3>
+        <p style="margin:0 0 .75rem;color:var(--muted);font-size:.8rem">Informe a NF de energia (mercado livre) e a NF da distribuidora (fio / TUSD-CUSD).</p>
+        <div class="grid-2">
+          <div class="field"><label>NF Energia · número</label><input id="st-en-num" value="${escapeHtml(prior?.energyInvoiceNumber || "")}" /></div>
+          <div class="field"><label>NF Energia · valor (R$)</label><input id="st-en-amt" type="number" step="0.01" required value="${prior?.energyInvoiceAmount ?? ""}" /></div>
+          <div class="field"><label>NF Distribuidora · número</label><input id="st-di-num" value="${escapeHtml(prior?.distributorInvoiceNumber || "")}" /></div>
+          <div class="field"><label>NF Distribuidora · valor (R$)</label><input id="st-di-amt" type="number" step="0.01" required value="${prior?.distributorInvoiceAmount ?? ""}" /></div>
+        </div>
+      </div>
+      <div class="panel" style="padding:1rem">
+        <h3 style="margin:0 0 .35rem;font-size:.95rem">ANTES DA ENGNEXT — simulação mercado cativo (ACR)</h3>
+        <p style="margin:0 0 .75rem;color:var(--muted);font-size:.8rem">Preencha montante e tarifas da distribuidora (com imposto). Totais são calculados automaticamente.</p>
+        <div class="table-wrap"><table class="data" style="min-width:720px">
+          <thead><tr><th>Despesa ACR</th><th>Montante</th><th>Tarifa s/ imposto</th><th>Tarifa c/ imposto</th><th>Unidade</th></tr></thead>
+          <tbody>
+            ${lines
+              .map(
+                (line, idx) => `<tr data-acr-idx="${idx}">
+              <td>${escapeHtml(line.label || ACR_LINE_DEFS[idx]?.label || "")}<input type="hidden" data-acr="key" value="${escapeHtml(line.key || "")}" />
+                <input type="hidden" data-acr="label" value="${escapeHtml(line.label || "")}" />
+                <input type="hidden" data-acr="unit" value="${escapeHtml(line.unit || "")}" />
+                <input type="hidden" data-acr="group" value="${escapeHtml(line.group || "")}" /></td>
+              <td><input data-acr="amount" type="number" step="0.01" value="${line.amount ?? ""}" style="width:6.5rem" /></td>
+              <td><input data-acr="rateWithoutTax" type="number" step="0.01" value="${line.rateWithoutTax ?? ""}" style="width:6.5rem" /></td>
+              <td><input data-acr="rateWithTax" type="number" step="0.01" value="${line.rateWithTax ?? ""}" style="width:6.5rem" /></td>
+              <td style="color:var(--muted);font-size:.75rem">${escapeHtml(line.unit || "")}</td>
+            </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table></div>
+      </div>
+      <div class="actions" style="justify-content:flex-end">
+        <button class="btn btn-success" type="submit">Gerar relatório de economias</button>
+      </div>
+    </form>`;
+  document.getElementById("btn-back-settlement")?.addEventListener("click", () => setView("monthly_settlement"));
+  document.getElementById("settlement-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const acrLines = [...root.querySelectorAll("tr[data-acr-idx]")].map((tr) => {
+      const get = (name) => tr.querySelector(`[data-acr="${name}"]`)?.value;
+      return {
+        key: get("key"),
+        label: get("label"),
+        unit: get("unit"),
+        group: get("group"),
+        amount: get("amount"),
+        rateWithoutTax: get("rateWithoutTax"),
+        rateWithTax: get("rateWithTax"),
+      };
+    });
+    const settlement = (
+      await api("/api/projects/" + project.id + "/settlements", {
+        method: "POST",
+        body: JSON.stringify({
+          competence: document.getElementById("st-comp").value,
+          consumerUnit: document.getElementById("st-uc").value,
+          energyKwh: document.getElementById("st-kwh").value,
+          engnextFeePercent: document.getElementById("st-fee-pct").value,
+          energyInvoiceNumber: document.getElementById("st-en-num").value,
+          energyInvoiceAmount: document.getElementById("st-en-amt").value,
+          distributorInvoiceNumber: document.getElementById("st-di-num").value,
+          distributorInvoiceAmount: document.getElementById("st-di-amt").value,
+          acrLines,
+        }),
+      })
+    ).settlement;
+    window.open("/api/settlements/" + settlement.id + "/report", "_blank", "noopener");
+    alert("Apuração salva. O relatório foi aberto em nova aba.");
+  });
 }
 
 function wireServiceFilters(root) {
@@ -1891,6 +2144,13 @@ function render() {
   if (state.view === "engnext" || state.view === "engnext_month") loadEngnextDashboard();
   if (state.view === "client_finance") loadClientFinance();
   if (state.view === "client_tickets") loadClientTickets();
+  if (state.view === "settlement_form") loadSettlementForm();
+  root.querySelectorAll("[data-apurar]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.settlementProjectId = btn.dataset.apurar;
+      setView("settlement_form");
+    });
+  });
   // refresh subtitle counts
   const meta = VIEW_META[state.view] || VIEW_META.pipeline;
   let sub = meta[1];
