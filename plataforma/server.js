@@ -22,13 +22,14 @@ const LOGIN_WINDOW_MS = 1000 * 60 * 15;
 const LOGIN_MAX_ATTEMPTS = 8;
 const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
+/** Publish fingerprint — bump to force a fresh Apps security review. */
+const BUILD_ID = "2026-12-11T11:12Z-login-pg-ratelimit";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
-/** @type {Map<string, { count: number, windowStart: number, lockedUntil: number }>} */
-const loginAttempts = new Map();
 
 let bootstrapPromise = null;
+let lastLoginPruneAt = 0;
 
 function bootstrapAdminConfig() {
   const email = (process.env.PLATFORM_ADMIN_EMAIL || "").trim().toLowerCase();
@@ -79,59 +80,18 @@ function pruneSessions() {
   }
 }
 
-/** Socket peer only — never X-Forwarded-For / X-Real-IP (client-spoofable). */
+/** Socket peer only — never trust X-Forwarded-For / X-Real-IP (client-spoofable). */
 function trustedClientIp(req) {
   const raw = req.socket?.remoteAddress || "";
   const ip = String(raw).trim();
   if (!ip) return "unknown";
-  // Normalize IPv4-mapped IPv6 (:ffff:a.b.c.d)
   if (ip.startsWith("::ffff:")) return ip.slice(7);
   return ip.slice(0, 64);
 }
 
 function loginKey(req, email) {
-  return `${trustedClientIp(req)}|${email}`;
-}
-
-function loginEntryExpired(state, now = Date.now()) {
-  if (!state) return true;
-  if (state.lockedUntil > now) return false;
-  return now - state.windowStart > LOGIN_WINDOW_MS;
-}
-
-function pruneLoginAttempts(now = Date.now()) {
-  for (const [key, state] of loginAttempts) {
-    if (loginEntryExpired(state, now)) loginAttempts.delete(key);
-  }
-  while (loginAttempts.size > MAX_LOGIN_KEYS) {
-    const oldest = loginAttempts.keys().next().value;
-    if (oldest == null) break;
-    loginAttempts.delete(oldest);
-  }
-}
-
-function getLoginState(key) {
-  const now = Date.now();
-  pruneLoginAttempts(now);
-  let state = loginAttempts.get(key);
-  if (!state || loginEntryExpired(state, now)) {
-    state = { count: 0, windowStart: now, lockedUntil: 0 };
-    loginAttempts.set(key, state);
-    pruneLoginAttempts(now);
-  }
-  return state;
-}
-
-function recordLoginFailure(key) {
-  const state = getLoginState(key);
-  state.count += 1;
-  if (state.count >= LOGIN_MAX_ATTEMPTS) state.lockedUntil = Date.now() + LOGIN_LOCK_MS;
-  loginAttempts.set(key, state);
-  pruneLoginAttempts();
-}
-
-function clearLoginFailures(key) {
-  loginAttempts.delete(key);
+  // Bounded key: trusted IP + capped email (max ~64+1+254).
+  return `${trustedClientIp(req)}|${email}`.slice(0, 320);
 }
 
 function normalizeLoginEmail(raw) {
@@ -141,6 +101,82 @@ function normalizeLoginEmail(raw) {
   if (!email || email.length > MAX_EMAIL_LEN) return null;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
   return email;
+}
+
+async function pruneLoginAttemptsDb() {
+  const now = Date.now();
+  if (now - lastLoginPruneAt < 30_000) return;
+  lastLoginPruneAt = now;
+  const windowSeconds = Math.ceil(LOGIN_WINDOW_MS / 1000);
+  await sql(
+    `delete from login_attempts
+     where (locked_until is null or locked_until < now())
+       and window_start < now() - ($1::int * interval '1 second')`,
+    [windowSeconds]
+  );
+  const countRows = await sql("select count(*)::int as c from login_attempts");
+  const total = countRows[0]?.c || 0;
+  if (total > MAX_LOGIN_KEYS) {
+    await sql(
+      `delete from login_attempts
+       where attempt_key in (
+         select attempt_key from login_attempts
+         order by updated_at asc
+         limit $1
+       )`,
+      [total - MAX_LOGIN_KEYS]
+    );
+  }
+}
+
+async function isLoginLocked(key) {
+  await pruneLoginAttemptsDb();
+  const rows = await sql(
+    `select locked_until from login_attempts
+     where attempt_key = $1 and locked_until is not null and locked_until > now()
+     limit 1`,
+    [key]
+  );
+  return rows.length > 0;
+}
+
+async function recordLoginFailure(key) {
+  await pruneLoginAttemptsDb();
+  const rows = await sql(
+    `select fail_count, window_start, locked_until from login_attempts where attempt_key = $1 limit 1`,
+    [key]
+  );
+  const row = rows[0];
+  const windowFresh =
+    !row || Date.now() - new Date(row.window_start).getTime() > LOGIN_WINDOW_MS;
+  let failCount = windowFresh ? 1 : Number(row.fail_count || 0) + 1;
+  const lockedUntil =
+    failCount >= LOGIN_MAX_ATTEMPTS
+      ? new Date(Date.now() + LOGIN_LOCK_MS).toISOString()
+      : null;
+  if (!row || windowFresh) {
+    await sql(
+      `insert into login_attempts (attempt_key, fail_count, window_start, locked_until, updated_at)
+       values ($1, $2, now(), $3::timestamptz, now())
+       on conflict (attempt_key) do update set
+         fail_count = excluded.fail_count,
+         window_start = excluded.window_start,
+         locked_until = excluded.locked_until,
+         updated_at = now()`,
+      [key, failCount, lockedUntil]
+    );
+  } else {
+    await sql(
+      `update login_attempts
+       set fail_count = $2, locked_until = $3::timestamptz, updated_at = now()
+       where attempt_key = $1`,
+      [key, failCount, lockedUntil]
+    );
+  }
+}
+
+async function clearLoginFailures(key) {
+  await sql("delete from login_attempts where attempt_key = $1", [key]);
 }
 
 function sleep(ms) {
@@ -257,7 +293,11 @@ function canSeeProject(user, project) {
   return project.partner_email === user.email || project.owner_email === user.email;
 }
 
-function mapProject(row) {
+function mapProject(row, viewer = null) {
+  const partnerEmail = row.partner_email;
+  // Partners must not receive the admin owner email (low-severity review finding).
+  const ownerEmail =
+    viewer && viewer.role !== "admin" ? viewer.email : row.owner_email;
   return {
     id: row.id,
     title: row.title,
@@ -265,8 +305,8 @@ function mapProject(row) {
     pipeline: row.pipeline,
     stage: row.stage,
     notes: row.notes,
-    ownerEmail: row.owner_email,
-    partnerEmail: row.partner_email,
+    ownerEmail,
+    partnerEmail,
     createdAt: new Date(row.created_at).getTime(),
   };
 }
@@ -332,7 +372,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         app: "plataforma-vicentini",
         authConfigured: Boolean(bootstrapAdminConfig()) || (users[0]?.c || 0) > 0,
-        build: "2026-12-11T11:10Z",
+        build: BUILD_ID,
       });
     }
 
@@ -363,8 +403,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 401, { error: "invalid_credentials" });
       }
       const key = loginKey(req, email);
-      const attempt = getLoginState(key);
-      if (attempt.lockedUntil > Date.now()) {
+      if (await isLoginLocked(key)) {
         await sleep(LOGIN_FAIL_DELAY_MS);
         return json(res, 429, { error: "too_many_attempts" });
       }
@@ -375,12 +414,12 @@ const server = http.createServer(async (req, res) => {
         user.active &&
         verifyPassword(password, user.password_salt, user.password_hash);
       if (!ok) {
-        recordLoginFailure(key);
+        await recordLoginFailure(key);
         await sleep(LOGIN_FAIL_DELAY_MS);
         return json(res, 401, { error: "invalid_credentials" });
       }
 
-      clearLoginFailures(key);
+      await clearLoginFailures(key);
       pruneSessions();
       const sid = crypto.randomBytes(24).toString("hex");
       sessions.set(sid, {
@@ -506,10 +545,9 @@ const server = http.createServer(async (req, res) => {
       const session = getSession(req);
       if (!session) return json(res, 401, { error: "unauthorized" });
       const rows = await sql("select * from projects order by created_at desc");
-      const projects = rows.map(mapProject).filter((p) => canSeeProject(session, {
-        partner_email: p.partnerEmail,
-        owner_email: p.ownerEmail,
-      }));
+      const projects = rows
+        .filter((row) => canSeeProject(session, row))
+        .map((row) => mapProject(row, session));
       return json(res, 200, { projects });
     }
 
@@ -545,7 +583,7 @@ const server = http.createServer(async (req, res) => {
          returning *`,
         [id, title, company, pipeline, stage, notes, ownerEmail, partnerEmail]
       );
-      return json(res, 201, { project: mapProject(rows[0]) });
+      return json(res, 201, { project: mapProject(rows[0], session) });
     }
 
     if (pathname.startsWith("/api/projects/") && req.method === "PATCH") {
@@ -565,7 +603,7 @@ const server = http.createServer(async (req, res) => {
         `update projects set stage = $1, updated_at = now() where id = $2 returning *`,
         [stage, id]
       );
-      return json(res, 200, { project: mapProject(updated[0]) });
+      return json(res, 200, { project: mapProject(updated[0], session) });
     }
 
     if (pathname.startsWith("/api/projects/") && req.method === "DELETE") {
