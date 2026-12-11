@@ -247,7 +247,7 @@
       <button class="btn" type="submit" id="login-btn">Entrar</button>
     </form>
     <div class="login-hint">
-      Credenciais ficam só no servidor (secrets do app). Peça acesso ao administrador do Grupo Vicentini.
+      Acesso somente com login criado pelo administrador. Não há cadastro público — peça sua conta ao Grupo Vicentini.
     </div>
   </div>
 </section>
@@ -275,11 +275,12 @@
       <div id="nav-pipelines"></div>
       <p class="nav-label" style="margin-top:1.25rem">Conta</p>
       <button class="nav-item" type="button" id="nav-overview">Visão geral</button>
+      <button class="nav-item" type="button" id="nav-users" style="display:none">Usuários</button>
     </aside>
 
     <main class="main">
       <div class="banner">
-        Projetos e permissões são validados no servidor. Dados de demonstração podem ser reiniciados a cada deploy até haver banco persistente.
+        Login obrigatório. Usuários e papéis são criados pelo admin. Dados persistentes no Postgres do app quando publicado.
       </div>
       <div class="main-head">
         <div>
@@ -290,6 +291,7 @@
       </div>
       <div id="view-board" class="board"></div>
       <div id="view-overview" style="display:none"></div>
+      <div id="view-users" style="display:none"></div>
     </main>
   </div>
 </section>
@@ -326,6 +328,25 @@
   </div>
 </div>
 
+
+<div class="modal-backdrop" id="user-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="user-modal-title">Novo usuário</h3>
+    <form id="user-form" class="row">
+      <div class="field"><label for="u-name">Nome</label><input id="u-name" required maxlength="120" /></div>
+      <div class="field"><label for="u-email">E-mail</label><input id="u-email" type="email" required /></div>
+      <div class="field"><label for="u-role">Papel</label>
+        <select id="u-role" required><option value="partner">Parceiro</option><option value="admin">Admin</option></select>
+      </div>
+      <div class="field"><label for="u-password">Senha (mín. 8)</label><input id="u-password" type="password" minlength="8" /></div>
+      <div class="actions">
+        <button class="btn ghost sm" type="button" id="user-modal-cancel">Cancelar</button>
+        <button class="btn sm" type="submit">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 const STAGES = [
   { id: "lead", label: "Lead" },
@@ -347,6 +368,7 @@ const state = {
   pipeline: "intermediacao",
   view: "board",
   projects: [],
+  users: [],
 };
 
 async function api(pathname, options = {}) {
@@ -389,6 +411,8 @@ function showApp() {
   const role = document.getElementById("role-pill");
   role.textContent = state.user.role === "admin" ? "Admin" : "Parceiro";
   role.className = "pill " + (state.user.role === "admin" ? "role-admin" : "role-partner");
+  document.getElementById("nav-users").style.display =
+    state.user.role === "admin" ? "block" : "none";
   renderNav();
   render();
 }
@@ -396,6 +420,15 @@ function showApp() {
 async function refreshProjects() {
   const data = await api("/api/projects");
   state.projects = data.projects || [];
+}
+
+async function refreshUsers() {
+  if (state.user?.role !== "admin") {
+    state.users = [];
+    return;
+  }
+  const data = await api("/api/users");
+  state.users = data.users || [];
 }
 
 function renderNav() {
@@ -416,6 +449,7 @@ function renderNav() {
     });
   });
   document.getElementById("nav-overview").classList.toggle("on", state.view === "overview");
+  document.getElementById("nav-users").classList.toggle("on", state.view === "users");
 }
 
 function cardHtml(p) {
@@ -509,15 +543,76 @@ function renderOverview() {
   });
 }
 
+function renderUsers() {
+  document.getElementById("view-title").textContent = "Usuários";
+  document.getElementById("view-sub").textContent =
+    "Somente o admin cria, altera papéis ou remove logins. Sem cadastro público.";
+  document.getElementById("btn-new").style.display = "none";
+  const root = document.getElementById("view-users");
+  root.innerHTML = `
+    <div style="margin-bottom:1rem">
+      <button class="btn sm" type="button" id="btn-add-user">Novo usuário</button>
+    </div>
+    <div class="board" style="grid-template-columns:1fr;min-height:auto">
+      ${state.users
+        .map(
+          (u) => `<article class="card">
+        <p class="t">${escapeHtml(u.name)}</p>
+        <p class="m">${escapeHtml(u.email)} · ${u.role === "admin" ? "Admin" : "Parceiro"} · ${
+            u.active ? "Ativo" : "Inativo"
+          }</p>
+        <div class="card-actions">
+          <button type="button" data-toggle="${u.id}" data-active="${u.active ? "0" : "1"}">${
+            u.active ? "Desativar" : "Ativar"
+          }</button>
+          <button type="button" data-del-user="${u.id}">Excluir</button>
+        </div>
+      </article>`
+        )
+        .join("") || '<div class="empty">Nenhum usuário</div>'}
+    </div>`;
+  document.getElementById("btn-add-user").addEventListener("click", () => {
+    document.getElementById("u-name").value = "";
+    document.getElementById("u-email").value = "";
+    document.getElementById("u-role").value = "partner";
+    document.getElementById("u-password").value = "";
+    document.getElementById("u-password").required = true;
+    document.getElementById("user-modal").classList.add("on");
+  });
+  root.querySelectorAll("[data-toggle]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await api("/api/users/" + btn.dataset.toggle, {
+        method: "PATCH",
+        body: JSON.stringify({ active: btn.dataset.active === "1" }),
+      });
+      await refreshUsers();
+      render();
+    });
+  });
+  root.querySelectorAll("[data-del-user]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Excluir este usuário?")) return;
+      await api("/api/users/" + btn.dataset.delUser, { method: "DELETE" });
+      await refreshUsers();
+      render();
+    });
+  });
+}
+
 function render() {
   const board = document.getElementById("view-board");
   const overview = document.getElementById("view-overview");
+  const users = document.getElementById("view-users");
+  board.style.display = "none";
+  overview.style.display = "none";
+  users.style.display = "none";
   if (state.view === "overview") {
-    board.style.display = "none";
     overview.style.display = "block";
     renderOverview();
+  } else if (state.view === "users") {
+    users.style.display = "block";
+    renderUsers();
   } else {
-    overview.style.display = "none";
     board.style.display = "grid";
     renderBoard();
   }
@@ -559,8 +654,8 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
     await refreshProjects();
     showApp();
   } catch (error) {
-    if (error.status === 503) {
-      err.textContent = "Login ainda não configurado neste ambiente.";
+    if (error.status === 429) {
+      err.textContent = "Muitas tentativas. Aguarde e tente de novo.";
     } else {
       err.textContent = "E-mail ou senha inválidos.";
     }
@@ -611,6 +706,36 @@ document.getElementById("nav-overview").addEventListener("click", () => {
   render();
 });
 
+document.getElementById("nav-users").addEventListener("click", async () => {
+  state.view = "users";
+  document.getElementById("sidebar").classList.remove("open");
+  await refreshUsers();
+  renderNav();
+  render();
+});
+
+document.getElementById("user-modal-cancel").addEventListener("click", () => {
+  document.getElementById("user-modal").classList.remove("on");
+});
+document.getElementById("user-modal").addEventListener("click", (e) => {
+  if (e.target.id === "user-modal") document.getElementById("user-modal").classList.remove("on");
+});
+document.getElementById("user-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await api("/api/users", {
+    method: "POST",
+    body: JSON.stringify({
+      name: document.getElementById("u-name").value,
+      email: document.getElementById("u-email").value,
+      role: document.getElementById("u-role").value,
+      password: document.getElementById("u-password").value,
+    }),
+  });
+  document.getElementById("user-modal").classList.remove("on");
+  await refreshUsers();
+  render();
+});
+
 document.getElementById("btn-menu").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("open");
 });
@@ -621,6 +746,7 @@ document.getElementById("btn-menu").addEventListener("click", () => {
     if (data.user) {
       state.user = data.user;
       await refreshProjects();
+      if (state.user.role === "admin") await refreshUsers();
       showApp();
       return;
     }
