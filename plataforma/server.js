@@ -37,7 +37,7 @@ const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
 const MIN_PASSWORD_LEN = 10;
 /** Publish fingerprint — bump to force a fresh Apps security review. */
-const BUILD_ID = "2026-12-11T14:45Z-lead-sheet";
+const BUILD_ID = "2026-12-11T15:15Z-manchester-visual";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
