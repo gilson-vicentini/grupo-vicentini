@@ -200,6 +200,8 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         app: "plataforma-vicentini",
         authConfigured: authConfigured(),
+        // publish-restart: 2026-12-11T10:20Z
+        build: "2026-12-11T10:20Z",
       });
     }
 
