@@ -8,7 +8,8 @@ CRM com pipelines para monitorar projetos e indicações. **Projeto separado da 
 - Primeira abertura: tela única para criar o **admin** (e-mail, nome, senha forte); depois fecha para sempre
 - Admin cria/remove usuários e papéis (`admin` | `partner`)
 - Senhas com hash (`scrypt`); lockout de tentativas
-- Pipelines: Intermediação, Inteligência Tributária, Captação de Recursos, Insumos Fabrís
+- UI no molde Manchester Corporate (menus Dashboard / Pipeline / Clientes / Parceiros / Usuários)
+- Um único pipeline; filtro por serviço: Energia, Setup Financeiro, Tributária (cores do site)
 - Persistência Postgres (`cursor-app.json` + `migrations/`) no Apps; PGlite local
 
 ## Rodar local

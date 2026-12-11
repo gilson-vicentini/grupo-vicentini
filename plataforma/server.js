@@ -10,8 +10,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8777);
 
-const STAGES = ["lead", "qualificacao", "proposta", "negociacao", "fechado"];
-const PIPELINES = ["intermediacao", "tributaria", "captacao", "insumos"];
+/** Single kanban stages (English ids; Portuguese labels in UI). */
+const STAGES = [
+  "prospecting",
+  "qualification",
+  "proposal",
+  "negotiation",
+  "closed_won",
+  "closed_lost",
+];
+/** Service types shared on the one pipeline board. */
+const SERVICE_TYPES = ["energy", "financial_setup", "tax"];
 const ROLES = ["admin", "partner"];
 
 const MAX_PROJECTS = 500;
@@ -25,7 +34,7 @@ const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
 const MIN_PASSWORD_LEN = 10;
 /** Publish fingerprint — bump to force a fresh Apps security review. */
-const BUILD_ID = "2026-12-11T11:20Z-first-admin-setup";
+const BUILD_ID = "2026-12-11T12:40Z-manchester-ui";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
@@ -304,7 +313,7 @@ function mapProject(row, viewer = null) {
     id: row.id,
     title: row.title,
     company: row.company,
-    pipeline: row.pipeline,
+    serviceType: row.pipeline,
     stage: row.stage,
     notes: row.notes,
     ownerEmail,
@@ -624,10 +633,10 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const title = String(body.title || "").trim().slice(0, 120);
       const company = String(body.company || "").trim().slice(0, 120);
-      const pipeline = String(body.pipeline || "");
-      const stage = String(body.stage || "lead");
+      const serviceType = String(body.serviceType || body.pipeline || "");
+      const stage = String(body.stage || "prospecting");
       const notes = String(body.notes || "").trim().slice(0, 800);
-      if (!title || !company || !PIPELINES.includes(pipeline) || !STAGES.includes(stage)) {
+      if (!title || !company || !SERVICE_TYPES.includes(serviceType) || !STAGES.includes(stage)) {
         return json(res, 400, { error: "invalid_project" });
       }
       const adminRows = await sql(
@@ -640,7 +649,7 @@ const server = http.createServer(async (req, res) => {
         `insert into projects (id, title, company, pipeline, stage, notes, owner_email, partner_email)
          values ($1,$2,$3,$4,$5,$6,$7,$8)
          returning *`,
-        [id, title, company, pipeline, stage, notes, ownerEmail, partnerEmail]
+        [id, title, company, serviceType, stage, notes, ownerEmail, partnerEmail]
       );
       return json(res, 201, { project: mapProject(rows[0], auth.user) });
     }
