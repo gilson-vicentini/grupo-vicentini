@@ -15,6 +15,8 @@ const ROLES = ["admin", "partner"];
 
 const MAX_PROJECTS = 500;
 const MAX_PROJECTS_PER_USER = 100;
+const MAX_EMAIL_LEN = 254;
+const MAX_LOGIN_KEYS = 2_000;
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
 const LOGIN_WINDOW_MS = 1000 * 60 * 15;
 const LOGIN_MAX_ATTEMPTS = 8;
@@ -77,23 +79,45 @@ function pruneSessions() {
   }
 }
 
-function clientKey(req, email = "") {
-  // Prefer platform-set IP when present; do not trust only the first XFF hop alone.
-  const realIp = String(req.headers["x-real-ip"] || "").trim();
-  const xf = String(req.headers["x-forwarded-for"] || "")
-    .split(",")
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const ip = realIp || xf[xf.length - 1] || req.socket.remoteAddress || "unknown";
-  return `${ip}|${email}`;
+/** Socket peer only — never X-Forwarded-For / X-Real-IP (client-spoofable). */
+function trustedClientIp(req) {
+  const raw = req.socket?.remoteAddress || "";
+  const ip = String(raw).trim();
+  if (!ip) return "unknown";
+  // Normalize IPv4-mapped IPv6 (:ffff:a.b.c.d)
+  if (ip.startsWith("::ffff:")) return ip.slice(7);
+  return ip.slice(0, 64);
+}
+
+function loginKey(req, email) {
+  return `${trustedClientIp(req)}|${email}`;
+}
+
+function loginEntryExpired(state, now = Date.now()) {
+  if (!state) return true;
+  if (state.lockedUntil > now) return false;
+  return now - state.windowStart > LOGIN_WINDOW_MS;
+}
+
+function pruneLoginAttempts(now = Date.now()) {
+  for (const [key, state] of loginAttempts) {
+    if (loginEntryExpired(state, now)) loginAttempts.delete(key);
+  }
+  while (loginAttempts.size > MAX_LOGIN_KEYS) {
+    const oldest = loginAttempts.keys().next().value;
+    if (oldest == null) break;
+    loginAttempts.delete(oldest);
+  }
 }
 
 function getLoginState(key) {
   const now = Date.now();
+  pruneLoginAttempts(now);
   let state = loginAttempts.get(key);
-  if (!state || now - state.windowStart > LOGIN_WINDOW_MS) {
+  if (!state || loginEntryExpired(state, now)) {
     state = { count: 0, windowStart: now, lockedUntil: 0 };
     loginAttempts.set(key, state);
+    pruneLoginAttempts(now);
   }
   return state;
 }
@@ -103,10 +127,20 @@ function recordLoginFailure(key) {
   state.count += 1;
   if (state.count >= LOGIN_MAX_ATTEMPTS) state.lockedUntil = Date.now() + LOGIN_LOCK_MS;
   loginAttempts.set(key, state);
+  pruneLoginAttempts();
 }
 
 function clearLoginFailures(key) {
   loginAttempts.delete(key);
+}
+
+function normalizeLoginEmail(raw) {
+  const email = String(raw || "")
+    .trim()
+    .toLowerCase();
+  if (!email || email.length > MAX_EMAIL_LEN) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  return email;
 }
 
 function sleep(ms) {
@@ -257,7 +291,7 @@ async function serveStatic(req, res, urlPath) {
   rel = path.normalize(rel).replace(/^(\.\.[/\\])+/, "");
   const filePath = path.join(PUBLIC_DIR, rel);
   if (!filePath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403).end("Forbidden");
+    res.writeHead(403, { ...securityHeaders() }).end("Forbidden");
     return;
   }
   try {
@@ -278,7 +312,7 @@ async function serveStatic(req, res, urlPath) {
     res.end(data);
   } catch {
     if (urlPath !== "/" && !path.extname(urlPath)) return serveStatic(req, res, "/");
-    res.writeHead(404).end("Not found");
+    res.writeHead(404, { ...securityHeaders() }).end("Not found");
   }
 }
 
@@ -298,7 +332,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         app: "plataforma-vicentini",
         authConfigured: Boolean(bootstrapAdminConfig()) || (users[0]?.c || 0) > 0,
-        build: "2026-12-11T11:05Z",
+        build: "2026-12-11T11:10Z",
       });
     }
 
@@ -322,11 +356,13 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/login" && req.method === "POST") {
       const body = await readBody(req);
-      const email = String(body.email || "")
-        .trim()
-        .toLowerCase();
+      const email = normalizeLoginEmail(body.email);
       const password = String(body.password || "");
-      const key = clientKey(req, email);
+      if (!email || password.length > 512) {
+        await sleep(LOGIN_FAIL_DELAY_MS);
+        return json(res, 401, { error: "invalid_credentials" });
+      }
+      const key = loginKey(req, email);
       const attempt = getLoginState(key);
       if (attempt.lockedUntil > Date.now()) {
         await sleep(LOGIN_FAIL_DELAY_MS);
@@ -386,13 +422,11 @@ const server = http.createServer(async (req, res) => {
       const session = getSession(req);
       if (!requireAdmin(session)) return json(res, 403, { error: "forbidden" });
       const body = await readBody(req);
-      const email = String(body.email || "")
-        .trim()
-        .toLowerCase();
+      const email = normalizeLoginEmail(body.email);
       const name = String(body.name || "").trim().slice(0, 120);
       const role = String(body.role || "partner");
       const password = String(body.password || "");
-      if (!email || !name || !password || password.length < 8 || !ROLES.includes(role)) {
+      if (!email || !name || !password || password.length < 8 || password.length > 512 || !ROLES.includes(role)) {
         return json(res, 400, { error: "invalid_user" });
       }
       const exists = await sql("select id from users where email = $1 limit 1", [email]);
