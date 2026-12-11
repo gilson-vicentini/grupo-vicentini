@@ -11,10 +11,20 @@ const PORT = Number(process.env.PORT || 8777);
 const STAGES = ["lead", "qualificacao", "proposta", "negociacao", "fechado"];
 const PIPELINES = ["intermediacao", "tributaria", "captacao", "insumos"];
 
+const MAX_PROJECTS = 500;
+const MAX_PROJECTS_PER_USER = 100;
+const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
+const LOGIN_WINDOW_MS = 1000 * 60 * 15;
+const LOGIN_MAX_ATTEMPTS = 8;
+const LOGIN_LOCK_MS = 1000 * 60 * 15;
+const LOGIN_FAIL_DELAY_MS = 400;
+
 /** @type {Map<string, object>} */
 const sessions = new Map();
 /** @type {Map<string, object>} */
 const projects = new Map();
+/** @type {Map<string, { count: number, windowStart: number, lockedUntil: number }>} */
+const loginAttempts = new Map();
 
 function configuredUsers() {
   const users = [];
@@ -86,6 +96,48 @@ function seedProjectsIfEmpty() {
   }
 }
 
+function pruneSessions() {
+  const now = Date.now();
+  for (const [sid, session] of sessions) {
+    if (session.expiresAt < now) sessions.delete(sid);
+  }
+}
+
+function clientKey(req, email = "") {
+  const xf = String(req.headers["x-forwarded-for"] || "")
+    .split(",")[0]
+    .trim();
+  const ip = xf || req.socket.remoteAddress || "unknown";
+  return `${ip}|${email}`;
+}
+
+function getLoginState(key) {
+  const now = Date.now();
+  let state = loginAttempts.get(key);
+  if (!state || now - state.windowStart > LOGIN_WINDOW_MS) {
+    state = { count: 0, windowStart: now, lockedUntil: 0 };
+    loginAttempts.set(key, state);
+  }
+  return state;
+}
+
+function recordLoginFailure(key) {
+  const state = getLoginState(key);
+  state.count += 1;
+  if (state.count >= LOGIN_MAX_ATTEMPTS) {
+    state.lockedUntil = Date.now() + LOGIN_LOCK_MS;
+  }
+  loginAttempts.set(key, state);
+}
+
+function clearLoginFailures(key) {
+  loginAttempts.delete(key);
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 function parseCookies(header = "") {
   const out = {};
   for (const part of header.split(";")) {
@@ -96,6 +148,21 @@ function parseCookies(header = "") {
     if (key) out[key] = decodeURIComponent(value);
   }
   return out;
+}
+
+function isLocalHost(host) {
+  const h = String(host || "").toLowerCase();
+  return h === "localhost" || h.startsWith("127.0.0.1") || h.startsWith("[::1]");
+}
+
+function sessionCookie(sid, maxAge) {
+  const secure = process.env.COOKIE_INSECURE === "1" ? "" : "; Secure";
+  return `gv_session=${encodeURIComponent(sid)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+function clearSessionCookie() {
+  const secure = process.env.COOKIE_INSECURE === "1" ? "" : "; Secure";
+  return `gv_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
 }
 
 function json(res, status, body, extraHeaders = {}) {
@@ -135,6 +202,7 @@ function readBody(req) {
 }
 
 function getSession(req) {
+  pruneSessions();
   const cookies = parseCookies(req.headers.cookie || "");
   const sid = cookies.gv_session;
   if (!sid) return null;
@@ -159,6 +227,28 @@ function canAccessProject(user, project) {
   if (!project) return false;
   if (user.role === "admin") return true;
   return project.partnerEmail === user.email || project.ownerEmail === user.email;
+}
+
+function countProjectsForUser(user) {
+  if (user.role === "admin") return projects.size;
+  return [...projects.values()].filter(
+    (p) => p.partnerEmail === user.email || p.ownerEmail === user.email
+  ).length;
+}
+
+function safeRequestUrl(req) {
+  const rawHost = String(req.headers.host || "127.0.0.1").split(",")[0].trim();
+  if (!/^[A-Za-z0-9.:\[\]-]+$/.test(rawHost) || rawHost.length > 253) {
+    throw new Error("invalid_host");
+  }
+  const pathAndQuery = req.url || "/";
+  if (pathAndQuery.includes("://")) throw new Error("invalid_url");
+  const proto =
+    String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https" ||
+    !isLocalHost(rawHost)
+      ? "https"
+      : "http";
+  return new URL(pathAndQuery, `${proto}://${rawHost}`);
 }
 
 async function serveStatic(req, res, urlPath) {
@@ -191,17 +281,16 @@ async function serveStatic(req, res, urlPath) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  const { pathname } = url;
-
   try {
+    const url = safeRequestUrl(req);
+    const { pathname } = url;
+
     if (pathname === "/api/health" && req.method === "GET") {
       return json(res, 200, {
         ok: true,
         app: "plataforma-vicentini",
         authConfigured: authConfigured(),
-        // publish-restart: 2026-12-11T10:20Z
-        build: "2026-12-11T10:20Z",
+        build: "2026-12-11T10:35Z",
       });
     }
 
@@ -226,33 +315,42 @@ const server = http.createServer(async (req, res) => {
         .trim()
         .toLowerCase();
       const password = String(body.password || "");
-      const user = configuredUsers().find((u) => u.email === email && u.password === password);
-      if (!user) return json(res, 401, { error: "invalid_credentials" });
+      const key = clientKey(req, email);
+      const attempt = getLoginState(key);
+      if (attempt.lockedUntil > Date.now()) {
+        await sleep(LOGIN_FAIL_DELAY_MS);
+        return json(res, 429, { error: "too_many_attempts" });
+      }
 
+      const user = configuredUsers().find((u) => u.email === email && u.password === password);
+      if (!user) {
+        recordLoginFailure(key);
+        await sleep(LOGIN_FAIL_DELAY_MS);
+        return json(res, 401, { error: "invalid_credentials" });
+      }
+
+      clearLoginFailures(key);
+      pruneSessions();
       seedProjectsIfEmpty();
       const sid = crypto.randomBytes(24).toString("hex");
       sessions.set(sid, {
         email: user.email,
         name: user.name,
         role: user.role,
-        expiresAt: Date.now() + 1000 * 60 * 60 * 12,
+        expiresAt: Date.now() + SESSION_TTL_MS,
       });
       return json(
         res,
         200,
         { user: { email: user.email, name: user.name, role: user.role } },
-        {
-          "Set-Cookie": `gv_session=${encodeURIComponent(sid)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200`,
-        }
+        { "Set-Cookie": sessionCookie(sid, Math.floor(SESSION_TTL_MS / 1000)) }
       );
     }
 
     if (pathname === "/api/logout" && req.method === "POST") {
       const cookies = parseCookies(req.headers.cookie || "");
       if (cookies.gv_session) sessions.delete(cookies.gv_session);
-      return json(res, 200, { ok: true }, {
-        "Set-Cookie": "gv_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
-      });
+      return json(res, 200, { ok: true }, { "Set-Cookie": clearSessionCookie() });
     }
 
     if (pathname === "/api/projects" && req.method === "GET") {
@@ -264,6 +362,9 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/projects" && req.method === "POST") {
       const session = getSession(req);
       if (!session) return json(res, 401, { error: "unauthorized" });
+      if (projects.size >= MAX_PROJECTS || countProjectsForUser(session) >= MAX_PROJECTS_PER_USER) {
+        return json(res, 429, { error: "project_limit" });
+      }
       const body = await readBody(req);
       const title = String(body.title || "").trim().slice(0, 120);
       const company = String(body.company || "").trim().slice(0, 120);
@@ -328,6 +429,9 @@ const server = http.createServer(async (req, res) => {
   } catch (error) {
     if (error.message === "invalid_json") return json(res, 400, { error: "invalid_json" });
     if (error.message === "body_too_large") return json(res, 413, { error: "body_too_large" });
+    if (error.message === "invalid_host" || error.message === "invalid_url") {
+      return json(res, 400, { error: "invalid_host" });
+    }
     console.error(error);
     return json(res, 500, { error: "server_error" });
   }
