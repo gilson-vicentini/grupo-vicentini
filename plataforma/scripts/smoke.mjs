@@ -2,8 +2,9 @@
 /** Local smoke checks for lead drafts, pendencies, partners, Engnext isolation. */
 import assert from "node:assert/strict";
 import { computePendencies, canAdvanceToProposal } from "../pendencies.js";
-import { normalizeLeadSheet } from "../leadSheet.js";
+import { normalizeLeadSheet, resolveEffectiveFinancialSetup } from "../leadSheet.js";
 import { renderFinancialProposalHtml } from "../proposalHtml.js";
+import { isAdminGeral, isClientRole, brandKeyFor, normalizeRole, roleLabel } from "../roles.js";
 import { validateAttachmentMeta } from "../attachments.js";
 import {
   monthNavStatus,
@@ -132,5 +133,45 @@ const report = renderSettlementReportHtml({
 assert.match(report, /RELATÓRIO DE ECONOMIAS/);
 assert.match(report, /ANTES DA ENGNEXT/);
 assert.match(report, /DEPOIS DA ENGNEXT/);
+
+assert.equal(normalizeRole("admin"), "admin_geral");
+assert.equal(roleLabel("admin_geral"), "Admin Geral");
+assert.equal(isAdminGeral({ role: "admin" }), true);
+assert.equal(isClientRole({ role: "client_athos" }), true);
+assert.equal(brandKeyFor({ role: "engnext_adm" }), "engnext");
+assert.equal(brandKeyFor({ role: "athos_adm" }), "athos");
+assert.equal(brandKeyFor({ role: "client_athos" }), "athos");
+
+const adjSheet = normalizeLeadSheet(
+  {
+    companyDetails: {
+      legalName: "Athos Cliente LTDA",
+      cnpj: "04.252.011/0001-10",
+      address: { city: "SP", state: "SP" },
+    },
+    contact: { name: "Ana", email: "a@b.com" },
+    legalRep: { name: "Bruno" },
+    financialAdjustments: { setupFee: 4500, cashInPixBoletoPercent: 1.5 },
+  },
+  "financial_setup"
+);
+assert.equal(adjSheet.leadData.financialAdjustments.setupFee, 4500);
+assert.equal(adjSheet.leadData.financialSetup.setupFee, 4500);
+assert.equal(adjSheet.leadData.financialSetup.cashInPixBoletoPercent, 1.5);
+
+const effective = resolveEffectiveFinancialSetup(
+  { setupFee: 6000, cashInPixBoletoPercent: 1.98 },
+  { setupFee: 5000 },
+  {}
+);
+assert.equal(effective.setupFee, 5000);
+assert.equal(effective.cashInPixBoletoPercent, 1.98);
+const proposalAdj = renderFinancialProposalHtml({
+  company: "Athos Cliente LTDA",
+  cnpj: "04.252.011/0001-10",
+  serviceType: "financial_setup",
+  leadData: { ...adjSheet.leadData, financialSetup: effective },
+});
+assert.match(proposalAdj, /5\.000|5000/);
 
 console.log("smoke ok");

@@ -1,6 +1,11 @@
 import crypto from "node:crypto";
 import { sql } from "./db.js";
-import { normalizeLeadSheet, publicLeadData, defaultFinancialSetup } from "./leadSheet.js";
+import {
+  normalizeLeadSheet,
+  publicLeadData,
+  defaultFinancialSetup,
+  resolveEffectiveFinancialSetup,
+} from "./leadSheet.js";
 import { computePendencies, canAdvanceToProposal } from "./pendencies.js";
 import { renderFinancialProposalHtml } from "./proposalHtml.js";
 import { validateAttachmentMeta, decodeBase64Payload } from "./attachments.js";
@@ -334,12 +339,29 @@ export async function createProposalVersion(projectMapped, user) {
     err.pendencies = computePendencies(projectMapped);
     throw err;
   }
+  let partnerDefaults = {};
+  if (projectMapped.partnerId) {
+    const partner = await getPartner(projectMapped.partnerId);
+    partnerDefaults = partner?.partnerData?.defaults || {};
+  }
+  const financialSetup = resolveEffectiveFinancialSetup(
+    partnerDefaults,
+    projectMapped.leadData?.financialAdjustments || {},
+    projectMapped.leadData?.financialSetup || {}
+  );
+  const proposalProject = {
+    ...projectMapped,
+    leadData: {
+      ...(projectMapped.leadData || {}),
+      financialSetup,
+    },
+  };
   const versions = await sql(
     "select coalesce(max(version), 0)::int as v from proposals where project_id = $1",
     [projectMapped.id]
   );
   const version = (versions[0]?.v || 0) + 1;
-  const html = renderFinancialProposalHtml(projectMapped, { version });
+  const html = renderFinancialProposalHtml(proposalProject, { version });
   const id = crypto.randomUUID();
   const rows = await sql(
     `insert into proposals (id, project_id, version, html, snapshot, created_by_email)
@@ -352,7 +374,9 @@ export async function createProposalVersion(projectMapped, user) {
       html,
       JSON.stringify({
         company: projectMapped.leadData?.company || {},
-        financialSetup: projectMapped.leadData?.financialSetup || {},
+        financialSetup,
+        financialAdjustments: projectMapped.leadData?.financialAdjustments || {},
+        partnerDefaults,
         contact: projectMapped.leadData?.contact || {},
         legalRep: projectMapped.leadData?.legalRep || {},
       }),
@@ -491,8 +515,14 @@ export function applyPartnerDefaults(body, partner) {
   if (!partner) return body;
   const next = { ...body };
   const defaults = partner.partnerData?.defaults || {};
-  if (partner.serviceType === "financial_setup" && !body.financialSetup) {
-    next.financialSetup = { ...defaultFinancialSetup(), ...defaults };
+  if (partner.serviceType === "financial_setup") {
+    const adjustments = body.financialAdjustments || {};
+    next.financialSetup = resolveEffectiveFinancialSetup(
+      defaults,
+      adjustments,
+      body.financialSetup || {}
+    );
+    if (body.financialAdjustments) next.financialAdjustments = adjustments;
   }
   if (partner.serviceType === "energy" && !body.energy) {
     next.energy = {

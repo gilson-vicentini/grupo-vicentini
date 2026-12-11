@@ -6,11 +6,27 @@ import { fileURLToPath } from "node:url";
 import { sql } from "./db.js";
 import { getIdentity } from "./cursor/identity.js";
 import { lookupCnpj } from "./cnpjLookup.js";
-import { normalizeLeadSheet, publicLeadData, defaultFinancialSetup } from "./leadSheet.js";
+import {
+  normalizeLeadSheet,
+  publicLeadData,
+  defaultFinancialSetup,
+  resolveEffectiveFinancialSetup,
+} from "./leadSheet.js";
 import { isValidCnpj, digitsOnly } from "./validators.js";
 import { computePendencies, canAdvanceToProposal } from "./pendencies.js";
 import { renderFinancialProposalHtml } from "./proposalHtml.js";
 import * as domain from "./domainApi.js";
+import {
+  allowedRolesList,
+  brandKeyFor,
+  isAdminGeral,
+  isClientRole,
+  isCompanyAdm,
+  isStaff,
+  normalizeRole,
+  partnerSlugForRole,
+  roleLabel,
+} from "./roles.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -27,7 +43,7 @@ const STAGES = [
 ];
 /** Service types shared on the one pipeline board. */
 const SERVICE_TYPES = ["energy", "financial_setup", "tax"];
-const ROLES = ["admin", "partner", "client"];
+const ROLES = allowedRolesList();
 
 const MAX_PROJECTS = 500;
 const MAX_PROJECTS_PER_USER = 100;
@@ -40,7 +56,7 @@ const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
 const MIN_PASSWORD_LEN = 10;
 /** Publish fingerprint — bump to force a fresh Apps security review. */
-const BUILD_ID = "2026-12-11T21:00Z-engnext-brand-apuracao";
+const BUILD_ID = "2026-12-11T21:20Z-roles-athos-brand";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
@@ -288,33 +304,41 @@ function getSession(req) {
 }
 
 function publicUser(row, partner = null) {
+  const role = normalizeRole(row.role);
   return {
     id: row.id,
     email: row.email,
     name: row.name,
-    role: row.role,
+    phone: row.phone || "",
+    role,
+    roleLabel: roleLabel(role),
     active: row.active !== false,
     linkedProjectId: row.linked_project_id || null,
     partnerId: row.partner_id || null,
-    partnerSlug: partner?.slug || null,
+    partnerSlug: partner?.slug || partnerSlugForRole(role) || null,
     partnerName: partner?.name || null,
     partnerServiceType: partner?.serviceType || null,
-    brand: partner?.slug === "engnext" ? "engnext" : "vicentini",
+    brand: brandKeyFor({ role }, partner),
   };
 }
 
 async function loadPartnerForUser(user) {
-  if (!user?.partner_id) return null;
-  try {
-    return await domain.getPartner(user.partner_id);
-  } catch {
-    return null;
+  if (user?.partner_id) {
+    try {
+      return await domain.getPartner(user.partner_id);
+    } catch {
+      /* fall through */
+    }
   }
+  const slug = partnerSlugForRole(user?.role);
+  if (!slug) return null;
+  const partners = await domain.listPartners();
+  return partners.find((p) => p.slug === slug) || null;
 }
 
 async function enrichPublicUser(user) {
   let partner = await loadPartnerForUser(user);
-  if (!partner && user.role === "client" && user.linked_project_id) {
+  if (!partner && isClientRole(user) && user.linked_project_id) {
     const rows = await sql("select partner_id from projects where id = $1 limit 1", [
       user.linked_project_id,
     ]);
@@ -331,18 +355,18 @@ async function enrichPublicUser(user) {
 
 async function loadUserByEmail(email) {
   const rows = await sql(
-    "select id, email, name, role, password_hash, password_salt, active, linked_project_id, partner_id from users where email = $1 limit 1",
+    "select id, email, name, phone, role, password_hash, password_salt, active, linked_project_id, partner_id from users where email = $1 limit 1",
     [email]
   );
   return rows[0] || null;
 }
 
 function canSeeProject(user, project) {
-  if (user.role === "admin") return true;
-  if (user.role === "client") {
+  if (isAdminGeral(user)) return true;
+  if (isClientRole(user)) {
     return user.linked_project_id && String(user.linked_project_id) === String(project.id);
   }
-  if (user.role === "partner") {
+  if (isCompanyAdm(user)) {
     if (user.partner_id && project.partner_id) {
       return String(user.partner_id) === String(project.partner_id);
     }
@@ -353,15 +377,23 @@ function canSeeProject(user, project) {
 
 /** Clients are always scoped to linked_project_id; staff may pass projectId. */
 async function resolveScopedProjectId(auth, requestedId) {
-  if (auth.user.role === "client") return auth.user.linked_project_id || null;
+  if (isClientRole(auth.user)) return auth.user.linked_project_id || null;
   return requestedId || auth.user.linked_project_id || null;
+}
+
+async function resolvePartnerIdForRole(role, requestedPartnerId) {
+  const slug = partnerSlugForRole(role);
+  if (!slug) return requestedPartnerId || null;
+  const partners = await domain.listPartners();
+  const match = partners.find((p) => p.slug === slug);
+  return match?.id || requestedPartnerId || null;
 }
 
 function mapProject(row, viewer = null) {
   const partnerEmail = row.partner_email;
   // Partners must not receive the admin owner email (low-severity review finding).
   const ownerEmail =
-    viewer && viewer.role !== "admin" ? viewer.email : row.owner_email;
+    viewer && !isAdminGeral(viewer) ? viewer.email : row.owner_email;
   let leadData = row.lead_data;
   if (typeof leadData === "string") {
     try {
@@ -445,7 +477,7 @@ async function requireAdmin(req) {
   const session = getSession(req);
   if (!session) return null;
   const user = await loadUserByEmail(session.email);
-  if (!user || !user.active || user.role !== "admin") return null;
+  if (!user || !user.active || !isAdminGeral(user)) return null;
   return { session, user };
 }
 
@@ -537,7 +569,7 @@ const server = http.createServer(async (req, res) => {
       const id = crypto.randomUUID();
       const inserted = await sql(
         `insert into users (id, email, name, role, password_hash, password_salt, active)
-         select $1, $2, $3, 'admin', $4, $5, true
+         select $1, $2, $3, 'admin_geral', $4, $5, true
          where not exists (select 1 from users limit 1)
          returning id, email, name, role, active`,
         [id, email, name, hash, salt]
@@ -598,7 +630,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/users" && req.method === "GET") {
       if (!(await requireAdmin(req))) return json(res, 403, { error: "forbidden" });
       const rows = await sql(
-        "select id, email, name, role, active, created_at, linked_project_id, partner_id from users order by created_at asc"
+        "select id, email, name, phone, role, active, created_at, linked_project_id, partner_id from users order by created_at asc"
       );
       return json(res, 200, {
         users: rows.map((r) => ({
@@ -614,31 +646,43 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const email = normalizeLoginEmail(body.email);
       const name = String(body.name || "").trim().slice(0, 120);
-      const role = String(body.role || "partner");
+      const phone = String(body.phone || "").trim().slice(0, 40);
+      const role = normalizeRole(String(body.role || "vicentini_adm"));
       const password = String(body.password || "");
-      const linkedProjectId = body.linkedProjectId ? String(body.linkedProjectId).slice(0, 64) : null;
-      const partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
+      let linkedProjectId = body.linkedProjectId ? String(body.linkedProjectId).slice(0, 64) : null;
+      let partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
       if (!email || !name || !isStrongPassword(password) || !ROLES.includes(role)) {
         return json(res, 400, { error: "invalid_user" });
       }
-      if (role === "client" && !linkedProjectId) {
+      partnerId = (await resolvePartnerIdForRole(role, partnerId)) || partnerId;
+      if (isClientRole({ role }) && !linkedProjectId) {
         return json(res, 400, { error: "client_requires_project" });
       }
-      if (role === "client" && linkedProjectId) {
+      if (isClientRole({ role }) && linkedProjectId) {
         const proj = await sql("select id from projects where id = $1 limit 1", [linkedProjectId]);
         if (!proj.length) return json(res, 400, { error: "invalid_linked_project" });
       }
+      if (!isClientRole({ role })) linkedProjectId = null;
       const exists = await sql("select id from users where email = $1 limit 1", [email]);
       if (exists.length) return json(res, 409, { error: "email_exists" });
       const { salt, hash } = hashPassword(password);
       const id = crypto.randomUUID();
       await sql(
-        `insert into users (id, email, name, role, password_hash, password_salt, active, linked_project_id, partner_id)
-         values ($1, $2, $3, $4, $5, $6, true, $7, $8)`,
-        [id, email, name, role, hash, salt, role === "client" ? linkedProjectId : null, partnerId]
+        `insert into users (id, email, name, phone, role, password_hash, password_salt, active, linked_project_id, partner_id)
+         values ($1, $2, $3, $4, $5, $6, $7, true, $8, $9)`,
+        [id, email, name, phone || null, role, hash, salt, linkedProjectId, partnerId]
       );
       return json(res, 201, {
-        user: publicUser({ id, email, name, role, active: true, linked_project_id: linkedProjectId, partner_id: partnerId }),
+        user: publicUser({
+          id,
+          email,
+          name,
+          phone,
+          role,
+          active: true,
+          linked_project_id: linkedProjectId,
+          partner_id: partnerId,
+        }),
       });
     }
 
@@ -648,21 +692,37 @@ const server = http.createServer(async (req, res) => {
       const id = pathname.slice("/api/users/".length);
       const body = await readBody(req);
       const rows = await sql(
-        "select id, email, name, role, active, linked_project_id, partner_id from users where id = $1 limit 1",
+        "select id, email, name, phone, role, active, linked_project_id, partner_id from users where id = $1 limit 1",
         [id]
       );
       const user = rows[0];
       if (!user) return json(res, 404, { error: "not_found" });
 
       let name = user.name;
-      let role = user.role;
+      let phone = user.phone || "";
+      let email = user.email;
+      let role = normalizeRole(user.role);
       let active = user.active;
       let linkedProjectId = user.linked_project_id || null;
       let partnerId = user.partner_id || null;
       if (body.name != null) name = String(body.name).trim().slice(0, 120) || name;
+      if (body.phone != null) phone = String(body.phone).trim().slice(0, 40);
+      if (body.email != null) {
+        const nextEmail = normalizeLoginEmail(body.email);
+        if (!nextEmail) return json(res, 400, { error: "invalid_email" });
+        if (nextEmail !== user.email) {
+          const clash = await sql("select id from users where email = $1 and id <> $2 limit 1", [
+            nextEmail,
+            id,
+          ]);
+          if (clash.length) return json(res, 409, { error: "email_exists" });
+          email = nextEmail;
+        }
+      }
       if (body.role != null) {
-        if (!ROLES.includes(String(body.role))) return json(res, 400, { error: "invalid_role" });
-        role = String(body.role);
+        const nextRole = normalizeRole(String(body.role));
+        if (!ROLES.includes(nextRole)) return json(res, 400, { error: "invalid_role" });
+        role = nextRole;
       }
       if (body.active != null) active = Boolean(body.active);
       if (body.linkedProjectId !== undefined) {
@@ -671,12 +731,13 @@ const server = http.createServer(async (req, res) => {
       if (body.partnerId !== undefined) {
         partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
       }
-      if (role === "client" && !linkedProjectId) {
+      partnerId = (await resolvePartnerIdForRole(role, partnerId)) || partnerId;
+      if (isClientRole({ role }) && !linkedProjectId) {
         return json(res, 400, { error: "client_requires_project" });
       }
-      if (role !== "client") linkedProjectId = null;
+      if (!isClientRole({ role })) linkedProjectId = null;
 
-      if (user.email === auth.user.email && (active === false || role !== "admin")) {
+      if (user.email === auth.user.email && (active === false || !isAdminGeral({ role }))) {
         return json(res, 400, { error: "cannot_demote_self" });
       }
 
@@ -685,27 +746,28 @@ const server = http.createServer(async (req, res) => {
         if (!isStrongPassword(password)) return json(res, 400, { error: "invalid_password" });
         const { salt, hash } = hashPassword(password);
         await sql(
-          `update users set name = $1, role = $2, active = $3, password_hash = $4, password_salt = $5,
-           linked_project_id = $6, partner_id = $7, updated_at = now()
-           where id = $8`,
-          [name, role, active, hash, salt, linkedProjectId, partnerId, id]
+          `update users set email = $1, name = $2, phone = $3, role = $4, active = $5, password_hash = $6, password_salt = $7,
+           linked_project_id = $8, partner_id = $9, updated_at = now()
+           where id = $10`,
+          [email, name, phone || null, role, active, hash, salt, linkedProjectId, partnerId, id]
         );
       } else {
         await sql(
-          `update users set name = $1, role = $2, active = $3, linked_project_id = $4, partner_id = $5, updated_at = now() where id = $6`,
-          [name, role, active, linkedProjectId, partnerId, id]
+          `update users set email = $1, name = $2, phone = $3, role = $4, active = $5, linked_project_id = $6, partner_id = $7, updated_at = now() where id = $8`,
+          [email, name, phone || null, role, active, linkedProjectId, partnerId, id]
         );
       }
-      if (!active || role !== user.role) {
+      if (!active || role !== normalizeRole(user.role) || email !== user.email) {
         for (const [sid, sess] of sessions) {
-          if (sess.email === user.email) sessions.delete(sid);
+          if (sess.email === user.email || sess.email === email) sessions.delete(sid);
         }
       }
       return json(res, 200, {
         user: publicUser({
           id,
-          email: user.email,
+          email,
           name,
+          phone,
           role,
           active,
           linked_project_id: linkedProjectId,
@@ -752,7 +814,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/projects" && req.method === "GET") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") {
+      if (isClientRole(auth.user)) {
         const rows = await sql("select * from projects where id = $1 limit 1", [auth.user.linked_project_id]);
         return json(res, 200, { projects: rows.map((row) => mapProject(row, auth.user)) });
       }
@@ -766,7 +828,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/projects" && req.method === "POST") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       const all = await sql("select count(*)::int as c from projects");
       const mine = await sql(
         "select count(*)::int as c from projects where partner_email = $1 or owner_email = $1",
@@ -824,14 +886,14 @@ const server = http.createServer(async (req, res) => {
       }
 
       const adminRows = await sql(
-        "select email from users where role = 'admin' and active = true order by created_at asc limit 1"
+        "select email from users where role in ('admin_geral','admin') and active = true order by created_at asc limit 1"
       );
       const ownerEmail = adminRows[0]?.email || auth.user.email;
       const id = crypto.randomUUID();
-      const partnerEmail = auth.user.role === "partner" ? auth.user.email : null;
+      const partnerEmail = isCompanyAdm(auth.user) ? auth.user.email : null;
       let partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
       let resolvedServiceType = serviceType;
-      if (auth.user.role === "partner") {
+      if (isCompanyAdm(auth.user)) {
         partnerId = auth.user.partner_id || partnerId;
         const ownPartner = partnerId ? await domain.getPartner(partnerId) : null;
         if (ownPartner?.serviceType) resolvedServiceType = ownPartner.serviceType;
@@ -869,7 +931,26 @@ const server = http.createServer(async (req, res) => {
       if (!project || !canSeeProject(auth.user, project)) return json(res, 404, { error: "not_found" });
       const mapped = mapProject(project, auth.user);
       const saved = await domain.getProposalHtml(id, version);
-      const html = saved?.html || (mapped.serviceType === "financial_setup" ? renderFinancialProposalHtml(mapped) : null);
+      let liveMapped = mapped;
+      if (!saved?.html && mapped.serviceType === "financial_setup" && mapped.partnerId) {
+        try {
+          const partner = await domain.getPartner(mapped.partnerId);
+          const financialSetup = resolveEffectiveFinancialSetup(
+            partner?.partnerData?.defaults || {},
+            mapped.leadData?.financialAdjustments || {},
+            mapped.leadData?.financialSetup || {}
+          );
+          liveMapped = {
+            ...mapped,
+            leadData: { ...(mapped.leadData || {}), financialSetup },
+          };
+        } catch {
+          liveMapped = mapped;
+        }
+      }
+      const html =
+        saved?.html ||
+        (liveMapped.serviceType === "financial_setup" ? renderFinancialProposalHtml(liveMapped) : null);
       if (!html) return json(res, 400, { error: "proposal_only_financial_setup" });
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
@@ -891,7 +972,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/projects/") && pathname.endsWith("/proposals") && req.method === "POST") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       const id = pathname.slice("/api/projects/".length, -"/proposals".length);
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
       if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
@@ -924,7 +1005,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/projects/") && pathname.endsWith("/energy-months") && req.method === "POST") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       const id = pathname.slice("/api/projects/".length, -"/energy-months".length);
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
       if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
@@ -939,7 +1020,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/projects/") && req.method === "PATCH") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       const id = pathname.slice("/api/projects/".length);
       if (id.includes("/")) return json(res, 404, { error: "not_found" });
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
@@ -1047,7 +1128,7 @@ const server = http.createServer(async (req, res) => {
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
       const project = rows[0];
       if (!project || !canSeeProject(auth.user, project)) return json(res, 404, { error: "not_found" });
-      if (auth.user.role !== "admin" && project.partner_email !== auth.user.email) {
+      if (!isAdminGeral(auth.user) && project.partner_email !== auth.user.email) {
         return json(res, 403, { error: "forbidden" });
       }
       await sql("delete from projects where id = $1", [id]);
@@ -1057,8 +1138,8 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/partners" && req.method === "GET") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
-      if (auth.user.role === "partner") {
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
+      if (isCompanyAdm(auth.user)) {
         if (!auth.user.partner_id) return json(res, 200, { partners: [] });
         const partner = await domain.getPartner(auth.user.partner_id);
         return json(res, 200, { partners: partner ? [partner] : [] });
@@ -1080,9 +1161,9 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/partners/") && req.method === "GET") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       const id = pathname.slice("/api/partners/".length);
-      if (auth.user.role === "partner" && String(auth.user.partner_id) !== String(id)) {
+      if (isCompanyAdm(auth.user) && String(auth.user.partner_id) !== String(id)) {
         return json(res, 403, { error: "forbidden" });
       }
       const partner = await domain.getPartner(id);
@@ -1106,8 +1187,8 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/activities" && req.method === "GET") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
-      if (auth.user.role === "partner") {
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
+      if (isCompanyAdm(auth.user)) {
         const projects = await sql("select id from projects where partner_id = $1 or partner_email = $2", [
           auth.user.partner_id,
           auth.user.email,
@@ -1122,7 +1203,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/activities" && req.method === "POST") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       try {
         const activity = await domain.createActivity(await readBody(req), auth.user);
         return json(res, 201, { activity });
@@ -1134,7 +1215,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/activities/") && req.method === "PATCH") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       try {
         const id = pathname.slice("/api/activities/".length);
         const existing = await sql("select * from activities where id = $1 limit 1", [id]);
@@ -1151,7 +1232,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/attachments" && req.method === "POST") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       const body = await readBody(req);
       try {
         const attachment = await domain.saveAttachment({
@@ -1188,7 +1269,7 @@ const server = http.createServer(async (req, res) => {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
       let projectId = auth.user.linked_project_id;
-      if (auth.user.role === "admin" || auth.user.role === "partner") {
+      if (isStaff(auth.user)) {
         projectId = url.searchParams.get("projectId") || projectId;
       }
       if (!projectId) return json(res, 400, { error: "project_required" });
@@ -1263,7 +1344,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/projects/") && pathname.endsWith("/invoices") && req.method === "POST") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       const id = pathname.slice("/api/projects/".length, -"/invoices".length);
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
       if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
@@ -1287,7 +1368,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/projects/") && pathname.endsWith("/settlements") && req.method === "POST") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
-      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (isClientRole(auth.user)) return json(res, 403, { error: "forbidden" });
       const id = pathname.slice("/api/projects/".length, -"/settlements".length);
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
       if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });

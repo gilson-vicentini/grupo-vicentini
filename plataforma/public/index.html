@@ -62,6 +62,35 @@
   .top-brand-logo { height: 1.85rem; width: auto; display: none; }
   body.brand-engnext .top-brand-logo { display: block; }
   body.brand-engnext .side-brand .t2 { color: var(--gold-soft); }
+  body.brand-athos {
+    --navy: #1a1008;
+    --navy-2: #24170c;
+    --gold: #fe6b00;
+    --gold-soft: #ff8b3d;
+    --gold-bar: linear-gradient(90deg, #eb5e00, #fe6b00, #ff8b3d);
+    --surface: #fff8f3;
+    --text: #2a1a10;
+    --muted: #8a6a55;
+    --muted-2: #b08a72;
+    --border: #f0ddd0;
+    --border-soft: #fff1e8;
+    --success: #fe6b00;
+    --financial: #fe6b00;
+    --accent: #fe6b00;
+    --accent-soft: #ff8b3d;
+  }
+  body.brand-athos .nav-item.on,
+  body.brand-athos .nav-item.sub.on { background: var(--gold); color: #fff; }
+  body.brand-athos .btn-primary { background: var(--gold); }
+  body.brand-athos .btn-primary:hover { background: #eb5e00; }
+  body.brand-athos .btn-success { background: var(--gold); }
+  body.brand-athos .top-brand-logo { display: block; }
+  body.brand-athos .side-brand .t2 { color: var(--gold-soft); }
+  .fee-row { display:grid; grid-template-columns: 1.2fr 1fr 1fr; gap:.55rem; align-items:end; margin-bottom:.65rem; }
+  .fee-row .field { margin:0; }
+  .fee-row .readonly { background: var(--border-soft); color: var(--muted); }
+  @media (max-width: 720px) { .fee-row { grid-template-columns: 1fr; } }
+  .company-nav-logo { width:1rem; height:1rem; object-fit:contain; border-radius:2px; margin-right:.35rem; vertical-align:middle; }
   .powered-by {
     padding: .35rem .75rem 0; font-size: .62rem; color: rgba(255,255,255,.42); line-height: 1.35;
   }
@@ -606,10 +635,16 @@
         </div>
       </div>
 
-      <button class="nav-item admin-only" type="button" data-view="partners" id="nav-partners">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Empresas
-      </button>
+      <div class="nav-group admin-only" id="group-empresas">
+        <button class="nav-group-btn" type="button" data-group="empresas">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Empresas
+          <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div class="nav-sub" id="empresas-subnav">
+          <button class="nav-item sub" type="button" data-view="partners">Todas</button>
+        </div>
+      </div>
       <button class="nav-item" type="button" data-view="activities">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Atividades
@@ -667,7 +702,7 @@
         </div>
       </div>
       <div class="topbar-right">
-        <img class="top-brand-logo" id="top-brand-logo" src="/brand/engnext-logo.png" alt="Engnext" />
+        <img class="top-brand-logo" id="top-brand-logo" src="/brand/engnext-logo.png" alt="Marca" />
         <span class="pill" id="user-pill"></span>
         <span class="pill" id="role-pill"></span>
       </div>
@@ -740,17 +775,57 @@
         </div>
       </div>
       <div class="section" id="section-financial" style="display:none">
-        <h4>Setup Financeiro — taxas e condições (Athos Pay)</h4>
-        <div class="grid-2">
-          <div class="field"><label for="f-setup">Taxa Setup (R$ · pagamento único)</label><input id="f-setup" type="number" step="0.01" min="0" /></div>
-          <div class="field"><label for="f-monthly">Mensalidade conta digital (R$)</label><input id="f-monthly" type="number" step="0.01" min="0" /></div>
-          <div class="field"><label for="f-cashin-pct">Cash In · Pix/boleto recebido (%)</label><input id="f-cashin-pct" type="number" step="0.01" min="0" /></div>
-          <div class="field"><label for="f-boleto">Cash In · Emissão de boleto (R$)</label><input id="f-boleto" type="number" step="0.01" min="0" /></div>
-          <div class="field"><label for="f-pix-out">Cash Out · Pix enviado (R$)</label><input id="f-pix-out" type="number" step="0.01" min="0" /></div>
-          <div class="field"><label for="f-ted-out">Cash Out · Transferência enviada (R$)</label><input id="f-ted-out" type="number" step="0.01" min="0" /></div>
-          <div class="field"><label for="f-kyc-hours">Prazo abertura conta após KYC (horas)</label><input id="f-kyc-hours" type="number" min="1" /></div>
-          <div class="field"><label for="f-contract">Prazo contratual</label><input id="f-contract" maxlength="80" /></div>
-          <div class="field"><label for="f-notice">Rescisão · aviso prévio (dias)</label><input id="f-notice" type="number" min="0" /></div>
+        <h4>Athos Pay — taxas padrão e ajustes do cliente</h4>
+        <p class="modal-lede" style="margin-top:0">Padrão vem da empresa AthosPay. Preencha o ajuste só quando conceder condição diferente; caso contrário a proposta usa o padrão.</p>
+        <div class="fee-row" style="font-size:.72rem;color:var(--muted);font-weight:600">
+          <div>Item</div><div>Padrão empresa</div><div>Ajuste cliente</div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Setup (R$ · único)</label></div>
+          <div class="field"><input id="f-def-setup" class="readonly" readonly /></div>
+          <div class="field"><input id="f-setup" type="number" step="0.01" min="0" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Mensalidade conta digital (R$)</label></div>
+          <div class="field"><input id="f-def-monthly" class="readonly" readonly /></div>
+          <div class="field"><input id="f-monthly" type="number" step="0.01" min="0" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Cash In · Pix/boleto (%)</label></div>
+          <div class="field"><input id="f-def-cashin-pct" class="readonly" readonly /></div>
+          <div class="field"><input id="f-cashin-pct" type="number" step="0.01" min="0" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Cash In · Emissão boleto (R$)</label></div>
+          <div class="field"><input id="f-def-boleto" class="readonly" readonly /></div>
+          <div class="field"><input id="f-boleto" type="number" step="0.01" min="0" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Cash Out · Pix (R$)</label></div>
+          <div class="field"><input id="f-def-pix-out" class="readonly" readonly /></div>
+          <div class="field"><input id="f-pix-out" type="number" step="0.01" min="0" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Cash Out · Transferência (R$)</label></div>
+          <div class="field"><input id="f-def-ted-out" class="readonly" readonly /></div>
+          <div class="field"><input id="f-ted-out" type="number" step="0.01" min="0" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Abertura após KYC (horas)</label></div>
+          <div class="field"><input id="f-def-kyc-hours" class="readonly" readonly /></div>
+          <div class="field"><input id="f-kyc-hours" type="number" min="1" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Prazo contratual</label></div>
+          <div class="field"><input id="f-def-contract" class="readonly" readonly /></div>
+          <div class="field"><input id="f-contract" maxlength="80" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="fee-row">
+          <div class="field"><label>Aviso prévio (dias)</label></div>
+          <div class="field"><input id="f-def-notice" class="readonly" readonly /></div>
+          <div class="field"><input id="f-notice" type="number" min="0" placeholder="Usar padrão" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:.75rem">
           <div class="field" style="grid-column:1/-1"><label for="f-card-notes">Máquina de cartão (opcional)</label><textarea id="f-card-notes" maxlength="500"></textarea></div>
           <div class="field" style="grid-column:1/-1"><label for="f-undetailed">Tarifas não detalhadas</label><textarea id="f-undetailed" maxlength="500"></textarea></div>
           <div class="field" style="grid-column:1/-1"><label for="f-commercial">Observações comerciais</label><textarea id="f-commercial" maxlength="800"></textarea></div>
@@ -791,18 +866,30 @@
 </div>
 
 <div class="modal-backdrop" id="user-modal" role="dialog" aria-modal="true">
-  <div class="modal" style="width:min(480px,100%)">
-    <h3>Novo usuário</h3>
-    <p class="modal-lede">Cadastre usuários, defina papéis e vincule parceiros.</p>
+  <div class="modal" style="width:min(520px,100%)">
+    <h3 id="user-modal-title">Novo usuário</h3>
+    <p class="modal-lede">Edite nome, e-mail, telefone, papel e vínculo do usuário.</p>
     <form id="user-form">
+      <input type="hidden" id="u-id" />
       <div class="field"><label for="u-name">Nome</label><input id="u-name" required maxlength="120" /></div>
       <div class="field"><label for="u-email">E-mail</label><input id="u-email" type="email" required /></div>
+      <div class="field"><label for="u-phone">Telefone</label><input id="u-phone" maxlength="40" /></div>
       <div class="field"><label for="u-role">Papel</label>
-        <select id="u-role" required><option value="partner">Parceiro</option><option value="admin">Admin</option><option value="client">Cliente Engnext</option></select>
+        <select id="u-role" required>
+          <option value="admin_geral">Admin Geral</option>
+          <option value="engnext_adm">Engnext Adm</option>
+          <option value="athos_adm">Athospay Adm</option>
+          <option value="pna_adm">PN&amp;A Adm</option>
+          <option value="vicentini_adm">Vicentini Adm</option>
+          <option value="client_engnext">Cliente Engnext</option>
+          <option value="client_athos">Cliente AthosPay</option>
+          <option value="client_vicentini">Cliente Vicentini</option>
+          <option value="client_pna">Cliente PN&amp;A</option>
+        </select>
       </div>
       <div class="field" id="u-linked-wrap" style="display:none"><label for="u-linked-project">Cliente vinculado</label><select id="u-linked-project"></select>
       </div>
-      <div class="field"><label for="u-password">Senha (mín. 10, letra e número)</label><input id="u-password" type="password" minlength="10" required /></div>
+      <div class="field"><label for="u-password" id="u-password-label">Senha (mín. 10, letra e número)</label><input id="u-password" type="password" minlength="10" /></div>
       <div class="actions">
         <button class="btn btn-outline btn-sm" type="button" id="user-modal-cancel">Cancelar</button>
         <button class="btn btn-success btn-sm" type="submit">Salvar</button>
@@ -871,8 +958,10 @@
       </div>
       <div class="section"><h4>Contato e representante</h4>
         <div class="grid-2">
-          <div class="field"><label for="pc-name">Contato · nome</label><input id="pc-name" maxlength="120" /></div>
-          <div class="field"><label for="pc-email">Contato · e-mail</label><input id="pc-email" type="email" /></div>
+          <div class="field"><label for="pc-name">Responsável · nome</label><input id="pc-name" maxlength="120" /></div>
+          <div class="field"><label for="pc-role">Responsável · cargo</label><input id="pc-role" maxlength="80" /></div>
+          <div class="field"><label for="pc-email">Responsável · e-mail</label><input id="pc-email" type="email" /></div>
+          <div class="field"><label for="pc-phone">Responsável · telefone</label><input id="pc-phone" maxlength="40" /></div>
           <div class="field"><label for="pl-name">Representante · nome</label><input id="pl-name" maxlength="120" /></div>
           <div class="field"><label for="pl-email">Representante · e-mail</label><input id="pl-email" type="email" /></div>
         </div>
@@ -881,8 +970,13 @@
         <div class="grid-2">
           <div class="field"><label for="pd-setup">Setup (R$)</label><input id="pd-setup" type="number" step="0.01" /></div>
           <div class="field"><label for="pd-monthly">Mensalidade (R$)</label><input id="pd-monthly" type="number" step="0.01" /></div>
-          <div class="field"><label for="pd-cashin">Cash In %</label><input id="pd-cashin" type="number" step="0.01" /></div>
+          <div class="field"><label for="pd-cashin">Cash In Pix/boleto (%)</label><input id="pd-cashin" type="number" step="0.01" /></div>
           <div class="field"><label for="pd-boleto">Emissão boleto (R$)</label><input id="pd-boleto" type="number" step="0.01" /></div>
+          <div class="field"><label for="pd-pix">Pix enviado (R$)</label><input id="pd-pix" type="number" step="0.01" /></div>
+          <div class="field"><label for="pd-ted">Transferência enviada (R$)</label><input id="pd-ted" type="number" step="0.01" /></div>
+          <div class="field"><label for="pd-kyc">Abertura após KYC (h)</label><input id="pd-kyc" type="number" min="1" /></div>
+          <div class="field"><label for="pd-notice">Aviso prévio (dias)</label><input id="pd-notice" type="number" min="0" /></div>
+          <div class="field"><label for="pd-contract">Prazo contratual</label><input id="pd-contract" maxlength="80" /></div>
         </div>
       </div>
       <div class="section" id="partner-energy-defaults"><h4>Valores padrão (Engnext)</h4>
@@ -983,6 +1077,7 @@ const VIEW_META = {
   invoices: ["Notas Fiscais", "Emissões e anexos fiscais"],
   finance_panel: ["Painel Financeiro", "Indicadores financeiros dos clientes"],
   partners: ["Empresas", "Cadastro, padrões comerciais e estudos de caso"],
+  partner_detail: ["Empresa", "Identificação, responsável e padrões comerciais"],
   monthly_settlement: ["Apuração Mensal", "Apure o resultado mensal dos clientes de energia"],
   settlement_form: ["Apurar resultado", "Notas fiscais e relatório cativo × livre"],
   activities: ["Atividades", "Visitas, ligações, reuniões e e-mails"],
@@ -1016,6 +1111,7 @@ const MONTH_LABELS_PT = [
 const MONTH_SHORT_PT = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 
 const state = {
+  partnerDetailId: null,
   user: null,
   view: "pipeline",
   serviceFilter: "all",
@@ -1099,28 +1195,70 @@ function showLogin() {
   document.getElementById("screen-login").classList.add("on");
   document.getElementById("screen-app").classList.remove("on");
 }
+const ROLE_LABELS = {
+  admin_geral: "Admin Geral",
+  admin: "Admin Geral",
+  engnext_adm: "Engnext Adm",
+  athos_adm: "Athospay Adm",
+  pna_adm: "PN&A Adm",
+  vicentini_adm: "Vicentini Adm",
+  partner: "Vicentini Adm",
+  client_engnext: "Cliente Engnext",
+  client_athos: "Cliente AthosPay",
+  client_vicentini: "Cliente Vicentini",
+  client_pna: "Cliente PN&A",
+  client: "Cliente Engnext",
+};
+const CLIENT_ROLES = new Set(["client", "client_engnext", "client_athos", "client_vicentini", "client_pna"]);
+const COMPANY_ADM_ROLES = new Set(["engnext_adm", "athos_adm", "pna_adm", "vicentini_adm", "partner"]);
+
+function roleLabelOf(user = state.user) {
+  return user?.roleLabel || ROLE_LABELS[user?.role] || user?.partnerName || "Usuário";
+}
+function isAdminGeral(user = state.user) {
+  return user?.role === "admin_geral" || user?.role === "admin";
+}
+function isClientUser(user = state.user) {
+  return CLIENT_ROLES.has(user?.role);
+}
+function isCompanyAdmUser(user = state.user) {
+  return COMPANY_ADM_ROLES.has(user?.role);
+}
 function isEngnextBrand(user = state.user) {
-  return user?.brand === "engnext" || user?.partnerSlug === "engnext";
+  return user?.brand === "engnext" || user?.partnerSlug === "engnext" || user?.role === "engnext_adm" || user?.role === "client_engnext";
+}
+function isAthosBrand(user = state.user) {
+  return user?.brand === "athos" || user?.partnerSlug === "athos-confrapag" || user?.role === "athos_adm" || user?.role === "client_athos";
 }
 
 function isEnergyCompany(user = state.user) {
   return (
-    user?.role === "partner" &&
-    (user?.partnerSlug === "engnext" || user?.partnerServiceType === "energy")
+    (user?.role === "engnext_adm" || user?.role === "partner") &&
+    (user?.partnerSlug === "engnext" || user?.partnerServiceType === "energy" || user?.role === "engnext_adm")
   );
 }
 
 function applyBrandShell() {
   const eng = isEngnextBrand();
+  const athos = !eng && isAthosBrand();
   document.body.classList.toggle("brand-engnext", eng);
+  document.body.classList.toggle("brand-athos", athos);
   const brandEl = document.querySelector(".side-brand .t1");
   const brandEl2 = document.querySelector(".side-brand .t2");
   const sideImg = document.querySelector(".side-brand img");
+  const topLogo = document.getElementById("top-brand-logo");
   if (eng) {
     if (brandEl) brandEl.textContent = "ENGNEXT";
     if (brandEl2) brandEl2.textContent = "Energia";
     if (sideImg) sideImg.src = "/brand/engnext-logo-white.png";
+    if (topLogo) { topLogo.src = "/brand/engnext-logo.png"; topLogo.alt = "Engnext"; }
     document.getElementById("side-foot-ver").textContent = "Engnext · Performance";
+  } else if (athos) {
+    if (brandEl) brandEl.textContent = "ATHOS";
+    if (brandEl2) brandEl2.textContent = "Pay";
+    if (sideImg) sideImg.src = "/brand/athos-logo-white.png";
+    if (topLogo) { topLogo.src = "/brand/athos-logo.png"; topLogo.alt = "Athos Pay"; }
+    document.getElementById("side-foot-ver").textContent = "Athos Pay · Pagamentos";
   } else {
     if (brandEl) brandEl.textContent = "GRUPO";
     if (brandEl2) brandEl2.textContent = "Vicentini";
@@ -1128,8 +1266,27 @@ function applyBrandShell() {
       sideImg.src =
         "https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png";
     }
+    if (topLogo) { topLogo.src = "/brand/engnext-logo.png"; topLogo.alt = "Marca"; }
     document.getElementById("side-foot-ver").textContent = "Corporate · Vicentini";
   }
+}
+
+function refreshEmpresasSubnav() {
+  const host = document.getElementById("empresas-subnav");
+  if (!host) return;
+  const list = state.partners || [];
+  const preferred = ["engnext", "athos-confrapag", "pna", "vicentini-corporate"];
+  const sorted = [...list].sort((a, b) => preferred.indexOf(a.slug) - preferred.indexOf(b.slug));
+  host.innerHTML =
+    `<button class="nav-item sub" type="button" data-view="partners">Todas</button>` +
+    sorted
+      .map(
+        (p) =>
+          `<button class="nav-item sub" type="button" data-view="partner_detail" data-partner-id="${escapeHtml(
+            p.id
+          )}">${escapeHtml(p.name)}</button>`
+      )
+      .join("");
 }
 
 function showApp() {
@@ -1139,22 +1296,18 @@ function showApp() {
   document.getElementById("user-pill").textContent = state.user.name;
   document.getElementById("side-user-name").textContent = state.user.name;
   document.getElementById("side-user-email").textContent = state.user.email || "";
-  const roleLabel =
-    state.user.role === "admin"
-      ? "Admin · Grupo Vicentini"
-      : state.user.role === "client"
-        ? "Cliente Engnext"
-        : state.user.partnerName || "Empresa";
+  const roleLabel = roleLabelOf();
   document.getElementById("side-user-role").textContent = roleLabel;
   const role = document.getElementById("role-pill");
   role.textContent = roleLabel;
-  role.className = "pill " + (state.user.role === "admin" ? "role-admin" : "role-partner");
+  role.className = "pill " + (isAdminGeral() ? "role-admin" : "role-partner");
   applyBrandShell();
+  refreshEmpresasSubnav();
 
   document.querySelectorAll(".admin-only").forEach((el) => {
-    el.style.display = state.user.role === "admin" ? "" : "none";
+    el.style.display = isAdminGeral() ? "" : "none";
   });
-  const isClient = state.user.role === "client";
+  const isClient = isClientUser();
   const energyCo = isEnergyCompany();
   document.querySelectorAll("#side-nav > .nav-item:not(.client-only), #side-nav > .nav-group:not(.client-only)").forEach((el) => {
     el.style.display = isClient ? "none" : "";
@@ -1163,7 +1316,7 @@ function showApp() {
     el.style.display = isClient ? "" : "none";
   });
   document.querySelectorAll(".energy-company-only").forEach((el) => {
-    el.style.display = energyCo || state.user.role === "admin" ? "" : "none";
+    el.style.display = energyCo || isAdminGeral() ? "" : "none";
   });
   document.querySelectorAll(".vicentini-only").forEach((el) => {
     el.style.display = energyCo ? "none" : isClient ? "none" : "";
@@ -1175,7 +1328,7 @@ function showApp() {
       el.style.display = "none";
     });
     document.getElementById("group-system")?.style && (document.getElementById("group-system").style.display = "none");
-  } else if (!isClient && state.user.role === "admin") {
+  } else if (!isClient && isAdminGeral()) {
     document.getElementById("group-system").style.display = "";
   }
   if (isClient) {
@@ -1190,17 +1343,17 @@ async function refreshProjects() {
   state.projects = data.projects || [];
 }
 async function refreshPartners() {
-  if (state.user?.role === "client") { state.partners = []; return; }
+  if (isClientUser()) { state.partners = []; return; }
   const data = await api("/api/partners");
   state.partners = data.partners || [];
 }
 async function refreshActivities() {
-  if (state.user?.role === "client") { state.activities = []; return; }
+  if (isClientUser()) { state.activities = []; return; }
   const data = await api("/api/activities");
   state.activities = data.activities || [];
 }
 async function refreshUsers() {
-  if (state.user?.role !== "admin") {
+  if (!isAdminGeral()) {
     state.users = [];
     return;
   }
@@ -1236,10 +1389,20 @@ function closeMobileNav() {
 function setView(view) {
   state.view = view;
   document.querySelectorAll(".nav-item[data-view]").forEach((el) => {
-    el.classList.toggle("on", el.dataset.view === view);
+    if (view === "partner_detail") {
+      el.classList.toggle(
+        "on",
+        el.dataset.view === "partner_detail" && el.dataset.partnerId === state.partnerDetailId
+      );
+    } else {
+      el.classList.toggle("on", el.dataset.view === view);
+    }
   });
   if (["clients", "payment_orders", "recipients", "invoices", "finance_panel", "orders", "monthly_settlement", "settlement_form"].includes(view)) {
     document.getElementById("group-clients")?.classList.add("open");
+  }
+  if (view === "partners" || view === "partner_detail") {
+    document.getElementById("group-empresas")?.classList.add("open");
   }
   if (view === "client_finance") document.getElementById("group-client-finance")?.classList.add("open");
   if (view === "client_tickets") document.getElementById("group-client-support")?.classList.add("open");
@@ -1379,7 +1542,7 @@ function renderPipeline() {
 function renderClients() {
   const active = filteredProjects().filter((p) => p.stage !== "closed_lost");
   const inactive = filteredProjects().filter((p) => p.stage === "closed_lost");
-  const admin = state.user?.role === "admin";
+  const admin = isAdminGeral();
   const row = (p, inactiveRow = false) => {
     const svc = serviceMeta(p.serviceType);
     const stage = STAGES.find((s) => s.id === p.stage);
@@ -1514,26 +1677,99 @@ function renderPartners() {
   const list = state.partners || [];
   return `
     <div class="page-head">
-      <div><h1>Empresas</h1><p>Cadastro, padrões comerciais e estudos de caso.</p></div>
-      ${state.user?.role === "admin" ? `<button class="btn btn-success btn-sm" type="button" id="btn-new-partner">+ Nova empresa</button>` : ""}
+      <div><h1>Empresas</h1><p>Identificação, responsáveis e padrões comerciais de cada unidade.</p></div>
+      ${isAdminGeral() ? `<button class="btn btn-success btn-sm" type="button" id="btn-new-partner">+ Nova empresa</button>` : ""}
     </div>
     <div class="partner-grid">
       ${list.map((h) => {
         const d = h.partnerData || {};
-        return `<button class="partner-card" type="button" data-edit-partner="${escapeHtml(h.id)}">
+        return `<button class="partner-card" type="button" data-open-partner="${escapeHtml(h.id)}">
           <div class="n">${escapeHtml(h.name)}</div>
           <div class="m">${escapeHtml(h.cnpj || d.company?.cnpj || "Sem CNPJ")} · ${escapeHtml(h.serviceType || "geral")}</div>
           <div class="m" style="margin-top:.55rem">${h.active ? '<span class="status-dot ok">Ativo</span>' : '<span class="status-dot off">Inativo</span>'}</div>
         </button>`;
-      }).join("") || emptyBox("Nenhum parceiro", "Os parceiros pré-carregados aparecem após a migração.")}
+      }).join("") || emptyBox("Nenhuma empresa", "As empresas pré-carregadas aparecem após a migração.")}
     </div>
+  `;
+}
+
+function fmtMoney(v) {
+  if (v == null || v === "") return "—";
+  const n = Number(v);
+  if (!Number.isFinite(n)) return escapeHtml(String(v));
+  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function renderPartnerDetail() {
+  const id = state.partnerDetailId;
+  const h = (state.partners || []).find((p) => p.id === id);
+  if (!h) return emptyBox("Empresa não encontrada", "Selecione uma empresa no menu.");
+  const d = h.partnerData || {};
+  const company = d.company || {};
+  const contact = d.contact || {};
+  const defaults = d.defaults || {};
+  const phones = Array.isArray(contact.phones) ? contact.phones.join(" · ") : contact.phone || "";
+  const feeRows = h.serviceType === "financial_setup"
+    ? `
+      <div class="panel" style="margin-top:1rem">
+        <div style="padding:1rem 1.15rem;border-bottom:1px solid var(--border)"><strong>Padrões comerciais Athos Pay</strong></div>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Item</th><th>Valor padrão</th></tr></thead>
+          <tbody>
+            <tr><td>Setup inicial</td><td>${fmtMoney(defaults.setupFee)}</td></tr>
+            <tr><td>Mensalidade conta digital</td><td>${fmtMoney(defaults.digitalAccountMonthly)}</td></tr>
+            <tr><td>Cash In Pix/boleto</td><td>${defaults.cashInPixBoletoPercent != null ? escapeHtml(String(defaults.cashInPixBoletoPercent)) + "%" : "—"}</td></tr>
+            <tr><td>Emissão de boleto</td><td>${fmtMoney(defaults.cashInBoletoIssueFee)}</td></tr>
+            <tr><td>Pix enviado</td><td>${fmtMoney(defaults.cashOutPixFee)}</td></tr>
+            <tr><td>Transferência enviada</td><td>${fmtMoney(defaults.cashOutTransferFee)}</td></tr>
+            <tr><td>Abertura após KYC</td><td>${defaults.accountOpenHoursAfterKyc != null ? escapeHtml(String(defaults.accountOpenHoursAfterKyc)) + "h" : "—"}</td></tr>
+            <tr><td>Prazo contratual</td><td>${escapeHtml(defaults.contractTerm || "—")}</td></tr>
+            <tr><td>Aviso prévio</td><td>${defaults.terminationNoticeDays != null ? escapeHtml(String(defaults.terminationNoticeDays)) + " dias" : "—"}</td></tr>
+          </tbody>
+        </table></div>
+      </div>`
+    : h.serviceType === "energy"
+      ? `<div class="panel" style="margin-top:1rem;padding:1rem 1.15rem">
+          <strong>Padrões Engnext</strong>
+          <p style="margin:.5rem 0 0;color:var(--muted);font-size:.875rem">Savings: ${escapeHtml(String(defaults.contractedSavingsPercent ?? "—"))}% · Mensalidade: ${fmtMoney(defaults.monthlyFee)}</p>
+        </div>`
+      : "";
+  return `
+    <div class="page-head">
+      <div>
+        <h1>${escapeHtml(h.name)}</h1>
+        <p>Identificação, responsável e padrões da empresa.</p>
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-outline btn-sm" type="button" data-view="partners">Voltar</button>
+        ${isAdminGeral() ? `<button class="btn btn-success btn-sm" type="button" data-edit-partner="${escapeHtml(h.id)}">Editar cadastro</button>` : ""}
+      </div>
+    </div>
+    <div class="panel" style="padding:1.15rem">
+      <div class="grid-2">
+        <div><div style="font-size:.72rem;color:var(--muted)">CNPJ</div><div style="font-weight:600">${escapeHtml(h.cnpj || company.cnpj || "—")}</div></div>
+        <div><div style="font-size:.72rem;color:var(--muted)">Tipo de serviço</div><div style="font-weight:600">${escapeHtml(h.serviceType || "—")}</div></div>
+        <div><div style="font-size:.72rem;color:var(--muted)">Razão social</div><div>${escapeHtml(company.legalName || h.name)}</div></div>
+        <div><div style="font-size:.72rem;color:var(--muted)">Status</div><div>${h.active ? "Ativo" : "Inativo"}</div></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:1rem;padding:1.15rem">
+      <strong>Responsável</strong>
+      <div class="grid-2" style="margin-top:.75rem">
+        <div><div style="font-size:.72rem;color:var(--muted)">Nome</div><div>${escapeHtml(contact.name || "—")}</div></div>
+        <div><div style="font-size:.72rem;color:var(--muted)">Cargo</div><div>${escapeHtml(contact.role || "—")}</div></div>
+        <div><div style="font-size:.72rem;color:var(--muted)">E-mail</div><div>${escapeHtml(contact.email || "—")}</div></div>
+        <div><div style="font-size:.72rem;color:var(--muted)">Telefone</div><div>${escapeHtml(phones || "—")}</div></div>
+      </div>
+    </div>
+    ${feeRows}
   `;
 }
 
 function renderUsers() {
   return `
     <div class="page-head">
-      <div><h1>Usuários e Papéis</h1><p>Cadastre usuários, defina papéis e vincule clientes e indicadores.</p></div>
+      <div><h1>Usuários e Papéis</h1><p>Cadastre e edite usuários, papéis, telefone e vínculos.</p></div>
       <button class="btn btn-success btn-sm" type="button" id="btn-new-user">+ Novo Usuário</button>
     </div>
     <div class="panel">
@@ -1545,21 +1781,22 @@ function renderUsers() {
       </div>
       <div class="table-wrap"><table class="data" id="users-table">
         <thead><tr>
-          <th>Usuário</th><th>Papel base</th><th>Papel de negócio</th><th>Cliente</th><th>Status</th><th></th>
+          <th>Usuário</th><th>Telefone</th><th>Papel</th><th>Cliente vinculado</th><th>Status</th><th></th>
         </tr></thead>
         <tbody>
           ${(state.users || [])
-            .map(
-              (u) => `<tr data-user-row="${escapeHtml(
-                (u.name + " " + u.email + " " + u.role).toLowerCase()
+            .map((u) => {
+              const linked = state.projects.find((p) => p.id === u.linkedProjectId);
+              return `<tr data-user-row="${escapeHtml(
+                (u.name + " " + u.email + " " + (u.roleLabel || u.role) + " " + (u.phone || "")).toLowerCase()
               )}">
               <td>
                 <div style="font-weight:600;color:var(--navy)">${escapeHtml(u.name)}</div>
                 <div style="font-size:.75rem;color:var(--muted)">${escapeHtml(u.email)}</div>
               </td>
-              <td>${u.role === "admin" ? "Admin" : "Parceiro"}</td>
-              <td style="color:var(--muted)">${u.role === "admin" ? "Gestão" : "Indicação"}</td>
-              <td style="color:var(--muted)">—</td>
+              <td style="color:var(--muted)">${escapeHtml(u.phone || "—")}</td>
+              <td>${escapeHtml(u.roleLabel || ROLE_LABELS[u.role] || u.role)}</td>
+              <td style="color:var(--muted)">${escapeHtml(linked?.company || "—")}</td>
               <td>${
                 u.active
                   ? '<span class="status-dot ok">Ativo</span>'
@@ -1567,6 +1804,7 @@ function renderUsers() {
               }</td>
               <td>
                 <div style="display:flex;justify-content:flex-end;gap:.35rem">
+                  <button class="btn btn-outline btn-sm" type="button" data-edit-user="${escapeHtml(u.id)}">Editar</button>
                   <button class="btn btn-outline btn-sm" type="button" data-toggle="${escapeHtml(
                     u.id
                   )}" data-active="${u.active ? "1" : "0"}">${
@@ -1577,8 +1815,8 @@ function renderUsers() {
                   )}">Excluir</button>
                 </div>
               </td>
-            </tr>`
-            )
+            </tr>`;
+            })
             .join("")}
         </tbody>
       </table></div>
@@ -1701,6 +1939,8 @@ function renderViewHtml() {
       return renderClients();
     case "partners":
       return renderPartners();
+    case "partner_detail":
+      return renderPartnerDetail();
     case "users":
       return renderUsers();
     case "tickets":
@@ -2021,8 +2261,15 @@ function bindViewEvents(root) {
     await refreshProjects();
     render();
   });
-  root.querySelector("#btn-new-user")?.addEventListener("click", () => {
-    document.getElementById("user-modal").classList.add("on");
+  root.querySelector("#btn-new-user")?.addEventListener("click", () => openUserModal());
+  root.querySelectorAll("[data-edit-user]").forEach((btn) => {
+    btn.addEventListener("click", () => openUserModal(btn.dataset.editUser));
+  });
+  root.querySelectorAll("[data-open-partner]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.partnerDetailId = btn.dataset.openPartner;
+      setView("partner_detail");
+    });
   });
   root.querySelector("#user-search")?.addEventListener("input", (e) => {
     const q = e.target.value.trim().toLowerCase();
@@ -2172,22 +2419,70 @@ function toggleServiceSections() {
   document.getElementById("section-tax").style.display = service === "tax" ? "block" : "none";
 }
 
+function athosPartnerDefaults() {
+  const partner =
+    (state.partners || []).find((p) => p.id === document.getElementById("p-partner")?.value) ||
+    (state.partners || []).find((p) => p.slug === "athos-confrapag");
+  return {
+    ...(partner?.partnerData?.defaults || {}),
+    setupFee: partner?.partnerData?.defaults?.setupFee ?? 6000,
+    digitalAccountMonthly: partner?.partnerData?.defaults?.digitalAccountMonthly ?? 0,
+    cashInPixBoletoPercent: partner?.partnerData?.defaults?.cashInPixBoletoPercent ?? 1.98,
+    cashInBoletoIssueFee: partner?.partnerData?.defaults?.cashInBoletoIssueFee ?? 1.49,
+    cashOutPixFee: partner?.partnerData?.defaults?.cashOutPixFee ?? 0.29,
+    cashOutTransferFee: partner?.partnerData?.defaults?.cashOutTransferFee ?? 0.29,
+    accountOpenHoursAfterKyc: partner?.partnerData?.defaults?.accountOpenHoursAfterKyc ?? 72,
+    contractTerm: partner?.partnerData?.defaults?.contractTerm || "Indeterminado",
+    terminationNoticeDays: partner?.partnerData?.defaults?.terminationNoticeDays ?? 30,
+    cardMachineOptionalNotes:
+      partner?.partnerData?.defaults?.cardMachineOptionalNotes ||
+      "Caso o cliente opte por máquina de cartão, as tarifas aplicáveis serão descritas em anexo.",
+    undetailedTariffsNotes:
+      partner?.partnerData?.defaults?.undetailedTariffsNotes ||
+      "Liquidação de boletos, recebimento por cartão, link de pagamento e demais serviços: valores a constar da tabela comercial e do contrato.",
+    commercialNotes:
+      partner?.partnerData?.defaults?.commercialNotes ||
+      "As condições descritas são especialmente estabelecidas para o cliente em questão. O pagamento do Setup é feito no ato da abertura da conta.",
+    manager: partner?.partnerData?.defaults?.manager || partner?.partnerData?.contact || {},
+  };
+}
+
+function paintFinancialDefaultColumn(defaults) {
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? "";
+  };
+  set("f-def-setup", defaults.setupFee);
+  set("f-def-monthly", defaults.digitalAccountMonthly);
+  set("f-def-cashin-pct", defaults.cashInPixBoletoPercent);
+  set("f-def-boleto", defaults.cashInBoletoIssueFee);
+  set("f-def-pix-out", defaults.cashOutPixFee);
+  set("f-def-ted-out", defaults.cashOutTransferFee);
+  set("f-def-kyc-hours", defaults.accountOpenHoursAfterKyc);
+  set("f-def-contract", defaults.contractTerm);
+  set("f-def-notice", defaults.terminationNoticeDays);
+}
+
+function clearFinancialAdjustments() {
+  ["f-setup","f-monthly","f-cashin-pct","f-boleto","f-pix-out","f-ted-out","f-kyc-hours","f-contract","f-notice"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+}
+
 function fillFinancialDefaults() {
-  document.getElementById("f-setup").value = "6000";
-  document.getElementById("f-monthly").value = "0";
-  document.getElementById("f-cashin-pct").value = "1.98";
-  document.getElementById("f-boleto").value = "1.49";
-  document.getElementById("f-pix-out").value = "0.29";
-  document.getElementById("f-ted-out").value = "0.29";
-  document.getElementById("f-kyc-hours").value = "72";
-  document.getElementById("f-contract").value = "Indeterminado";
-  document.getElementById("f-notice").value = "30";
-  document.getElementById("f-card-notes").value =
-    "Caso o cliente opte por máquina de cartão, as tarifas aplicáveis serão descritas em anexo.";
-  document.getElementById("f-undetailed").value =
-    "Liquidação de boletos, recebimento por cartão, link de pagamento e demais serviços: valores a constar da tabela comercial e do contrato.";
-  document.getElementById("f-commercial").value =
-    "As condições descritas são especialmente estabelecidas para o cliente em questão. O pagamento do Setup é feito no ato da abertura da conta.";
+  const d = athosPartnerDefaults();
+  paintFinancialDefaultColumn(d);
+  clearFinancialAdjustments();
+  document.getElementById("f-card-notes").value = d.cardMachineOptionalNotes || "";
+  document.getElementById("f-undetailed").value = d.undetailedTariffsNotes || "";
+  document.getElementById("f-commercial").value = d.commercialNotes || "";
+  document.getElementById("f-mgr-name").value = d.manager?.name || "";
+  document.getElementById("f-mgr-role").value = d.manager?.role || "";
+  document.getElementById("f-mgr-email").value = d.manager?.email || "";
+  document.getElementById("f-mgr-phones").value = Array.isArray(d.manager?.phones)
+    ? d.manager.phones.join(" | ")
+    : d.manager?.phone || "";
 }
 
 /* openModal redefined below */
@@ -2236,9 +2531,13 @@ document.getElementById("side-nav").addEventListener("click", async (e) => {
     return;
   }
   if (view === "engnext") state.clientMonth = null;
-  if (view === "users" || view === "partners") {
-    await refreshUsers();
+  if (view === "users" || view === "partners" || view === "partner_detail") {
+    if (view === "users") await refreshUsers();
     await refreshPartners();
+    refreshEmpresasSubnav();
+  }
+  if (view === "partner_detail") {
+    state.partnerDetailId = el.dataset.partnerId || state.partnerDetailId;
   }
   if (view === "activities") await refreshActivities();
   setView(view);
@@ -2298,7 +2597,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
       await refreshPartners();
       await refreshActivities();
     }
-    if (state.user.role === "admin") await refreshUsers();
+    if (isAdminGeral()) await refreshUsers();
     showApp();
   } catch (error) {
     err.textContent =
@@ -2396,21 +2695,65 @@ document.getElementById("user-modal-cancel").addEventListener("click", () => {
 document.getElementById("user-modal").addEventListener("click", (e) => {
   if (e.target.id === "user-modal") document.getElementById("user-modal").classList.remove("on");
 });
+function isClientRoleValue(role) {
+  return String(role || "").startsWith("client");
+}
+
+function fillLinkedProjectsSelect(selected) {
+  const role = document.getElementById("u-role").value;
+  const wrap = document.getElementById("u-linked-wrap");
+  const isClient = isClientRoleValue(role);
+  wrap.style.display = isClient ? "" : "none";
+  if (!isClient) return;
+  const projects = state.projects.filter((p) => {
+    if (role === "client_engnext" || role === "client") return p.serviceType === "energy";
+    if (role === "client_athos") return p.serviceType === "financial_setup";
+    return true;
+  });
+  document.getElementById("u-linked-project").innerHTML = projects
+    .map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === selected ? "selected" : ""}>${escapeHtml(p.company)}</option>`)
+    .join("") || `<option value="">Nenhum lead disponível</option>`;
+}
+
+function openUserModal(userId) {
+  const u = (state.users || []).find((x) => x.id === userId) || null;
+  document.getElementById("user-modal-title").textContent = u ? "Editar usuário" : "Novo usuário";
+  document.getElementById("u-id").value = u?.id || "";
+  document.getElementById("u-name").value = u?.name || "";
+  document.getElementById("u-email").value = u?.email || "";
+  document.getElementById("u-phone").value = u?.phone || "";
+  document.getElementById("u-role").value = u?.role === "admin" ? "admin_geral" : u?.role === "partner" ? "vicentini_adm" : u?.role === "client" ? "client_engnext" : (u?.role || "vicentini_adm");
+  document.getElementById("u-password").value = "";
+  document.getElementById("u-password").required = !u;
+  document.getElementById("u-password-label").textContent = u
+    ? "Nova senha (opcional)"
+    : "Senha (mín. 10, letra e número)";
+  fillLinkedProjectsSelect(u?.linkedProjectId || "");
+  document.getElementById("user-modal").classList.add("on");
+}
+
 document.getElementById("user-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await api("/api/users", {
-    method: "POST",
-    body: JSON.stringify({
-      name: document.getElementById("u-name").value,
-      email: document.getElementById("u-email").value,
-      role: document.getElementById("u-role").value,
-      password: document.getElementById("u-password").value,
-      linkedProjectId:
-        document.getElementById("u-role").value === "client"
-          ? document.getElementById("u-linked-project").value
-          : null,
-    }),
-  });
+  const id = document.getElementById("u-id").value;
+  const role = document.getElementById("u-role").value;
+  const body = {
+    name: document.getElementById("u-name").value,
+    email: document.getElementById("u-email").value,
+    phone: document.getElementById("u-phone").value,
+    role,
+    linkedProjectId: isClientRoleValue(role) ? document.getElementById("u-linked-project").value : null,
+  };
+  const password = document.getElementById("u-password").value;
+  if (password) body.password = password;
+  if (id) {
+    await api("/api/users/" + id, { method: "PATCH", body: JSON.stringify(body) });
+  } else {
+    if (!password) {
+      alert("Informe a senha do novo usuário.");
+      return;
+    }
+    await api("/api/users", { method: "POST", body: JSON.stringify(body) });
+  }
   document.getElementById("user-modal").classList.remove("on");
   await refreshUsers();
   render();
@@ -2553,7 +2896,8 @@ function buildLeadPayload(extra = {}) {
     ...extra,
   };
   if (serviceType === "financial_setup") {
-    payload.financialSetup = {
+    const defaults = athosPartnerDefaults();
+    const adjustments = {
       setupFee: document.getElementById("f-setup").value,
       digitalAccountMonthly: document.getElementById("f-monthly").value,
       cashInPixBoletoPercent: document.getElementById("f-cashin-pct").value,
@@ -2563,6 +2907,18 @@ function buildLeadPayload(extra = {}) {
       accountOpenHoursAfterKyc: document.getElementById("f-kyc-hours").value,
       contractTerm: document.getElementById("f-contract").value,
       terminationNoticeDays: document.getElementById("f-notice").value,
+    };
+    payload.financialAdjustments = adjustments;
+    payload.financialSetup = {
+      setupFee: adjustments.setupFee || defaults.setupFee,
+      digitalAccountMonthly: adjustments.digitalAccountMonthly !== "" ? adjustments.digitalAccountMonthly : defaults.digitalAccountMonthly,
+      cashInPixBoletoPercent: adjustments.cashInPixBoletoPercent || defaults.cashInPixBoletoPercent,
+      cashInBoletoIssueFee: adjustments.cashInBoletoIssueFee || defaults.cashInBoletoIssueFee,
+      cashOutPixFee: adjustments.cashOutPixFee || defaults.cashOutPixFee,
+      cashOutTransferFee: adjustments.cashOutTransferFee || defaults.cashOutTransferFee,
+      accountOpenHoursAfterKyc: adjustments.accountOpenHoursAfterKyc || defaults.accountOpenHoursAfterKyc,
+      contractTerm: adjustments.contractTerm || defaults.contractTerm,
+      terminationNoticeDays: adjustments.terminationNoticeDays || defaults.terminationNoticeDays,
       cardMachineOptionalNotes: document.getElementById("f-card-notes").value,
       undetailedTariffsNotes: document.getElementById("f-undetailed").value,
       commercialNotes: document.getElementById("f-commercial").value,
@@ -2661,24 +3017,31 @@ function openModal(opts = {}) {
   set("l-email", legal.email || "");
   set("l-cpf", legal.cpf || "");
   document.getElementById("cnpj-err").textContent = "";
-  if (project?.serviceType === "financial_setup" && ld.financialSetup) {
-    const f = ld.financialSetup;
-    set("f-setup", f.setupFee);
-    set("f-monthly", f.digitalAccountMonthly);
-    set("f-cashin-pct", f.cashInPixBoletoPercent);
-    set("f-boleto", f.cashInBoletoIssueFee);
-    set("f-pix-out", f.cashOutPixFee);
-    set("f-ted-out", f.cashOutTransferFee);
-    set("f-kyc-hours", f.accountOpenHoursAfterKyc);
-    set("f-contract", f.contractTerm);
-    set("f-notice", f.terminationNoticeDays);
-    set("f-card-notes", f.cardMachineOptionalNotes);
-    set("f-undetailed", f.undetailedTariffsNotes);
-    set("f-commercial", f.commercialNotes);
-    set("f-mgr-name", f.manager?.name);
-    set("f-mgr-role", f.manager?.role);
-    set("f-mgr-email", f.manager?.email);
-    set("f-mgr-phones", (f.manager?.phones || []).join(" | "));
+  if (project?.serviceType === "financial_setup") {
+    const defaults = athosPartnerDefaults();
+    paintFinancialDefaultColumn(defaults);
+    const adj = ld.financialAdjustments || {};
+    const f = ld.financialSetup || {};
+    clearFinancialAdjustments();
+    set("f-setup", adj.setupFee ?? "");
+    set("f-monthly", adj.digitalAccountMonthly ?? "");
+    set("f-cashin-pct", adj.cashInPixBoletoPercent ?? "");
+    set("f-boleto", adj.cashInBoletoIssueFee ?? "");
+    set("f-pix-out", adj.cashOutPixFee ?? "");
+    set("f-ted-out", adj.cashOutTransferFee ?? "");
+    set("f-kyc-hours", adj.accountOpenHoursAfterKyc ?? "");
+    set("f-contract", adj.contractTerm ?? "");
+    set("f-notice", adj.terminationNoticeDays ?? "");
+    set("f-card-notes", f.cardMachineOptionalNotes || defaults.cardMachineOptionalNotes);
+    set("f-undetailed", f.undetailedTariffsNotes || defaults.undetailedTariffsNotes);
+    set("f-commercial", f.commercialNotes || defaults.commercialNotes);
+    set("f-mgr-name", f.manager?.name || defaults.manager?.name);
+    set("f-mgr-role", f.manager?.role || defaults.manager?.role);
+    set("f-mgr-email", f.manager?.email || defaults.manager?.email);
+    {
+      const phones = f.manager?.phones || defaults.manager?.phones || [];
+      set("f-mgr-phones", Array.isArray(phones) ? phones.join(" | ") : String(phones || ""));
+    }
   } else {
     fillFinancialDefaults();
   }
@@ -2733,13 +3096,20 @@ async function openPartnerModal(id) {
   document.getElementById("partner-trade").value = company.tradeName || "";
   document.getElementById("partner-city").value = company.address?.city || "";
   document.getElementById("pc-name").value = contact.name || "";
+  document.getElementById("pc-role").value = contact.role || "";
   document.getElementById("pc-email").value = contact.email || "";
+  document.getElementById("pc-phone").value = contact.phone || (Array.isArray(contact.phones) ? contact.phones[0] : "") || "";
   document.getElementById("pl-name").value = legal.name || "";
   document.getElementById("pl-email").value = legal.email || "";
   document.getElementById("pd-setup").value = defaults.setupFee ?? 6000;
   document.getElementById("pd-monthly").value = defaults.digitalAccountMonthly ?? 0;
   document.getElementById("pd-cashin").value = defaults.cashInPixBoletoPercent ?? 1.98;
   document.getElementById("pd-boleto").value = defaults.cashInBoletoIssueFee ?? 1.49;
+  document.getElementById("pd-pix").value = defaults.cashOutPixFee ?? 0.29;
+  document.getElementById("pd-ted").value = defaults.cashOutTransferFee ?? 0.29;
+  document.getElementById("pd-kyc").value = defaults.accountOpenHoursAfterKyc ?? 72;
+  document.getElementById("pd-notice").value = defaults.terminationNoticeDays ?? 30;
+  document.getElementById("pd-contract").value = defaults.contractTerm || "Indeterminado";
   document.getElementById("pe-savings").value = defaults.contractedSavingsPercent ?? "";
   document.getElementById("pe-fee").value = defaults.monthlyFee ?? "";
   document.getElementById("partner-cases").value = partner?.partnerData?.caseStudies || "";
@@ -2948,7 +3318,7 @@ function activityTypeLabelPt(type) {
 
 async function fetchEngnextData() {
   const q =
-    state.user.role === "client"
+    isClientUser()
       ? ""
       : state.user.linkedProjectId
         ? "?projectId=" + encodeURIComponent(state.user.linkedProjectId)
@@ -2958,7 +3328,7 @@ async function fetchEngnextData() {
   const data = await api("/api/engnext/dashboard" + q);
   state.clientDashCache = data;
   state.clientFilled = new Set(data.filledCompetences || (data.months || []).map((m) => m.competence));
-  if (state.user.role === "client") buildClientYearNav();
+  if (isClientUser()) buildClientYearNav();
   return data;
 }
 
@@ -3101,7 +3471,7 @@ async function loadEngnextDashboard() {
 }
 
 async function resolveClientProjectId() {
-  if (state.user.role === "client") return state.user.linkedProjectId || state.clientDashCache?.project?.id;
+  if (isClientUser()) return state.user.linkedProjectId || state.clientDashCache?.project?.id;
   if (state.clientDashCache?.project?.id) return state.clientDashCache.project.id;
   if (state.user.linkedProjectId) return state.user.linkedProjectId;
   return state.projects.find((p) => p.serviceType === "energy")?.id || null;
@@ -3112,7 +3482,7 @@ async function loadClientFinance() {
   if (!root) return;
   try {
     let projectId = await resolveClientProjectId();
-    if (!projectId && state.user.role === "client") {
+    if (!projectId && isClientUser()) {
       const dash = await fetchEngnextData();
       projectId = dash.project.id;
     }
@@ -3330,7 +3700,13 @@ document.getElementById("partner-form").addEventListener("submit", async (e) => 
       tradeName: document.getElementById("partner-trade").value,
       address: { city: document.getElementById("partner-city").value },
     },
-    contact: { name: document.getElementById("pc-name").value, email: document.getElementById("pc-email").value },
+    contact: {
+      name: document.getElementById("pc-name").value,
+      role: document.getElementById("pc-role").value,
+      email: document.getElementById("pc-email").value,
+      phone: document.getElementById("pc-phone").value,
+      phones: document.getElementById("pc-phone").value ? [document.getElementById("pc-phone").value] : [],
+    },
     legalRep: { name: document.getElementById("pl-name").value, email: document.getElementById("pl-email").value },
     caseStudies: document.getElementById("partner-cases").value,
     defaults:
@@ -3340,6 +3716,11 @@ document.getElementById("partner-form").addEventListener("submit", async (e) => 
             digitalAccountMonthly: document.getElementById("pd-monthly").value,
             cashInPixBoletoPercent: document.getElementById("pd-cashin").value,
             cashInBoletoIssueFee: document.getElementById("pd-boleto").value,
+            cashOutPixFee: document.getElementById("pd-pix").value,
+            cashOutTransferFee: document.getElementById("pd-ted").value,
+            accountOpenHoursAfterKyc: document.getElementById("pd-kyc").value,
+            terminationNoticeDays: document.getElementById("pd-notice").value,
+            contractTerm: document.getElementById("pd-contract").value,
           }
         : serviceType === "energy"
           ? {
@@ -3415,15 +3796,7 @@ document.getElementById("invoice-form").addEventListener("submit", async (e) => 
   if (state.view === "client_finance") loadClientFinance();
 });
 document.getElementById("u-role")?.addEventListener("change", () => {
-  const wrap = document.getElementById("u-linked-wrap");
-  const isClient = document.getElementById("u-role").value === "client";
-  wrap.style.display = isClient ? "" : "none";
-  if (isClient) {
-    document.getElementById("u-linked-project").innerHTML = state.projects
-      .filter((p) => p.serviceType === "energy")
-      .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.company)}</option>`)
-      .join("");
-  }
+  fillLinkedProjectsSelect(document.getElementById("u-linked-project").value);
 });
 document.getElementById("project-form").addEventListener("input", scheduleAutosave);
 document.getElementById("p-partner")?.addEventListener("change", async () => {
@@ -3433,10 +3806,17 @@ document.getElementById("p-partner")?.addEventListener("change", async () => {
   if (partner.serviceType) document.getElementById("p-service").value = partner.serviceType;
   const d = partner.partnerData?.defaults || {};
   if (partner.serviceType === "financial_setup") {
-    if (d.setupFee != null) document.getElementById("f-setup").value = d.setupFee;
-    if (d.digitalAccountMonthly != null) document.getElementById("f-monthly").value = d.digitalAccountMonthly;
-    if (d.cashInPixBoletoPercent != null) document.getElementById("f-cashin-pct").value = d.cashInPixBoletoPercent;
-    if (d.cashInBoletoIssueFee != null) document.getElementById("f-boleto").value = d.cashInBoletoIssueFee;
+    paintFinancialDefaultColumn({ ...athosPartnerDefaults(), ...d });
+    clearFinancialAdjustments();
+    if (d.cardMachineOptionalNotes) document.getElementById("f-card-notes").value = d.cardMachineOptionalNotes;
+    if (d.undetailedTariffsNotes) document.getElementById("f-undetailed").value = d.undetailedTariffsNotes;
+    if (d.commercialNotes) document.getElementById("f-commercial").value = d.commercialNotes;
+    if (d.manager) {
+      document.getElementById("f-mgr-name").value = d.manager.name || "";
+      document.getElementById("f-mgr-role").value = d.manager.role || "";
+      document.getElementById("f-mgr-email").value = d.manager.email || "";
+      document.getElementById("f-mgr-phones").value = Array.isArray(d.manager.phones) ? d.manager.phones.join(" | ") : "";
+    }
   }
   if (partner.serviceType === "energy") {
     if (d.contractedSavingsPercent != null) document.getElementById("e-savings").value = d.contractedSavingsPercent;
@@ -3471,7 +3851,7 @@ window.addEventListener("beforeunload", () => {
         await refreshPartners();
         await refreshActivities();
       }
-      if (state.user.role === "admin") await refreshUsers();
+      if (isAdminGeral()) await refreshUsers();
       showApp();
       return;
     }

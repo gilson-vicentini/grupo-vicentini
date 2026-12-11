@@ -152,7 +152,11 @@ export function normalizeLeadSheet(body = {}, serviceType) {
   };
 
   if (serviceType === "financial_setup") {
-    leadData.financialSetup = financialSetup(body.financialSetup || {});
+    const adjustmentsRaw = body.financialAdjustments || {};
+    const adjustments = sparseFinancialAdjustments(adjustmentsRaw);
+    leadData.financialAdjustments = adjustments;
+    const base = body.financialSetup || {};
+    leadData.financialSetup = financialSetup({ ...base, ...adjustments });
   }
   if (serviceType === "energy") {
     const energy = body.energy || {};
@@ -204,4 +208,46 @@ export function publicLeadData(leadData) {
   return clone;
 }
 
-export { defaultFinancialSetup };
+/** Keep only explicit overrides (empty string / null skipped). */
+export function sparseFinancialAdjustments(raw = {}) {
+  const out = {};
+  const keys = [
+    "setupFee",
+    "digitalAccountMonthly",
+    "cashInPixBoletoPercent",
+    "cashInBoletoIssueFee",
+    "cashOutPixFee",
+    "cashOutTransferFee",
+    "accountOpenHoursAfterKyc",
+    "contractTerm",
+    "terminationNoticeDays",
+    "cardMachineOptionalNotes",
+    "undetailedTariffsNotes",
+    "commercialNotes",
+  ];
+  for (const key of keys) {
+    if (raw[key] === null || raw[key] === undefined || raw[key] === "") continue;
+    out[key] = raw[key];
+  }
+  if (raw.manager && typeof raw.manager === "object") {
+    const mgr = {};
+    for (const k of ["name", "role", "email", "phones"]) {
+      if (raw.manager[k] === null || raw.manager[k] === undefined || raw.manager[k] === "") continue;
+      mgr[k] = raw.manager[k];
+    }
+    if (Object.keys(mgr).length) out.manager = mgr;
+  }
+  return out;
+}
+
+/** Resolve proposal terms: partner defaults overridden by lead adjustments. */
+export function resolveEffectiveFinancialSetup(defaults = {}, adjustments = {}, stored = {}) {
+  return financialSetup({
+    ...defaultFinancialSetup(),
+    ...defaults,
+    ...stored,
+    ...sparseFinancialAdjustments(adjustments),
+  });
+}
+
+export { defaultFinancialSetup, financialSetup };
