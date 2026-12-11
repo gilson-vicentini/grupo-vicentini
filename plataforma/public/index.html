@@ -223,6 +223,39 @@
 <body>
 <div class="bg-mesh" aria-hidden="true"></div>
 
+<section id="screen-setup" class="screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="https://media.base44.com/images/public/6acde9c1104d8e96c853c94b/0e3cf907b_image.png" alt="" />
+      <div>
+        <div class="name">Grupo Vicentini</div>
+        <div class="sub">Configuração inicial</div>
+      </div>
+    </div>
+    <h1>Criar administrador</h1>
+    <p class="lede">Primeira abertura: defina o único login admin. Depois só ele cria os demais usuários.</p>
+    <form id="setup-form">
+      <div class="field">
+        <label for="setup-name">Nome</label>
+        <input id="setup-name" name="name" type="text" required maxlength="120" autocomplete="name" placeholder="Seu nome" />
+      </div>
+      <div class="field">
+        <label for="setup-email">E-mail</label>
+        <input id="setup-email" name="email" type="email" required autocomplete="username" placeholder="voce@grupovicentini.com" />
+      </div>
+      <div class="field">
+        <label for="setup-password">Senha (mín. 10, letra e número)</label>
+        <input id="setup-password" name="password" type="password" required minlength="10" autocomplete="new-password" placeholder="••••••••••" />
+      </div>
+      <div class="login-err" id="setup-err" aria-live="polite"></div>
+      <button class="btn" type="submit" id="setup-btn">Criar admin</button>
+    </form>
+    <div class="login-hint">
+      Faça isso com o app ainda <strong>Private</strong>. Depois da criação o setup fecha para sempre — aí você pode mudar Access para Public.
+    </div>
+  </div>
+</section>
+
 <section id="screen-login" class="screen on">
   <div class="login-card">
     <div class="login-brand">
@@ -338,7 +371,7 @@
       <div class="field"><label for="u-role">Papel</label>
         <select id="u-role" required><option value="partner">Parceiro</option><option value="admin">Admin</option></select>
       </div>
-      <div class="field"><label for="u-password">Senha (mín. 8)</label><input id="u-password" type="password" minlength="8" /></div>
+      <div class="field"><label for="u-password">Senha (mín. 10, letra e número)</label><input id="u-password" type="password" minlength="10" required /></div>
       <div class="actions">
         <button class="btn ghost sm" type="button" id="user-modal-cancel">Cancelar</button>
         <button class="btn sm" type="submit">Salvar</button>
@@ -399,12 +432,20 @@ function pipelineMeta(id) {
   return PIPELINES.find((p) => p.id === id) || PIPELINES[0];
 }
 
+function showSetup() {
+  document.getElementById("screen-setup").classList.add("on");
+  document.getElementById("screen-login").classList.remove("on");
+  document.getElementById("screen-app").classList.remove("on");
+}
+
 function showLogin() {
+  document.getElementById("screen-setup").classList.remove("on");
   document.getElementById("screen-login").classList.add("on");
   document.getElementById("screen-app").classList.remove("on");
 }
 
 function showApp() {
+  document.getElementById("screen-setup").classList.remove("on");
   document.getElementById("screen-login").classList.remove("on");
   document.getElementById("screen-app").classList.add("on");
   document.getElementById("user-pill").textContent = state.user.name;
@@ -636,6 +677,39 @@ function closeModal() {
   document.getElementById("modal").classList.remove("on");
 }
 
+document.getElementById("setup-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = document.getElementById("setup-err");
+  const btn = document.getElementById("setup-btn");
+  err.textContent = "";
+  btn.disabled = true;
+  try {
+    const data = await api("/api/setup", {
+      method: "POST",
+      body: JSON.stringify({
+        name: document.getElementById("setup-name").value,
+        email: document.getElementById("setup-email").value,
+        password: document.getElementById("setup-password").value,
+      }),
+    });
+    state.user = data.user;
+    state.projects = [];
+    state.users = [];
+    showApp();
+  } catch (error) {
+    if (error.status === 403) {
+      err.textContent = "Setup só com o app Private. Mantenha Access em Private, recarregue e tente de novo.";
+    } else if (error.status === 409) {
+      err.textContent = "Admin já foi criado. Use a tela de login.";
+      showLogin();
+    } else {
+      err.textContent = "Dados inválidos. Use senha com pelo menos 10 caracteres, letra e número.";
+    }
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const err = document.getElementById("login-err");
@@ -748,6 +822,10 @@ document.getElementById("btn-menu").addEventListener("click", () => {
       await refreshProjects();
       if (state.user.role === "admin") await refreshUsers();
       showApp();
+      return;
+    }
+    if (data.needsSetup) {
+      showSetup();
       return;
     }
   } catch (_) {}

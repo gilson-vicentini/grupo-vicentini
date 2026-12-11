@@ -5,6 +5,7 @@ CRM com pipelines para monitorar projetos e indicações. **Projeto separado da 
 ## Escopo (v1)
 
 - Login obrigatório no **servidor** (sem cadastro público)
+- Primeira abertura: tela única para criar o **admin** (e-mail, nome, senha forte); depois fecha para sempre
 - Admin cria/remove usuários e papéis (`admin` | `partner`)
 - Senhas com hash (`scrypt`); lockout de tentativas
 - Pipelines: Intermediação, Inteligência Tributária, Captação de Recursos, Insumos Fabrís
@@ -14,21 +15,16 @@ CRM com pipelines para monitorar projetos e indicações. **Projeto separado da 
 
 ```bash
 cd plataforma
-PLATFORM_ADMIN_EMAIL=… PLATFORM_ADMIN_PASSWORD=… PLATFORM_ADMIN_NAME=… \
 npm start
 ```
 
-O primeiro admin é criado no bootstrap a partir desses secrets. Parceiros e demais admins são criados na UI **Usuários**.
+Abra a URL local, crie o admin na tela de setup, depois use **Usuários** para os demais logins.
 
-## Secrets (Grok Build Apps) — nomes em inglês
+## Sem secrets de login
 
-Somente:
+Não use `PLATFORM_ADMIN_*` nem `PLATFORM_PARTNER_*`. O admin nasce no setup da própria plataforma.
 
-- `PLATFORM_ADMIN_EMAIL`
-- `PLATFORM_ADMIN_PASSWORD`
-- `PLATFORM_ADMIN_NAME`
-
-Apague se existirem: nomes em português (ex. `NOME_DO_ADMINISTRADOR_DA_PLATAFORMA`) e legados `PLATFORM_PARTNER_*`.
+**Mitigação anti-tomada:** o endpoint `/api/setup` só aceita enquanto o app Apps estiver **Private** (ou Team) — apps públicos não enviam identidade Cursor, então terceiros não conseguem criar o primeiro admin. Crie o admin com Access Private; só então mude para Public.
 
 ## Deploy Cloudflare Worker (opcional, assets)
 
