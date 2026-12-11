@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { sql } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -10,6 +11,7 @@ const PORT = Number(process.env.PORT || 8777);
 
 const STAGES = ["lead", "qualificacao", "proposta", "negociacao", "fechado"];
 const PIPELINES = ["intermediacao", "tributaria", "captacao", "insumos"];
+const ROLES = ["admin", "partner"];
 
 const MAX_PROJECTS = 500;
 const MAX_PROJECTS_PER_USER = 100;
@@ -21,79 +23,51 @@ const LOGIN_FAIL_DELAY_MS = 400;
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
-/** @type {Map<string, object>} */
-const projects = new Map();
 /** @type {Map<string, { count: number, windowStart: number, lockedUntil: number }>} */
 const loginAttempts = new Map();
 
-function configuredUsers() {
-  const users = [];
-  const adminEmail = (process.env.PLATFORM_ADMIN_EMAIL || "").trim().toLowerCase();
-  const adminPassword = process.env.PLATFORM_ADMIN_PASSWORD || "";
-  const adminName = (process.env.PLATFORM_ADMIN_NAME || "Administrador").trim();
-  if (adminEmail && adminPassword) {
-    users.push({ email: adminEmail, password: adminPassword, name: adminName, role: "admin" });
-  }
-  const partnerEmail = (process.env.PLATFORM_PARTNER_EMAIL || "").trim().toLowerCase();
-  const partnerPassword = process.env.PLATFORM_PARTNER_PASSWORD || "";
-  const partnerName = (process.env.PLATFORM_PARTNER_NAME || "Parceiro").trim();
-  if (partnerEmail && partnerPassword) {
-    users.push({ email: partnerEmail, password: partnerPassword, name: partnerName, role: "partner" });
-  }
-  return users;
+let bootstrapPromise = null;
+
+function bootstrapAdminConfig() {
+  const email = (process.env.PLATFORM_ADMIN_EMAIL || "").trim().toLowerCase();
+  const password = process.env.PLATFORM_ADMIN_PASSWORD || "";
+  const name = (process.env.PLATFORM_ADMIN_NAME || "Administrator").trim();
+  if (!email || !password) return null;
+  return { email, password, name };
 }
 
-function authConfigured() {
-  return configuredUsers().length > 0;
+function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return { salt, hash };
 }
 
-function seedProjectsIfEmpty() {
-  if (projects.size > 0) return;
-  const adminEmail = (process.env.PLATFORM_ADMIN_EMAIL || "admin@example.com").trim().toLowerCase();
-  const partnerEmail = (process.env.PLATFORM_PARTNER_EMAIL || "").trim().toLowerCase() || null;
-  const samples = [
-    {
-      title: "Grupo industrial — M&A parcial",
-      company: "Cliente demonstração A",
-      pipeline: "intermediacao",
-      stage: "negociacao",
-      notes: "Sample: intermediação em andamento.",
-      partnerEmail,
-    },
-    {
-      title: "Revisão de créditos tributários",
-      company: "Cliente demonstração B",
-      pipeline: "tributaria",
-      stage: "proposta",
-      notes: "Sample: proposta enviada.",
-      partnerEmail: null,
-    },
-    {
-      title: "Captação para expansão",
-      company: "Cliente demonstração C",
-      pipeline: "captacao",
-      stage: "qualificacao",
-      notes: "Sample: diligência inicial.",
-      partnerEmail,
-    },
-    {
-      title: "Contrato de energia / insumos",
-      company: "Cliente demonstração D",
-      pipeline: "insumos",
-      stage: "lead",
-      notes: "Sample: indicação do parceiro.",
-      partnerEmail,
-    },
-  ];
-  for (const sample of samples) {
-    const id = crypto.randomUUID();
-    projects.set(id, {
-      id,
-      ...sample,
-      ownerEmail: adminEmail,
-      createdAt: Date.now(),
-    });
-  }
+function verifyPassword(password, salt, expectedHash) {
+  const actual = crypto.scryptSync(password, salt, 64).toString("hex");
+  const a = Buffer.from(actual, "hex");
+  const b = Buffer.from(expectedHash, "hex");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+async function ensureBootstrapAdmin() {
+  const cfg = bootstrapAdminConfig();
+  if (!cfg) return;
+  const existing = await sql("select id from users where email = $1 limit 1", [cfg.email]);
+  if (existing.length) return;
+  const { salt, hash } = hashPassword(cfg.password);
+  await sql(
+    `insert into users (id, email, name, role, password_hash, password_salt, active)
+     values ($1, $2, $3, 'admin', $4, $5, true)`,
+    [crypto.randomUUID(), cfg.email, cfg.name, hash, salt]
+  );
+}
+
+function ensureReady() {
+  bootstrapPromise ??= ensureBootstrapAdmin().catch((error) => {
+    bootstrapPromise = null;
+    throw error;
+  });
+  return bootstrapPromise;
 }
 
 function pruneSessions() {
@@ -104,10 +78,13 @@ function pruneSessions() {
 }
 
 function clientKey(req, email = "") {
+  // Prefer platform-set IP when present; do not trust only the first XFF hop alone.
+  const realIp = String(req.headers["x-real-ip"] || "").trim();
   const xf = String(req.headers["x-forwarded-for"] || "")
-    .split(",")[0]
-    .trim();
-  const ip = xf || req.socket.remoteAddress || "unknown";
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const ip = realIp || xf[xf.length - 1] || req.socket.remoteAddress || "unknown";
   return `${ip}|${email}`;
 }
 
@@ -124,9 +101,7 @@ function getLoginState(key) {
 function recordLoginFailure(key) {
   const state = getLoginState(key);
   state.count += 1;
-  if (state.count >= LOGIN_MAX_ATTEMPTS) {
-    state.lockedUntil = Date.now() + LOGIN_LOCK_MS;
-  }
+  if (state.count >= LOGIN_MAX_ATTEMPTS) state.lockedUntil = Date.now() + LOGIN_LOCK_MS;
   loginAttempts.set(key, state);
 }
 
@@ -165,11 +140,22 @@ function clearSessionCookie() {
   return `gv_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
 }
 
+function securityHeaders() {
+  return {
+    "Content-Security-Policy":
+      "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+  };
+}
+
 function json(res, status, body, extraHeaders = {}) {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
+    ...securityHeaders(),
     ...extraHeaders,
   });
   res.end(payload);
@@ -207,33 +193,48 @@ function getSession(req) {
   const sid = cookies.gv_session;
   if (!sid) return null;
   const session = sessions.get(sid);
-  if (!session) return null;
-  if (session.expiresAt < Date.now()) {
-    sessions.delete(sid);
+  if (!session || session.expiresAt < Date.now()) {
+    if (sid) sessions.delete(sid);
     return null;
   }
   return session;
 }
 
-function visibleProjectsFor(user) {
-  const all = [...projects.values()].sort((a, b) => b.createdAt - a.createdAt);
-  if (user.role === "admin") return all;
-  return all.filter(
-    (p) => p.partnerEmail === user.email || p.ownerEmail === user.email
+function publicUser(row) {
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    role: row.role,
+    active: row.active !== false,
+  };
+}
+
+async function loadUserByEmail(email) {
+  const rows = await sql(
+    "select id, email, name, role, password_hash, password_salt, active from users where email = $1 limit 1",
+    [email]
   );
+  return rows[0] || null;
 }
 
-function canAccessProject(user, project) {
-  if (!project) return false;
+function canSeeProject(user, project) {
   if (user.role === "admin") return true;
-  return project.partnerEmail === user.email || project.ownerEmail === user.email;
+  return project.partner_email === user.email || project.owner_email === user.email;
 }
 
-function countProjectsForUser(user) {
-  if (user.role === "admin") return projects.size;
-  return [...projects.values()].filter(
-    (p) => p.partnerEmail === user.email || p.ownerEmail === user.email
-  ).length;
+function mapProject(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    company: row.company,
+    pipeline: row.pipeline,
+    stage: row.stage,
+    notes: row.notes,
+    ownerEmail: row.owner_email,
+    partnerEmail: row.partner_email,
+    createdAt: new Date(row.created_at).getTime(),
+  };
 }
 
 function safeRequestUrl(req) {
@@ -270,46 +271,56 @@ async function serveStatic(req, res, urlPath) {
       ".png": "image/png",
       ".ico": "image/x-icon",
     };
-    res.writeHead(200, { "Content-Type": types[ext] || "application/octet-stream" });
+    res.writeHead(200, {
+      "Content-Type": types[ext] || "application/octet-stream",
+      ...securityHeaders(),
+    });
     res.end(data);
   } catch {
-    if (urlPath !== "/" && !path.extname(urlPath)) {
-      return serveStatic(req, res, "/");
-    }
+    if (urlPath !== "/" && !path.extname(urlPath)) return serveStatic(req, res, "/");
     res.writeHead(404).end("Not found");
   }
 }
 
+function requireAdmin(session) {
+  return session && session.role === "admin";
+}
+
 const server = http.createServer(async (req, res) => {
   try {
+    await ensureReady();
     const url = safeRequestUrl(req);
     const { pathname } = url;
 
     if (pathname === "/api/health" && req.method === "GET") {
+      const users = await sql("select count(*)::int as c from users");
       return json(res, 200, {
         ok: true,
         app: "plataforma-vicentini",
-        authConfigured: authConfigured(),
-        build: "2026-12-11T10:35Z",
+        authConfigured: Boolean(bootstrapAdminConfig()) || (users[0]?.c || 0) > 0,
+        build: "2026-12-11T11:05Z",
       });
     }
 
     if (pathname === "/api/session" && req.method === "GET") {
       const session = getSession(req);
-      if (!session) return json(res, 200, { user: null, authConfigured: authConfigured() });
-      return json(res, 200, {
-        user: { email: session.email, name: session.name, role: session.role },
-        authConfigured: authConfigured(),
-      });
+      if (!session) {
+        return json(res, 200, {
+          user: null,
+          authConfigured: Boolean(bootstrapAdminConfig()),
+        });
+      }
+      const user = await loadUserByEmail(session.email);
+      if (!user || !user.active) {
+        sessions.delete(parseCookies(req.headers.cookie || "").gv_session);
+        return json(res, 200, { user: null, authConfigured: true }, {
+          "Set-Cookie": clearSessionCookie(),
+        });
+      }
+      return json(res, 200, { user: publicUser(user), authConfigured: true });
     }
 
     if (pathname === "/api/login" && req.method === "POST") {
-      if (!authConfigured()) {
-        return json(res, 503, {
-          error: "auth_not_configured",
-          message: "Login credentials are not configured for this deployment.",
-        });
-      }
       const body = await readBody(req);
       const email = String(body.email || "")
         .trim()
@@ -322,8 +333,12 @@ const server = http.createServer(async (req, res) => {
         return json(res, 429, { error: "too_many_attempts" });
       }
 
-      const user = configuredUsers().find((u) => u.email === email && u.password === password);
-      if (!user) {
+      const user = await loadUserByEmail(email);
+      const ok =
+        user &&
+        user.active &&
+        verifyPassword(password, user.password_salt, user.password_hash);
+      if (!ok) {
         recordLoginFailure(key);
         await sleep(LOGIN_FAIL_DELAY_MS);
         return json(res, 401, { error: "invalid_credentials" });
@@ -331,18 +346,18 @@ const server = http.createServer(async (req, res) => {
 
       clearLoginFailures(key);
       pruneSessions();
-      seedProjectsIfEmpty();
       const sid = crypto.randomBytes(24).toString("hex");
       sessions.set(sid, {
         email: user.email,
         name: user.name,
         role: user.role,
+        id: user.id,
         expiresAt: Date.now() + SESSION_TTL_MS,
       });
       return json(
         res,
         200,
-        { user: { email: user.email, name: user.name, role: user.role } },
+        { user: publicUser(user) },
         { "Set-Cookie": sessionCookie(sid, Math.floor(SESSION_TTL_MS / 1000)) }
       );
     }
@@ -353,16 +368,126 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true }, { "Set-Cookie": clearSessionCookie() });
     }
 
+    if (pathname === "/api/users" && req.method === "GET") {
+      const session = getSession(req);
+      if (!requireAdmin(session)) return json(res, 403, { error: "forbidden" });
+      const rows = await sql(
+        "select id, email, name, role, active, created_at from users order by created_at asc"
+      );
+      return json(res, 200, {
+        users: rows.map((r) => ({
+          ...publicUser(r),
+          createdAt: new Date(r.created_at).getTime(),
+        })),
+      });
+    }
+
+    if (pathname === "/api/users" && req.method === "POST") {
+      const session = getSession(req);
+      if (!requireAdmin(session)) return json(res, 403, { error: "forbidden" });
+      const body = await readBody(req);
+      const email = String(body.email || "")
+        .trim()
+        .toLowerCase();
+      const name = String(body.name || "").trim().slice(0, 120);
+      const role = String(body.role || "partner");
+      const password = String(body.password || "");
+      if (!email || !name || !password || password.length < 8 || !ROLES.includes(role)) {
+        return json(res, 400, { error: "invalid_user" });
+      }
+      const exists = await sql("select id from users where email = $1 limit 1", [email]);
+      if (exists.length) return json(res, 409, { error: "email_exists" });
+      const { salt, hash } = hashPassword(password);
+      const id = crypto.randomUUID();
+      await sql(
+        `insert into users (id, email, name, role, password_hash, password_salt, active)
+         values ($1, $2, $3, $4, $5, $6, true)`,
+        [id, email, name, role, hash, salt]
+      );
+      return json(res, 201, {
+        user: { id, email, name, role, active: true },
+      });
+    }
+
+    if (pathname.startsWith("/api/users/") && req.method === "PATCH") {
+      const session = getSession(req);
+      if (!requireAdmin(session)) return json(res, 403, { error: "forbidden" });
+      const id = pathname.slice("/api/users/".length);
+      const body = await readBody(req);
+      const rows = await sql(
+        "select id, email, name, role, active from users where id = $1 limit 1",
+        [id]
+      );
+      const user = rows[0];
+      if (!user) return json(res, 404, { error: "not_found" });
+
+      let name = user.name;
+      let role = user.role;
+      let active = user.active;
+      if (body.name != null) name = String(body.name).trim().slice(0, 120) || name;
+      if (body.role != null) {
+        if (!ROLES.includes(String(body.role))) return json(res, 400, { error: "invalid_role" });
+        role = String(body.role);
+      }
+      if (body.active != null) active = Boolean(body.active);
+
+      if (user.email === session.email && (active === false || role !== "admin")) {
+        return json(res, 400, { error: "cannot_demote_self" });
+      }
+
+      if (body.password) {
+        const password = String(body.password);
+        if (password.length < 8) return json(res, 400, { error: "invalid_password" });
+        const { salt, hash } = hashPassword(password);
+        await sql(
+          `update users set name = $1, role = $2, active = $3, password_hash = $4, password_salt = $5, updated_at = now()
+           where id = $6`,
+          [name, role, active, hash, salt, id]
+        );
+      } else {
+        await sql(
+          `update users set name = $1, role = $2, active = $3, updated_at = now() where id = $4`,
+          [name, role, active, id]
+        );
+      }
+      return json(res, 200, { user: { id, email: user.email, name, role, active } });
+    }
+
+    if (pathname.startsWith("/api/users/") && req.method === "DELETE") {
+      const session = getSession(req);
+      if (!requireAdmin(session)) return json(res, 403, { error: "forbidden" });
+      const id = pathname.slice("/api/users/".length);
+      const rows = await sql("select id, email from users where id = $1 limit 1", [id]);
+      const user = rows[0];
+      if (!user) return json(res, 404, { error: "not_found" });
+      if (user.email === session.email) return json(res, 400, { error: "cannot_delete_self" });
+      await sql("delete from users where id = $1", [id]);
+      for (const [sid, s] of sessions) {
+        if (s.email === user.email) sessions.delete(sid);
+      }
+      return json(res, 200, { ok: true });
+    }
+
     if (pathname === "/api/projects" && req.method === "GET") {
       const session = getSession(req);
       if (!session) return json(res, 401, { error: "unauthorized" });
-      return json(res, 200, { projects: visibleProjectsFor(session) });
+      const rows = await sql("select * from projects order by created_at desc");
+      const projects = rows.map(mapProject).filter((p) => canSeeProject(session, {
+        partner_email: p.partnerEmail,
+        owner_email: p.ownerEmail,
+      }));
+      return json(res, 200, { projects });
     }
 
     if (pathname === "/api/projects" && req.method === "POST") {
       const session = getSession(req);
       if (!session) return json(res, 401, { error: "unauthorized" });
-      if (projects.size >= MAX_PROJECTS || countProjectsForUser(session) >= MAX_PROJECTS_PER_USER) {
+      const all = await sql("select count(*)::int as c from projects");
+      const mine = await sql(
+        "select count(*)::int as c from projects where partner_email = $1 or owner_email = $1",
+        [session.email]
+      );
+      if ((all[0]?.c || 0) >= MAX_PROJECTS || (mine[0]?.c || 0) >= MAX_PROJECTS_PER_USER) {
         return json(res, 429, { error: "project_limit" });
       }
       const body = await readBody(req);
@@ -374,57 +499,56 @@ const server = http.createServer(async (req, res) => {
       if (!title || !company || !PIPELINES.includes(pipeline) || !STAGES.includes(stage)) {
         return json(res, 400, { error: "invalid_project" });
       }
-      const adminEmail =
-        (process.env.PLATFORM_ADMIN_EMAIL || "").trim().toLowerCase() || session.email;
+      const adminRows = await sql(
+        "select email from users where role = 'admin' and active = true order by created_at asc limit 1"
+      );
+      const ownerEmail = adminRows[0]?.email || session.email;
       const id = crypto.randomUUID();
-      const project = {
-        id,
-        title,
-        company,
-        pipeline,
-        stage,
-        notes,
-        ownerEmail: adminEmail,
-        partnerEmail: session.role === "partner" ? session.email : null,
-        createdAt: Date.now(),
-      };
-      projects.set(id, project);
-      return json(res, 201, { project });
+      const partnerEmail = session.role === "partner" ? session.email : null;
+      const rows = await sql(
+        `insert into projects (id, title, company, pipeline, stage, notes, owner_email, partner_email)
+         values ($1,$2,$3,$4,$5,$6,$7,$8)
+         returning *`,
+        [id, title, company, pipeline, stage, notes, ownerEmail, partnerEmail]
+      );
+      return json(res, 201, { project: mapProject(rows[0]) });
     }
 
     if (pathname.startsWith("/api/projects/") && req.method === "PATCH") {
       const session = getSession(req);
       if (!session) return json(res, 401, { error: "unauthorized" });
       const id = pathname.slice("/api/projects/".length);
-      const project = projects.get(id);
-      if (!canAccessProject(session, project)) return json(res, 404, { error: "not_found" });
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      const project = rows[0];
+      if (!project || !canSeeProject(session, project)) return json(res, 404, { error: "not_found" });
       const body = await readBody(req);
+      let stage = project.stage;
       if (body.stage != null) {
-        const stage = String(body.stage);
+        stage = String(body.stage);
         if (!STAGES.includes(stage)) return json(res, 400, { error: "invalid_stage" });
-        project.stage = stage;
       }
-      projects.set(id, project);
-      return json(res, 200, { project });
+      const updated = await sql(
+        `update projects set stage = $1, updated_at = now() where id = $2 returning *`,
+        [stage, id]
+      );
+      return json(res, 200, { project: mapProject(updated[0]) });
     }
 
     if (pathname.startsWith("/api/projects/") && req.method === "DELETE") {
       const session = getSession(req);
       if (!session) return json(res, 401, { error: "unauthorized" });
       const id = pathname.slice("/api/projects/".length);
-      const project = projects.get(id);
-      if (!canAccessProject(session, project)) return json(res, 404, { error: "not_found" });
-      if (session.role !== "admin" && project.partnerEmail !== session.email) {
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      const project = rows[0];
+      if (!project || !canSeeProject(session, project)) return json(res, 404, { error: "not_found" });
+      if (session.role !== "admin" && project.partner_email !== session.email) {
         return json(res, 403, { error: "forbidden" });
       }
-      projects.delete(id);
+      await sql("delete from projects where id = $1", [id]);
       return json(res, 200, { ok: true });
     }
 
-    if (pathname.startsWith("/api/")) {
-      return json(res, 404, { error: "not_found" });
-    }
-
+    if (pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });
     return serveStatic(req, res, pathname);
   } catch (error) {
     if (error.message === "invalid_json") return json(res, 400, { error: "invalid_json" });
@@ -437,7 +561,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-seedProjectsIfEmpty();
 server.listen(PORT, "127.0.0.1", () => {
   console.log(`plataforma-vicentini listening on http://127.0.0.1:${PORT}`);
 });

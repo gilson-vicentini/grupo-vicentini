@@ -4,25 +4,31 @@ CRM com pipelines para monitorar projetos e indicações. **Projeto separado da 
 
 ## Escopo (v1)
 
-- Login (admin e parceiro de indicação) no **servidor**
+- Login obrigatório no **servidor** (sem cadastro público)
+- Admin cria/remove usuários e papéis (`admin` | `partner`)
+- Senhas com hash (`scrypt`); lockout de tentativas
 - Pipelines: Intermediação, Inteligência Tributária, Captação de Recursos, Insumos Fabrís
-- Sessão HttpOnly; listagem/mutação filtradas por papel no servidor
+- Persistência Postgres (`cursor-app.json` + `migrations/`) no Apps; PGlite local
 
 ## Rodar local
 
 ```bash
 cd plataforma
-PLATFORM_ADMIN_EMAIL=… PLATFORM_ADMIN_PASSWORD=… \
-PLATFORM_PARTNER_EMAIL=… PLATFORM_PARTNER_PASSWORD=… \
+PLATFORM_ADMIN_EMAIL=… PLATFORM_ADMIN_PASSWORD=… PLATFORM_ADMIN_NAME=… \
 npm start
 ```
 
-Senhas **não** ficam no HTML nem no repositório — só em variáveis de ambiente / secrets do app.
+O primeiro admin é criado no bootstrap a partir desses secrets. Parceiros e demais admins são criados na UI **Usuários**.
 
-## Secrets (Grok Build Apps)
+## Secrets (Grok Build Apps) — nomes em inglês
 
-- `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD` / `PLATFORM_ADMIN_NAME`
-- `PLATFORM_PARTNER_EMAIL` / `PLATFORM_PARTNER_PASSWORD` / `PLATFORM_PARTNER_NAME`
+Somente:
+
+- `PLATFORM_ADMIN_EMAIL`
+- `PLATFORM_ADMIN_PASSWORD`
+- `PLATFORM_ADMIN_NAME`
+
+Apague se existirem: nomes em português (ex. `NOME_DO_ADMINISTRADOR_DA_PLATAFORMA`) e legados `PLATFORM_PARTNER_*`.
 
 ## Deploy Cloudflare Worker (opcional, assets)
 
