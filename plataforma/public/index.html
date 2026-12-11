@@ -417,6 +417,49 @@
   .act-list { display:grid; gap:.45rem; margin-top:.5rem; }
   .act-item { border:1px solid var(--border); border-radius:.5rem; padding:.65rem .75rem; background:#fff; font-size:.8rem; }
 
+  /* Client portal sidebar months */
+  .nav-item.nav-month { position: relative; }
+  .nav-item.nav-month.filled { color: #86efac; }
+  .nav-item.nav-month.filled.on { color: var(--navy); background: #86efac; }
+  .nav-item.nav-month.pending { color: #fbbf24; }
+  .nav-item.nav-month.pending.on { color: var(--navy); background: #fbbf24; }
+  .nav-item.nav-month.future,
+  .nav-group-btn.future {
+    opacity: .38; cursor: not-allowed; pointer-events: none;
+  }
+  .nav-month-dot {
+    width: .45rem; height: .45rem; border-radius: 999px; margin-left: auto; flex-shrink: 0;
+  }
+  .nav-month-dot.filled { background: #22c55e; }
+  .nav-month-dot.pending { background: #eab308; }
+  .nav-month-dot.future { background: rgba(255,255,255,.25); }
+  .dual-chart, .line-chart {
+    width: 100%; height: 220px; display: block;
+  }
+  .chart-legend {
+    display: flex; flex-wrap: wrap; gap: .85rem; margin-top: .55rem;
+    font-size: .75rem; color: var(--muted);
+  }
+  .chart-legend i {
+    display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .3rem; vertical-align: -1px;
+  }
+  .ticket-fold { border: 1px solid var(--border); border-radius: var(--radius); background: #fff; overflow: hidden; }
+  .ticket-fold > summary {
+    list-style: none; cursor: pointer; padding: .85rem 1rem; font-weight: 600; font-size: .9rem;
+    display: flex; align-items: center; justify-content: space-between; background: #f8fafc;
+  }
+  .ticket-fold > summary::-webkit-details-marker { display: none; }
+  .ticket-fold[open] > summary { border-bottom: 1px solid var(--border); }
+  .ticket-fold .ticket-body { padding: .75rem 1rem 1rem; display: grid; gap: .55rem; }
+  .status-chip {
+    display: inline-flex; align-items: center; height: 1.4rem; padding: 0 .5rem;
+    border-radius: 999px; font-size: .68rem; font-weight: 600;
+  }
+  .status-chip.open { background: #fff7ed; color: #c2410c; }
+  .status-chip.closed { background: #ecfdf5; color: #047857; }
+  .status-chip.done { background: #ecfdf5; color: #047857; }
+  .status-chip.progress { background: #eff6ff; color: #1d4ed8; }
+
 </style>
 </head>
 <body>
@@ -481,10 +524,33 @@
       <div class="r" id="side-user-role">—</div>
     </div>
     <nav class="side-nav" id="side-nav">
-      <button class="nav-item client-only" type="button" data-view="engnext" style="display:none">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 3-3 3 2 5-6"/></svg>
-        Visão geral Engnext
-      </button>
+      <div id="client-nav" class="client-only" style="display:none">
+        <button class="nav-item client-only" type="button" data-view="engnext">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 3-3 3 2 5-6"/></svg>
+          Visão geral
+        </button>
+        <div id="client-year-nav"></div>
+        <div class="nav-group client-only" id="group-client-finance">
+          <button class="nav-group-btn" type="button" data-group="client-finance">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Financeiro
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <div class="nav-sub">
+            <button class="nav-item sub client-only" type="button" data-view="client_finance">Notas fiscais</button>
+          </div>
+        </div>
+        <div class="nav-group client-only" id="group-client-support">
+          <button class="nav-group-btn" type="button" data-group="client-support">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Suporte
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <div class="nav-sub">
+            <button class="nav-item sub client-only" type="button" data-view="client_tickets">Chamados</button>
+          </div>
+        </div>
+      </div>
       <button class="nav-item" type="button" data-view="dashboard">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3v10zm10 8h8V3h-8v18zM3 21h8v-6H3v6z"/></svg>
         Dashboard
@@ -831,6 +897,26 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="invoice-modal" role="dialog" aria-modal="true">
+  <div class="modal" style="width:min(480px,100%)">
+    <h3>Registrar nota fiscal</h3>
+    <form id="invoice-form">
+      <input type="hidden" id="inv-project-id" />
+      <div class="grid-2">
+        <div class="field"><label for="inv-number">Número</label><input id="inv-number" required maxlength="80" /></div>
+        <div class="field"><label for="inv-issued">Emissão</label><input id="inv-issued" type="date" required /></div>
+        <div class="field"><label for="inv-amount">Valor (R$)</label><input id="inv-amount" type="number" step="0.01" required /></div>
+        <div class="field"><label for="inv-comp">Competência</label><input id="inv-comp" placeholder="2026-07" maxlength="7" /></div>
+      </div>
+      <div class="field"><label for="inv-desc">Descrição</label><textarea id="inv-desc" maxlength="800"></textarea></div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" type="button" id="invoice-cancel">Cancelar</button>
+        <button class="btn btn-success btn-sm" type="submit">Salvar nota</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 
 const STAGES = [
@@ -881,8 +967,18 @@ const VIEW_META = {
   audit: ["Logs e Auditoria", "Trilha de ações administrativas"],
   integrations: ["Integrações", "CNPJ, e-mail e conectores externos"],
   settings: ["Configurações", "Preferências gerais do sistema"],
-  engnext: ["Visão geral Engnext", "Acompanhamento de energia e savings"],
+  engnext: ["Visão geral", "Histórico de contas, consumo e ações em andamento"],
+  engnext_month: ["Competência", "Detalhe mensal Engnext"],
+  client_finance: ["Financeiro", "Notas fiscais emitidas"],
+  client_tickets: ["Chamados", "Abra e acompanhe solicitações de suporte"],
 };
+
+const CLIENT_YEARS = [2026, 2027, 2028, 2029, 2030];
+const MONTH_LABELS_PT = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+];
+const MONTH_SHORT_PT = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 
 const state = {
   user: null,
@@ -898,6 +994,11 @@ const state = {
   editingProjectId: null,
   autosaveTimer: null,
   leadDirty: false,
+  clientFilled: new Set(),
+  clientMonth: null,
+  clientDashCache: null,
+  clientInvoices: [],
+  clientTickets: [],
 };
 
 async function api(pathname, options = {}) {
@@ -977,17 +1078,17 @@ function showApp() {
   document.querySelectorAll(".admin-only").forEach((el) => {
     el.style.display = state.user.role === "admin" ? "" : "none";
   });
-  document.querySelectorAll(".client-only").forEach((el) => {
-    el.style.display = state.user.role === "client" ? "" : "none";
-  });
-  // Hide internal CRM menus for Engnext clients
-  document.querySelectorAll(".nav-item:not(.client-only), .nav-group").forEach((el) => {
-    if (state.user.role === "client") el.style.display = "none";
+  const isClient = state.user.role === "client";
+  document.querySelectorAll("#side-nav > .nav-item:not(.client-only), #side-nav > .nav-group:not(.client-only)").forEach((el) => {
+    el.style.display = isClient ? "none" : "";
   });
   document.querySelectorAll(".client-only").forEach((el) => {
-    if (state.user.role === "client") el.style.display = "";
+    el.style.display = isClient ? "" : "none";
   });
-  if (state.user.role === "client") state.view = "engnext";
+  if (isClient) {
+    state.view = "engnext";
+    buildClientYearNav();
+  }
   setView(state.view);
 }
 
@@ -1044,8 +1145,14 @@ function setView(view) {
   document.querySelectorAll(".nav-item[data-view]").forEach((el) => {
     el.classList.toggle("on", el.dataset.view === view);
   });
-  if (["clients", "payment_orders", "recipients", "invoices", "finance_panel"].includes(view)) {
-    document.getElementById("group-clients").classList.add("open");
+  if (["clients", "payment_orders", "recipients", "invoices", "finance_panel", "orders"].includes(view)) {
+    document.getElementById("group-clients")?.classList.add("open");
+  }
+  if (view === "client_finance") document.getElementById("group-client-finance")?.classList.add("open");
+  if (view === "client_tickets") document.getElementById("group-client-support")?.classList.add("open");
+  if (view === "engnext_month" && state.clientMonth) {
+    const y = Number(String(state.clientMonth).slice(0, 4));
+    document.getElementById("group-y-" + y)?.classList.add("open");
   }
   if (
     [
@@ -1588,6 +1695,12 @@ function renderViewHtml() {
       );
     case "engnext":
       return `<div id="engnext-root">${emptyBox("Carregando…", "Montando visão Engnext.")}</div>`;
+    case "engnext_month":
+      return `<div id="engnext-root">${emptyBox("Carregando…", "Carregando competência.")}</div>`;
+    case "client_finance":
+      return `<div id="client-finance-root">${emptyBox("Carregando…", "Buscando notas fiscais.")}</div>`;
+    case "client_tickets":
+      return `<div id="client-tickets-root">${emptyBox("Carregando…", "Carregando chamados.")}</div>`;
     case "orders":
       return placeholderPage(
         "Nenhum pedido",
@@ -1775,13 +1888,19 @@ function render() {
   root.querySelectorAll("[data-edit-partner]").forEach((btn) => {
     btn.addEventListener("click", () => openPartnerModal(btn.dataset.editPartner));
   });
-  if (state.view === "engnext") loadEngnextDashboard();
+  if (state.view === "engnext" || state.view === "engnext_month") loadEngnextDashboard();
+  if (state.view === "client_finance") loadClientFinance();
+  if (state.view === "client_tickets") loadClientTickets();
   // refresh subtitle counts
   const meta = VIEW_META[state.view] || VIEW_META.pipeline;
   let sub = meta[1];
   if (state.view === "pipeline") sub = `${filteredProjects().length} ${sub}`;
   if (state.view === "clients")
     sub = `${filteredProjects().filter((p) => p.stage !== "closed_lost").length} ${sub}`;
+  if (state.view === "engnext_month" && state.clientMonth) {
+    document.getElementById("view-title").textContent = formatCompetenceTitle(state.clientMonth);
+    sub = "Detalhe mensal Engnext";
+  }
   document.getElementById("view-sub").textContent = sub;
 }
 
@@ -1847,12 +1966,22 @@ document.querySelectorAll(".nav-group-btn").forEach((btn) => {
 document.getElementById("side-nav").addEventListener("click", async (e) => {
   const el = e.target.closest(".nav-item[data-view]");
   if (!el) return;
-  if (el.dataset.view === "users" || el.dataset.view === "partners") {
+  if (el.classList.contains("future") || el.getAttribute("aria-disabled") === "true") return;
+  const view = el.dataset.view;
+  if (view.startsWith("month:")) {
+    state.clientMonth = view.slice(6);
+    state.view = "engnext_month";
+    setView("engnext_month");
+    buildClientYearNav();
+    return;
+  }
+  if (view === "engnext") state.clientMonth = null;
+  if (view === "users" || view === "partners") {
     await refreshUsers();
     await refreshPartners();
   }
-  if (el.dataset.view === "activities") await refreshActivities();
-  setView(el.dataset.view);
+  if (view === "activities") await refreshActivities();
+  setView(view);
 });
 
 document.getElementById("setup-form").addEventListener("submit", async (e) => {
@@ -2371,26 +2500,267 @@ async function openPartnerModal(id) {
   document.getElementById("partner-modal").classList.add("on");
 }
 
+function currentYearMonthSaoPaulo(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(now);
+  const map = Object.fromEntries(parts.filter((p) => p.type !== "literal").map((p) => [p.type, p.value]));
+  return { year: Number(map.year), month: Number(map.month), competence: `${map.year}-${map.month}` };
+}
+
+function competenceKey(year, month) {
+  return `${year}-${String(month).padStart(2, "0")}`;
+}
+
+function monthNavStatus(year, month, filledSet) {
+  const current = currentYearMonthSaoPaulo();
+  const key = competenceKey(year, month);
+  const arrived = year < current.year || (year === current.year && month <= current.month);
+  if (!arrived) return { status: "future", key, available: false };
+  if (filledSet.has(key)) return { status: "filled", key, available: true };
+  return { status: "pending", key, available: true };
+}
+
+function formatCompetenceTitle(competence) {
+  const m = String(competence || "").match(/^(\d{4})-(\d{2})$/);
+  if (!m) return competence || "Competência";
+  return `${MONTH_LABELS_PT[Number(m[2]) - 1] || m[2]} ${m[1]}`;
+}
+
+function formatCompetenceShort(competence) {
+  const m = String(competence || "").match(/^(\d{4})-(\d{2})$/);
+  if (!m) return competence || "—";
+  return `${MONTH_SHORT_PT[Number(m[2]) - 1] || m[2]}/${m[1].slice(2)}`;
+}
+
+function moneyBRL(n) {
+  return n == null || n === ""
+    ? "—"
+    : Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function totalBill(month) {
+  return Number(month?.energyCost || 0) + Number(month?.gridCost || 0) + Number(month?.engnextCost || 0);
+}
+
+function buildChartSeries(months = []) {
+  return [...months]
+    .sort((a, b) => String(a.competence).localeCompare(String(b.competence)))
+    .map((m) => {
+      const total = totalBill(m);
+      const kwh = Number(m.consumptionKwh || 0);
+      return {
+        competence: m.competence,
+        label: formatCompetenceShort(m.competence),
+        total,
+        consumptionKwh: kwh,
+        avgKwh: kwh ? total / kwh : null,
+      };
+    });
+}
+
+function buildClientYearNav() {
+  const host = document.getElementById("client-year-nav");
+  if (!host) return;
+  const current = currentYearMonthSaoPaulo();
+  const openYears = new Set(
+    [...host.querySelectorAll(".nav-group.open")].map((el) => el.id.replace("group-y-", ""))
+  );
+  if (!openYears.size) openYears.add(String(current.year));
+  host.innerHTML = CLIENT_YEARS.map((year) => {
+    const yearOk = year <= current.year;
+    const open = openYears.has(String(year)) && yearOk ? " open" : "";
+    const months = MONTH_LABELS_PT.map((label, idx) => {
+      const month = idx + 1;
+      const info = monthNavStatus(year, month, state.clientFilled);
+      const view = `month:${info.key}`;
+      return `<button class="nav-item sub nav-month client-only ${info.status}${
+        state.clientMonth === info.key && state.view === "engnext_month" ? " on" : ""
+      }" type="button" data-view="${view}" ${info.available ? "" : "tabindex='-1' aria-disabled='true'"}>
+        ${label}
+        <span class="nav-month-dot ${info.status}"></span>
+      </button>`;
+    }).join("");
+    return `<div class="nav-group client-only${open}" id="group-y-${year}">
+      <button class="nav-group-btn${yearOk ? "" : " future"}" type="button" data-group="y-${year}" ${
+        yearOk ? "" : "tabindex='-1' aria-disabled='true'"
+      }>
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        ${year}
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <div class="nav-sub">${months}</div>
+    </div>`;
+  }).join("");
+  host.querySelectorAll(".nav-group-btn:not(.future)").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("group-" + btn.dataset.group)?.classList.toggle("open");
+    });
+  });
+}
+
+function renderDualAxisChart(series) {
+  if (!series.length) {
+    return `<p style="margin:0;color:var(--muted);font-size:.85rem">Sem histórico de contas ainda.</p>`;
+  }
+  const W = 640, H = 220, padL = 48, padR = 48, padT = 16, padB = 36;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxTotal = Math.max(1, ...series.map((s) => s.total));
+  const maxKwh = Math.max(1, ...series.map((s) => s.consumptionKwh));
+  const n = series.length;
+  const gap = plotW / n;
+  const barW = Math.max(8, Math.min(28, gap * 0.45));
+  const bars = series
+    .map((s, i) => {
+      const x = padL + gap * i + gap / 2 - barW / 2;
+      const h = (s.total / maxTotal) * plotH;
+      const y = padT + plotH - h;
+      return `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, h)}" rx="3" fill="#0f182a" opacity=".85"></rect>
+        <text x="${padL + gap * i + gap / 2}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(s.label)}</text>`;
+    })
+    .join("");
+  const points = series
+    .map((s, i) => {
+      const x = padL + gap * i + gap / 2;
+      const y = padT + plotH - (s.consumptionKwh / maxKwh) * plotH;
+      return `${x},${y}`;
+    })
+    .join(" ");
+  const dots = series
+    .map((s, i) => {
+      const x = padL + gap * i + gap / 2;
+      const y = padT + plotH - (s.consumptionKwh / maxKwh) * plotH;
+      return `<circle cx="${x}" cy="${y}" r="3.5" fill="#2c9658" stroke="#fff" stroke-width="1.5"></circle>`;
+    })
+    .join("");
+  return `<svg class="dual-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Valor total e consumo kWh">
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#e2e8f0"/>
+    <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#e2e8f0"/>
+    <line x1="${padL + plotW}" y1="${padT}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#e2e8f0"/>
+    <text x="8" y="${padT + 8}" font-size="10" fill="#64748b">R$</text>
+    <text x="${W - 8}" y="${padT + 8}" font-size="10" fill="#64748b" text-anchor="end">kWh</text>
+    ${bars}
+    <polyline fill="none" stroke="#2c9658" stroke-width="2.5" points="${points}"></polyline>
+    ${dots}
+  </svg>
+  <div class="chart-legend"><span><i style="background:#0f182a"></i>Valor total da conta</span><span><i style="background:#2c9658;border-radius:99px"></i>Consumo total (kWh)</span></div>`;
+}
+
+function renderAvgKwhChart(series) {
+  const rows = series.filter((s) => s.avgKwh != null);
+  if (!rows.length) {
+    return `<p style="margin:0;color:var(--muted);font-size:.85rem">Informe o consumo (kWh) nas competências para ver o custo médio.</p>`;
+  }
+  const W = 640, H = 200, padL = 48, padR = 16, padT = 16, padB = 36;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxAvg = Math.max(0.01, ...rows.map((s) => s.avgKwh));
+  const n = rows.length;
+  const gap = plotW / n;
+  const pts = rows.map((s, i) => {
+    const x = padL + gap * i + gap / 2;
+    const y = padT + plotH - (s.avgKwh / maxAvg) * plotH;
+    return { x, y, label: s.label, avg: s.avgKwh };
+  });
+  const poly = pts.map((p) => `${p.x},${p.y}`).join(" ");
+  return `<svg class="line-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Custo médio do kWh">
+    <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#e2e8f0"/>
+    <polyline fill="none" stroke="#1e6bb8" stroke-width="2.5" points="${poly}"></polyline>
+    ${pts
+      .map(
+        (p) =>
+          `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#1e6bb8" stroke="#fff" stroke-width="1.5"></circle>
+           <text x="${p.x}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(p.label)}</text>`
+      )
+      .join("")}
+  </svg>
+  <div class="chart-legend"><span><i style="background:#1e6bb8;border-radius:99px"></i>Custo médio R$/kWh</span></div>`;
+}
+
+function activityTypeLabelPt(type) {
+  return (
+    { meeting: "Reunião", call: "Ligação", visit: "Visita", email: "E-mail", reminder: "Lembrete" }[type] ||
+    type ||
+    "Ação"
+  );
+}
+
+async function fetchEngnextData() {
+  const q =
+    state.user.role === "client"
+      ? ""
+      : state.user.linkedProjectId
+        ? "?projectId=" + encodeURIComponent(state.user.linkedProjectId)
+        : state.projects.find((p) => p.serviceType === "energy")
+          ? "?projectId=" + encodeURIComponent(state.projects.find((p) => p.serviceType === "energy").id)
+          : "";
+  const data = await api("/api/engnext/dashboard" + q);
+  state.clientDashCache = data;
+  state.clientFilled = new Set(data.filledCompetences || (data.months || []).map((m) => m.competence));
+  if (state.user.role === "client") buildClientYearNav();
+  return data;
+}
+
 async function loadEngnextDashboard() {
   const root = document.getElementById("engnext-root");
   if (!root) return;
   try {
-    const q =
-      state.user.role === "client"
-        ? ""
-        : state.user.linkedProjectId
-          ? "?projectId=" + encodeURIComponent(state.user.linkedProjectId)
-          : state.projects.find((p) => p.serviceType === "energy")
-            ? "?projectId=" + encodeURIComponent(state.projects.find((p) => p.serviceType === "energy").id)
-            : "";
-    const data = await api("/api/engnext/dashboard" + q);
+    const data = await fetchEngnextData();
     const months = data.months || [];
+    const series = buildChartSeries(months);
+    const money = moneyBRL;
+
+    if (state.view === "engnext_month" && state.clientMonth) {
+      const m = months.find((row) => row.competence === state.clientMonth);
+      const status = monthNavStatus(
+        Number(state.clientMonth.slice(0, 4)),
+        Number(state.clientMonth.slice(5, 7)),
+        state.clientFilled
+      );
+      root.innerHTML = `
+        <div class="page-head">
+          <div>
+            <h1>${escapeHtml(formatCompetenceTitle(state.clientMonth))}</h1>
+            <p>${escapeHtml(data.project.company)} · Engnext</p>
+          </div>
+        </div>
+        <div class="eng-shell">
+          ${
+            !m
+              ? emptyBox(
+                  status.status === "future" ? "Mês ainda não disponível" : "Aguardando lançamento",
+                  status.status === "pending"
+                    ? "A equipe Engnext ainda não preencheu os dados desta competência."
+                    : "Este mês ficará ativo quando a data chegar."
+                )
+              : `<div class="eng-kpis">
+                  <div class="eng-kpi"><div class="lbl">Valor total</div><div class="val">${money(totalBill(m))}</div></div>
+                  <div class="eng-kpi"><div class="lbl">Consumo</div><div class="val">${m.consumptionKwh != null ? Number(m.consumptionKwh).toLocaleString("pt-BR") + " kWh" : "—"}</div></div>
+                  <div class="eng-kpi"><div class="lbl">Custo Engnext</div><div class="val">${money(m.engnextCost)}</div></div>
+                  <div class="eng-kpi"><div class="lbl">Savings líquido</div><div class="val savings">${money(m.netSavings)}</div></div>
+                </div>
+                <div class="panel" style="padding:1rem">
+                  <h3 style="margin:0 0 .75rem;font-size:.9rem">Composição da fatura</h3>
+                  ${[
+                    ["Energia", m.energyCost, ""],
+                    ["Distribuidora/fio", m.gridCost, "grid"],
+                    ["Engnext", m.engnextCost, "eng"],
+                  ]
+                    .map(([label, val, cls]) => {
+                      const total = totalBill(m) || 1;
+                      const pct = Math.round((Number(val || 0) / total) * 100);
+                      return `<div class="bar-row"><span style="width:8rem">${label}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div><span>${money(val)}</span></div>`;
+                    })
+                    .join("")}
+                </div>`
+          }
+        </div>`;
+      return;
+    }
+
     const latest = months[0];
-    const money = (n) =>
-      n == null
-        ? "—"
-        : Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    const maxNet = Math.max(1, ...months.map((m) => Number(m.netSavings || 0)), Number(latest?.netSavings || 0));
+    const openActions = data.openActions || [];
     root.innerHTML = `
       <div class="page-head">
         <div>
@@ -2399,7 +2769,10 @@ async function loadEngnextDashboard() {
         </div>
         ${
           state.user.role !== "client"
-            ? `<button class="btn btn-outline btn-sm" type="button" id="btn-energy-month-page">Lançar competência</button>`
+            ? `<div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <button class="btn btn-outline btn-sm" type="button" id="btn-energy-month-page">Lançar competência</button>
+                <button class="btn btn-outline btn-sm" type="button" id="btn-invoice-page">Registrar NF</button>
+              </div>`
             : ""
         }
       </div>
@@ -2409,66 +2782,53 @@ async function loadEngnextDashboard() {
           <div class="eng-kpi"><div class="lbl">Fio & distribuidora</div><div class="val">${money(latest?.gridCost)}</div></div>
           <div class="eng-kpi"><div class="lbl">Custo Engnext</div><div class="val">${money(latest?.engnextCost)}</div></div>
           <div class="eng-kpi"><div class="lbl">Savings líquido no mês</div><div class="val savings">${money(latest?.netSavings)}</div>
-            ${latest?.validated ? '<span class="tag energy" style="margin-top:.4rem">Validado</span>' : '<span class="pend-badge" style="margin-top:.4rem">Em conferência</span>'}
+            ${latest?.validated ? '<span class="tag energy" style="margin-top:.4rem">Validado</span>' : latest ? '<span class="pend-badge" style="margin-top:.4rem">Em conferência</span>' : ""}
           </div>
         </div>
         <div class="eng-grid eng-grid-2">
           <div class="panel" style="padding:1rem">
-            <h3 style="margin:0 0 .75rem;font-size:.9rem">Savings do mês</h3>
-            <div class="chart-bars">
-              <div class="chart-col">
-                <div class="bars">
-                  <div class="b" style="height:${Math.round(((latest?.grossSavings || 0) / maxNet) * 100)}%"></div>
-                  <div class="b soft" style="height:${Math.round(((latest?.netSavings || 0) / maxNet) * 100)}%"></div>
-                </div>
-                <div style="font-size:.7rem;color:var(--muted)">${escapeHtml(latest?.competence || "—")}</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:1rem;font-size:.75rem;color:var(--muted);margin-top:.5rem">
-              <span>■ Savings bruto</span><span style="color:#16a34a">■ Savings líquido</span>
-            </div>
+            <h3 style="margin:0 0 .75rem;font-size:.9rem">Histórico de contas e consumo</h3>
+            ${renderDualAxisChart(series)}
           </div>
           <div class="panel" style="padding:1rem">
-            <h3 style="margin:0 0 .75rem;font-size:.9rem">Composição da fatura</h3>
-            ${[
-              ["Energia", latest?.energyCost, ""],
-              ["Distribuidora/fio", latest?.gridCost, "grid"],
-              ["Engnext", latest?.engnextCost, "eng"],
-            ]
-              .map(([label, val, cls]) => {
-                const total = Number(latest?.energyCost || 0) + Number(latest?.gridCost || 0) + Number(latest?.engnextCost || 0) || 1;
-                const pct = Math.round((Number(val || 0) / total) * 100);
-                return `<div class="bar-row"><span style="width:8rem">${label}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div><span>${money(val)}</span></div>`;
-              })
-              .join("")}
+            <h3 style="margin:0 0 .75rem;font-size:.9rem">Custo médio do kWh</h3>
+            ${renderAvgKwhChart(series)}
           </div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h3>Histórico mensal</h3></div>
-          <div class="table-wrap"><table class="data" style="min-width:640px">
-            <thead><tr><th>Competência</th><th>Custo energia</th><th>Fio/distrib.</th><th>Custo Engnext</th><th>Savings</th><th>Status</th></tr></thead>
-            <tbody>
-              ${
-                months
-                  .map(
-                    (m) => `<tr>
-                  <td>${escapeHtml(m.competence)}</td>
-                  <td>${money(m.energyCost)}</td>
-                  <td>${money(m.gridCost)}</td>
-                  <td>${money(m.engnextCost)}</td>
-                  <td style="color:var(--energy);font-weight:600">${money(m.netSavings)}</td>
-                  <td>${m.validated ? "Validado" : "Pendente"}</td>
-                </tr>`
-                  )
-                  .join("") || `<tr><td colspan="6" style="color:var(--muted)">Sem competências lançadas.</td></tr>`
-              }
-            </tbody>
-          </table></div>
+          <div class="panel-head"><h3>Ações em andamento</h3></div>
+          <div class="act-list" style="padding:0 1rem 1rem">
+            ${
+              openActions.length
+                ? openActions
+                    .map(
+                      (a) => `<div class="act-item" style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start">
+                        <div>
+                          <div style="font-weight:600">${escapeHtml(a.title)}</div>
+                          <div style="color:var(--muted);margin-top:.2rem">${escapeHtml(activityTypeLabelPt(a.activityType))}${
+                        a.scheduledAt
+                          ? " · " + new Date(a.scheduledAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })
+                          : ""
+                      }</div>
+                          ${a.description ? `<div style="margin-top:.35rem">${escapeHtml(a.description)}</div>` : ""}
+                        </div>
+                        <span class="status-chip progress">Em andamento</span>
+                      </div>`
+                    )
+                    .join("")
+                : `<p style="margin:0;color:var(--muted);font-size:.85rem">Nenhuma ação em andamento no momento.</p>`
+            }
+          </div>
         </div>
       </div>`;
     document.getElementById("btn-energy-month-page")?.addEventListener("click", () => {
       document.getElementById("em-project-id").value = data.project.id;
       document.getElementById("energy-modal").classList.add("on");
+    });
+    document.getElementById("btn-invoice-page")?.addEventListener("click", () => {
+      document.getElementById("inv-project-id").value = data.project.id;
+      document.getElementById("inv-issued").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("invoice-modal").classList.add("on");
     });
   } catch (error) {
     root.innerHTML = emptyBox(
@@ -2477,6 +2837,158 @@ async function loadEngnextDashboard() {
         ? "Vincule um cliente Engnext ao usuário ou selecione um lead de energia."
         : "Não foi possível carregar os dados."
     );
+  }
+}
+
+async function resolveClientProjectId() {
+  if (state.user.role === "client") return state.user.linkedProjectId || state.clientDashCache?.project?.id;
+  if (state.clientDashCache?.project?.id) return state.clientDashCache.project.id;
+  if (state.user.linkedProjectId) return state.user.linkedProjectId;
+  return state.projects.find((p) => p.serviceType === "energy")?.id || null;
+}
+
+async function loadClientFinance() {
+  const root = document.getElementById("client-finance-root");
+  if (!root) return;
+  try {
+    let projectId = await resolveClientProjectId();
+    if (!projectId && state.user.role === "client") {
+      const dash = await fetchEngnextData();
+      projectId = dash.project.id;
+    }
+    if (!projectId) {
+      root.innerHTML = emptyBox("Projeto não vinculado", "Não há cliente Engnext associado a este usuário.");
+      return;
+    }
+    const data = await api("/api/projects/" + projectId + "/invoices");
+    const invoices = data.invoices || [];
+    state.clientInvoices = invoices;
+    root.innerHTML = `
+      <div class="page-head">
+        <div><h1>Financeiro</h1><p>Todas as notas fiscais emitidas</p></div>
+        ${
+          state.user.role !== "client"
+            ? `<button class="btn btn-success btn-sm" type="button" id="btn-new-invoice">Registrar NF</button>`
+            : ""
+        }
+      </div>
+      <div class="panel">
+        <div class="table-wrap"><table class="data" style="min-width:640px">
+          <thead><tr><th>Número</th><th>Emissão</th><th>Competência</th><th>Valor</th><th>Descrição</th><th>Status</th></tr></thead>
+          <tbody>
+            ${
+              invoices
+                .map(
+                  (inv) => `<tr>
+                    <td style="font-weight:600">${escapeHtml(inv.invoiceNumber)}</td>
+                    <td>${escapeHtml(inv.issuedAt || "—")}</td>
+                    <td>${escapeHtml(inv.competence || "—")}</td>
+                    <td>${moneyBRL(inv.amount)}</td>
+                    <td style="color:var(--muted)">${escapeHtml(inv.description || "—")}</td>
+                    <td>${inv.status === "canceled" ? "Cancelada" : "Emitida"}</td>
+                  </tr>`
+                )
+                .join("") || `<tr><td colspan="6" style="color:var(--muted)">Nenhuma nota fiscal emitida.</td></tr>`
+            }
+          </tbody>
+        </table></div>
+      </div>`;
+    document.getElementById("btn-new-invoice")?.addEventListener("click", () => {
+      document.getElementById("inv-project-id").value = projectId;
+      document.getElementById("inv-issued").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("invoice-modal").classList.add("on");
+    });
+  } catch (_) {
+    root.innerHTML = emptyBox("Erro", "Não foi possível carregar as notas fiscais.");
+  }
+}
+
+async function loadClientTickets() {
+  const root = document.getElementById("client-tickets-root");
+  if (!root) return;
+  try {
+    let projectId = await resolveClientProjectId();
+    if (!projectId) {
+      const dash = await fetchEngnextData();
+      projectId = dash.project.id;
+    }
+    const data = await api("/api/support/tickets?projectId=" + encodeURIComponent(projectId));
+    const tickets = data.tickets || [];
+    state.clientTickets = tickets;
+    const open = tickets.filter((t) => t.status === "open");
+    const closed = tickets.filter((t) => t.status === "closed");
+    const ticketCard = (t) => `
+      <div class="act-item">
+        <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start">
+          <div>
+            <div style="font-weight:600">${escapeHtml(t.subject)}</div>
+            <div style="color:var(--muted);font-size:.75rem;margin-top:.2rem">
+              ${escapeHtml(t.category || "geral")} · ${new Date(t.createdAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+            </div>
+            ${t.description ? `<div style="margin-top:.4rem;font-size:.85rem">${escapeHtml(t.description)}</div>` : ""}
+          </div>
+          <span class="status-chip ${t.status}">${t.status === "open" ? "Aberto" : "Fechado"}</span>
+        </div>
+        ${
+          t.status === "open"
+            ? `<div style="margin-top:.55rem"><button class="btn btn-outline btn-sm" type="button" data-close-ticket="${escapeHtml(t.id)}">Marcar como fechado</button></div>`
+            : ""
+        }
+      </div>`;
+    root.innerHTML = `
+      <div class="page-head"><div><h1>Chamados</h1><p>Abra solicitações e acompanhe o andamento</p></div></div>
+      <div class="panel" style="padding:1rem;margin-bottom:1rem">
+        <h3 style="margin:0 0 .75rem;font-size:.95rem">Abrir chamado</h3>
+        <form id="ticket-form">
+          <div class="grid-2">
+            <div class="field"><label for="tk-subject">Assunto</label><input id="tk-subject" required maxlength="160" placeholder="Ex.: Dúvida sobre fatura" /></div>
+            <div class="field"><label for="tk-category">Categoria</label>
+              <select id="tk-category">
+                <option value="geral">Geral</option>
+                <option value="fatura">Fatura / consumo</option>
+                <option value="tecnico">Técnico</option>
+                <option value="comercial">Comercial</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label for="tk-desc">Descrição</label><textarea id="tk-desc" required maxlength="4000" placeholder="Descreva o ocorrido"></textarea></div>
+          <button class="btn btn-success btn-sm" type="submit">Enviar chamado</button>
+        </form>
+      </div>
+      <div style="display:grid;gap:.75rem">
+        <details class="ticket-fold" open>
+          <summary>Abertos <span class="pill">${open.length}</span></summary>
+          <div class="ticket-body">${open.map(ticketCard).join("") || `<p style="margin:0;color:var(--muted);font-size:.85rem">Nenhum chamado aberto.</p>`}</div>
+        </details>
+        <details class="ticket-fold">
+          <summary>Fechados <span class="pill">${closed.length}</span></summary>
+          <div class="ticket-body">${closed.map(ticketCard).join("") || `<p style="margin:0;color:var(--muted);font-size:.85rem">Nenhum chamado fechado.</p>`}</div>
+        </details>
+      </div>`;
+    document.getElementById("ticket-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await api("/api/support/tickets", {
+        method: "POST",
+        body: JSON.stringify({
+          projectId,
+          subject: document.getElementById("tk-subject").value,
+          category: document.getElementById("tk-category").value,
+          description: document.getElementById("tk-desc").value,
+        }),
+      });
+      await loadClientTickets();
+    });
+    root.querySelectorAll("[data-close-ticket]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        await api("/api/support/tickets/" + btn.dataset.closeTicket, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "closed" }),
+        });
+        await loadClientTickets();
+      });
+    });
+  } catch (_) {
+    root.innerHTML = emptyBox("Erro", "Não foi possível carregar os chamados.");
   }
 }
 
@@ -2620,7 +3132,27 @@ document.getElementById("energy-form").addEventListener("submit", async (e) => {
     }),
   });
   document.getElementById("energy-modal").classList.remove("on");
-  if (state.view === "engnext") loadEngnextDashboard();
+  if (state.view === "engnext" || state.view === "engnext_month") loadEngnextDashboard();
+});
+document.getElementById("invoice-cancel").addEventListener("click", () => {
+  document.getElementById("invoice-modal").classList.remove("on");
+});
+document.getElementById("invoice-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const projectId = document.getElementById("inv-project-id").value;
+  await api("/api/projects/" + projectId + "/invoices", {
+    method: "POST",
+    body: JSON.stringify({
+      invoiceNumber: document.getElementById("inv-number").value,
+      issuedAt: document.getElementById("inv-issued").value,
+      amount: document.getElementById("inv-amount").value,
+      competence: document.getElementById("inv-comp").value || null,
+      description: document.getElementById("inv-desc").value,
+    }),
+  });
+  document.getElementById("invoice-modal").classList.remove("on");
+  document.getElementById("invoice-form").reset();
+  if (state.view === "client_finance") loadClientFinance();
 });
 document.getElementById("u-role")?.addEventListener("change", () => {
   const wrap = document.getElementById("u-linked-wrap");

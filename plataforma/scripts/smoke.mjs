@@ -5,6 +5,13 @@ import { computePendencies, canAdvanceToProposal } from "../pendencies.js";
 import { normalizeLeadSheet } from "../leadSheet.js";
 import { renderFinancialProposalHtml } from "../proposalHtml.js";
 import { validateAttachmentMeta } from "../attachments.js";
+import {
+  monthNavStatus,
+  yearNavStatus,
+  buildChartSeries,
+  totalBill,
+  avgKwhCost,
+} from "../clientPortal.js";
 
 const incomplete = {
   company: "X",
@@ -61,5 +68,47 @@ try {
   threw = true;
 }
 assert.equal(threw, true);
+
+const filled = new Set(["2026-01", "2026-02"]);
+const jan = monthNavStatus(2026, 1, {
+  filledSet: filled,
+  now: new Date("2026-03-15T15:00:00Z"),
+});
+assert.equal(jan.status, "filled");
+const mar = monthNavStatus(2026, 3, {
+  filledSet: filled,
+  now: new Date("2026-03-15T15:00:00Z"),
+});
+assert.equal(mar.status, "pending");
+const apr = monthNavStatus(2026, 4, {
+  filledSet: filled,
+  now: new Date("2026-03-15T15:00:00Z"),
+});
+assert.equal(apr.status, "future");
+assert.equal(apr.available, false);
+assert.equal(yearNavStatus(2027, { now: new Date("2026-12-11T15:00:00Z") }).available, false);
+assert.equal(yearNavStatus(2026, { now: new Date("2026-12-11T15:00:00Z") }).available, true);
+
+const series = buildChartSeries([
+  {
+    competence: "2026-02",
+    energyCost: 100,
+    gridCost: 50,
+    engnextCost: 25,
+    consumptionKwh: 175,
+  },
+  {
+    competence: "2026-01",
+    energyCost: 80,
+    gridCost: 40,
+    engnextCost: 20,
+    consumptionKwh: 140,
+  },
+]);
+assert.equal(series[0].competence, "2026-01");
+assert.equal(series[0].total, 140);
+assert.equal(series[1].total, 175);
+assert.equal(totalBill({ energyCost: 80, gridCost: 40, engnextCost: 20 }), 140);
+assert.ok(Math.abs(avgKwhCost({ energyCost: 100, gridCost: 0, engnextCost: 0, consumptionKwh: 50 }) - 2) < 1e-9);
 
 console.log("smoke ok");
