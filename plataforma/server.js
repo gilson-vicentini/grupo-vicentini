@@ -40,7 +40,7 @@ const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
 const MIN_PASSWORD_LEN = 10;
 /** Publish fingerprint — bump to force a fresh Apps security review. */
-const BUILD_ID = "2026-12-11T20:15Z-client-portal";
+const BUILD_ID = "2026-12-11T21:00Z-engnext-brand-apuracao";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
@@ -287,7 +287,7 @@ function getSession(req) {
   return session;
 }
 
-function publicUser(row) {
+function publicUser(row, partner = null) {
   return {
     id: row.id,
     email: row.email,
@@ -296,7 +296,37 @@ function publicUser(row) {
     active: row.active !== false,
     linkedProjectId: row.linked_project_id || null,
     partnerId: row.partner_id || null,
+    partnerSlug: partner?.slug || null,
+    partnerName: partner?.name || null,
+    partnerServiceType: partner?.serviceType || null,
+    brand: partner?.slug === "engnext" ? "engnext" : "vicentini",
   };
+}
+
+async function loadPartnerForUser(user) {
+  if (!user?.partner_id) return null;
+  try {
+    return await domain.getPartner(user.partner_id);
+  } catch {
+    return null;
+  }
+}
+
+async function enrichPublicUser(user) {
+  let partner = await loadPartnerForUser(user);
+  if (!partner && user.role === "client" && user.linked_project_id) {
+    const rows = await sql("select partner_id from projects where id = $1 limit 1", [
+      user.linked_project_id,
+    ]);
+    if (rows[0]?.partner_id) {
+      try {
+        partner = await domain.getPartner(rows[0].partner_id);
+      } catch {
+        partner = null;
+      }
+    }
+  }
+  return publicUser(user, partner);
 }
 
 async function loadUserByEmail(email) {
@@ -311,6 +341,12 @@ function canSeeProject(user, project) {
   if (user.role === "admin") return true;
   if (user.role === "client") {
     return user.linked_project_id && String(user.linked_project_id) === String(project.id);
+  }
+  if (user.role === "partner") {
+    if (user.partner_id && project.partner_id) {
+      return String(user.partner_id) === String(project.partner_id);
+    }
+    return project.partner_email === user.email || project.owner_email === user.email;
   }
   return project.partner_email === user.email || project.owner_email === user.email;
 }
@@ -477,7 +513,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
       return json(res, 200, {
-        user: publicUser(auth.user),
+        user: await enrichPublicUser(auth.user),
         authConfigured: true,
         needsSetup: false,
       });
@@ -513,7 +549,7 @@ const server = http.createServer(async (req, res) => {
       return json(
         res,
         201,
-        { user: publicUser(user) },
+        { user: await enrichPublicUser(user) },
         { "Set-Cookie": sessionCookie(sid, Math.floor(SESSION_TTL_MS / 1000)) }
       );
     }
@@ -548,7 +584,7 @@ const server = http.createServer(async (req, res) => {
       return json(
         res,
         200,
-        { user: publicUser(user) },
+        { user: await enrichPublicUser(user) },
         { "Set-Cookie": sessionCookie(sid, Math.floor(SESSION_TTL_MS / 1000)) }
       );
     }
@@ -793,7 +829,13 @@ const server = http.createServer(async (req, res) => {
       const ownerEmail = adminRows[0]?.email || auth.user.email;
       const id = crypto.randomUUID();
       const partnerEmail = auth.user.role === "partner" ? auth.user.email : null;
-      const partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
+      let partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
+      let resolvedServiceType = serviceType;
+      if (auth.user.role === "partner") {
+        partnerId = auth.user.partner_id || partnerId;
+        const ownPartner = partnerId ? await domain.getPartner(partnerId) : null;
+        if (ownPartner?.serviceType) resolvedServiceType = ownPartner.serviceType;
+      }
       const rows = await sql(
         `insert into projects (id, title, company, pipeline, stage, notes, owner_email, partner_email, cnpj, lead_data, partner_id, is_draft, pending_fields)
          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13::jsonb)
@@ -802,7 +844,7 @@ const server = http.createServer(async (req, res) => {
           id,
           title,
           company || "Rascunho",
-          serviceType,
+          resolvedServiceType,
           stage,
           notes,
           ownerEmail,
@@ -1016,6 +1058,11 @@ const server = http.createServer(async (req, res) => {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
       if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (auth.user.role === "partner") {
+        if (!auth.user.partner_id) return json(res, 200, { partners: [] });
+        const partner = await domain.getPartner(auth.user.partner_id);
+        return json(res, 200, { partners: partner ? [partner] : [] });
+      }
       return json(res, 200, { partners: await domain.listPartners() });
     }
 
@@ -1033,7 +1080,11 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/partners/") && req.method === "GET") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
       const id = pathname.slice("/api/partners/".length);
+      if (auth.user.role === "partner" && String(auth.user.partner_id) !== String(id)) {
+        return json(res, 403, { error: "forbidden" });
+      }
       const partner = await domain.getPartner(id);
       if (!partner) return json(res, 404, { error: "not_found" });
       const attachments = await domain.listAttachments("partner", id);
@@ -1056,6 +1107,15 @@ const server = http.createServer(async (req, res) => {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
       if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      if (auth.user.role === "partner") {
+        const projects = await sql("select id from projects where partner_id = $1 or partner_email = $2", [
+          auth.user.partner_id,
+          auth.user.email,
+        ]);
+        const ids = new Set(projects.map((p) => p.id));
+        const all = await domain.listActivities();
+        return json(res, 200, { activities: all.filter((a) => ids.has(a.projectId)) });
+      }
       return json(res, 200, { activities: await domain.listActivities() });
     }
 
@@ -1074,8 +1134,14 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/activities/") && req.method === "PATCH") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
       try {
-        const activity = await domain.patchActivity(pathname.slice("/api/activities/".length), await readBody(req));
+        const id = pathname.slice("/api/activities/".length);
+        const existing = await sql("select * from activities where id = $1 limit 1", [id]);
+        if (!existing[0]) return json(res, 404, { error: "not_found" });
+        const proj = await sql("select * from projects where id = $1 limit 1", [existing[0].project_id]);
+        if (!proj[0] || !canSeeProject(auth.user, proj[0])) return json(res, 404, { error: "not_found" });
+        const activity = await domain.patchActivity(id, await readBody(req));
         return json(res, 200, { activity });
       } catch (error) {
         return json(res, error.status || 400, { error: error.message });
@@ -1207,6 +1273,50 @@ const server = http.createServer(async (req, res) => {
       } catch (error) {
         return json(res, error.status || 400, { error: error.message });
       }
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/settlements") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/projects/".length, -"/settlements".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      return json(res, 200, { settlements: await domain.listEnergySettlements(id) });
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/settlements") && req.method === "POST") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      const id = pathname.slice("/api/projects/".length, -"/settlements".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      try {
+        const settlement = await domain.upsertEnergySettlement(
+          mapProject(rows[0], auth.user),
+          await readBody(req),
+          auth.user.email
+        );
+        return json(res, 201, { settlement });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
+    if (pathname.startsWith("/api/settlements/") && pathname.endsWith("/report") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/settlements/".length, -"/report".length);
+      const settlement = await domain.getEnergySettlement(id);
+      if (!settlement) return json(res, 404, { error: "not_found" });
+      const rows = await sql("select * from projects where id = $1 limit 1", [settlement.projectId]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "private, max-age=30",
+        ...securityHeaders(),
+      });
+      return res.end(settlement.reportHtml || "<p>Relatório indisponível</p>");
     }
 
     if (pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });

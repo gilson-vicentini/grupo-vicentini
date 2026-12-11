@@ -12,6 +12,7 @@ import {
   totalBill,
   avgKwhCost,
 } from "../clientPortal.js";
+import { computeSettlement, renderSettlementReportHtml } from "../settlementReport.js";
 
 const incomplete = {
   company: "X",
@@ -110,5 +111,26 @@ assert.equal(series[0].total, 140);
 assert.equal(series[1].total, 175);
 assert.equal(totalBill({ energyCost: 80, gridCost: 40, engnextCost: 20 }), 140);
 assert.ok(Math.abs(avgKwhCost({ energyCost: 100, gridCost: 0, engnextCost: 0, consumptionKwh: 50 }) - 2) < 1e-9);
+
+const settlement = computeSettlement({
+  energyInvoiceAmount: 23195.1,
+  distributorInvoiceAmount: 25178.38,
+  engnextFeePercent: 20,
+  captiveEnergyTotal: 32768.8,
+  captiveDistributorTotal: 30400.98,
+  acrLines: [],
+});
+assert.ok(Math.abs(settlement.faturaAntes - 63169.78) < 0.02);
+assert.ok(Math.abs(settlement.economiaMensal - 14796.3) < 0.02);
+assert.ok(Math.abs(settlement.economiaLiquida - 11837.04) < 0.05);
+const report = renderSettlementReportHtml({
+  project: { company: "Prime Protection" },
+  competence: "2026-07",
+  input: { consumerUnit: "200774036", energyInvoiceNumber: "NF-E", distributorInvoiceNumber: "NF-D" },
+  calc: settlement,
+});
+assert.match(report, /RELATÓRIO DE ECONOMIAS/);
+assert.match(report, /ANTES DA ENGNEXT/);
+assert.match(report, /DEPOIS DA ENGNEXT/);
 
 console.log("smoke ok");
