@@ -5,6 +5,9 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { sql } from "./db.js";
 import { getIdentity } from "./cursor/identity.js";
+import { lookupCnpj } from "./cnpjLookup.js";
+import { normalizeLeadSheet, publicLeadData, defaultFinancialSetup } from "./leadSheet.js";
+import { isValidCnpj, digitsOnly } from "./validators.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -34,7 +37,7 @@ const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
 const MIN_PASSWORD_LEN = 10;
 /** Publish fingerprint — bump to force a fresh Apps security review. */
-const BUILD_ID = "2026-12-11T12:40Z-manchester-ui";
+const BUILD_ID = "2026-12-11T14:45Z-lead-sheet";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
@@ -309,13 +312,23 @@ function mapProject(row, viewer = null) {
   // Partners must not receive the admin owner email (low-severity review finding).
   const ownerEmail =
     viewer && viewer.role !== "admin" ? viewer.email : row.owner_email;
+  let leadData = row.lead_data;
+  if (typeof leadData === "string") {
+    try {
+      leadData = JSON.parse(leadData);
+    } catch {
+      leadData = {};
+    }
+  }
   return {
     id: row.id,
     title: row.title,
     company: row.company,
+    cnpj: row.cnpj || leadData?.company?.cnpj || "",
     serviceType: row.pipeline,
     stage: row.stage,
     notes: row.notes,
+    leadData: publicLeadData(leadData || {}),
     ownerEmail,
     partnerEmail,
     createdAt: new Date(row.created_at).getTime(),
@@ -395,6 +408,86 @@ function createSession(user) {
     expiresAt: Date.now() + SESSION_TTL_MS,
   });
   return sid;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function moneyBr(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
+  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function renderFinancialProposalHtml(project) {
+  const company = project.leadData?.company || {};
+  const setup = project.leadData?.financialSetup || defaultFinancialSetup();
+  const manager = setup.manager || {};
+  const addr = company.address || {};
+  const cityUf = [addr.city, addr.state].filter(Boolean).join(", ");
+  return `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"/>
+<title>Proposta — ${escapeHtml(company.legalName || project.company)}</title>
+<style>
+  body{font-family:Georgia,serif;color:#111;margin:0;background:#f7f4ef}
+  .page{max-width:820px;margin:0 auto;padding:40px 32px;background:#fff}
+  h1{font-size:28px;letter-spacing:.12em;margin:0}
+  h2{font-size:14px;letter-spacing:.2em;text-transform:uppercase;margin:28px 0 10px;color:#a85a00}
+  .muted{color:#666;font-size:14px;line-height:1.5}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  th,td{border-bottom:1px solid #e7e0d6;padding:10px 6px;text-align:left}
+  th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#777}
+  .box{border:1px solid #e7e0d6;padding:14px 16px;margin-top:12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media print{body{background:#fff}.page{padding:0}}
+</style></head><body><div class="page">
+  <p class="muted">ATHOS PAY · SOLUÇÕES DE PAGAMENTO</p>
+  <h1>PROPOSTA COMERCIAL</h1>
+  <p class="muted">Pagamentos Empresariais | Controle Total e Proteção</p>
+  <div class="box">
+    <strong>${escapeHtml(company.legalName || project.company)}</strong><br/>
+    CNPJ ${escapeHtml(company.cnpj || project.cnpj || "—")}
+    ${cityUf ? ` · ${escapeHtml(cityUf)}` : ""}
+  </div>
+  <h2>Escopo</h2>
+  <p class="muted">Fornecimento de conta empresarial segura para receber valores e administrar a operação com autonomia (boletos, pagamentos, PIX e links).</p>
+  <h2>Cash In — Recebimentos</h2>
+  <table><thead><tr><th>Serviço</th><th>Tarifa</th><th>Critério</th></tr></thead><tbody>
+    <tr><td>Pix / boleto recebido</td><td>${escapeHtml(String(setup.cashInPixBoletoPercent))}%</td><td>Sobre o valor recebido</td></tr>
+    <tr><td>Emissão de boleto</td><td>${escapeHtml(moneyBr(setup.cashInBoletoIssueFee))}</td><td>Por boleto emitido</td></tr>
+  </tbody></table>
+  <h2>Cash Out — Pagamentos</h2>
+  <table><thead><tr><th>Serviço</th><th>Tarifa</th><th>Critério</th></tr></thead><tbody>
+    <tr><td>Pix enviado</td><td>${escapeHtml(moneyBr(setup.cashOutPixFee))}</td><td>Por transação de saída</td></tr>
+    <tr><td>Transferência enviada</td><td>${escapeHtml(moneyBr(setup.cashOutTransferFee))}</td><td>Por transação</td></tr>
+  </tbody></table>
+  <div class="grid" style="margin-top:18px">
+    <div class="box"><div class="muted">Setup Inicial | Pagamento único</div><strong>${escapeHtml(moneyBr(setup.setupFee))}</strong></div>
+    <div class="box"><div class="muted">Conta digital | Mensalidade</div><strong>${escapeHtml(moneyBr(setup.digitalAccountMonthly))}</strong></div>
+  </div>
+  <h2>Condições comerciais</h2>
+  <ul class="muted">
+    <li>${escapeHtml(setup.commercialNotes || "")}</li>
+    <li>Prazo abertura conta: ${escapeHtml(String(setup.accountOpenHoursAfterKyc))}h a partir da KYC.</li>
+    <li>Prazo contratual: ${escapeHtml(setup.contractTerm || "—")}</li>
+    <li>Rescisão e permanência: aviso prévio de ${escapeHtml(String(setup.terminationNoticeDays))} dias.</li>
+    <li>${escapeHtml(setup.cardMachineOptionalNotes || "")}</li>
+    <li>${escapeHtml(setup.undetailedTariffsNotes || "")}</li>
+  </ul>
+  <h2>Gestor responsável</h2>
+  <p class="muted">
+    <strong>${escapeHtml(manager.name || "—")}</strong><br/>
+    ${escapeHtml(manager.role || "")}<br/>
+    ${escapeHtml(manager.email || "")}<br/>
+    ${escapeHtml((manager.phones || []).join(" | "))}
+  </p>
+  <p class="muted" style="margin-top:28px">Gerado pela Plataforma Grupo Vicentini · ${escapeHtml(new Date().toLocaleDateString("pt-BR"))}</p>
+</div></body></html>`;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -609,6 +702,26 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
 
+    if (pathname === "/api/cnpj/lookup" && req.method === "POST") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const body = await readBody(req);
+      try {
+        if (!isValidCnpj(body.cnpj)) return json(res, 400, { error: "invalid_cnpj" });
+        const company = await lookupCnpj(body.cnpj);
+        return json(res, 200, { company });
+      } catch (error) {
+        const status = error.status || 502;
+        const code =
+          error.message === "invalid_cnpj"
+            ? "invalid_cnpj"
+            : status === 404
+              ? "cnpj_not_found"
+              : "cnpj_lookup_failed";
+        return json(res, status, { error: code });
+      }
+    }
+
     if (pathname === "/api/projects" && req.method === "GET") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
@@ -631,14 +744,24 @@ const server = http.createServer(async (req, res) => {
         return json(res, 429, { error: "project_limit" });
       }
       const body = await readBody(req);
-      const title = String(body.title || "").trim().slice(0, 120);
-      const company = String(body.company || "").trim().slice(0, 120);
       const serviceType = String(body.serviceType || body.pipeline || "");
       const stage = String(body.stage || "prospecting");
       const notes = String(body.notes || "").trim().slice(0, 800);
-      if (!title || !company || !SERVICE_TYPES.includes(serviceType) || !STAGES.includes(stage)) {
+      if (!SERVICE_TYPES.includes(serviceType) || !STAGES.includes(stage)) {
         return json(res, 400, { error: "invalid_project" });
       }
+      let sheet;
+      try {
+        sheet = normalizeLeadSheet(body, serviceType);
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message || "invalid_lead" });
+      }
+      const company = sheet.companyName || String(body.company || "").trim().slice(0, 120);
+      const title =
+        String(body.title || "").trim().slice(0, 120) ||
+        (sheet.cnpj ? `Lead ${digitsOnly(sheet.cnpj).slice(0, 8)}` : "Novo lead");
+      if (!company) return json(res, 400, { error: "invalid_project" });
+
       const adminRows = await sql(
         "select email from users where role = 'admin' and active = true order by created_at asc limit 1"
       );
@@ -646,12 +769,43 @@ const server = http.createServer(async (req, res) => {
       const id = crypto.randomUUID();
       const partnerEmail = auth.user.role === "partner" ? auth.user.email : null;
       const rows = await sql(
-        `insert into projects (id, title, company, pipeline, stage, notes, owner_email, partner_email)
-         values ($1,$2,$3,$4,$5,$6,$7,$8)
+        `insert into projects (id, title, company, pipeline, stage, notes, owner_email, partner_email, cnpj, lead_data)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb)
          returning *`,
-        [id, title, company, serviceType, stage, notes, ownerEmail, partnerEmail]
+        [
+          id,
+          title,
+          company,
+          serviceType,
+          stage,
+          notes,
+          ownerEmail,
+          partnerEmail,
+          sheet.cnpj,
+          JSON.stringify(sheet.leadData),
+        ]
       );
       return json(res, 201, { project: mapProject(rows[0], auth.user) });
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/proposal") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/projects/".length, -"/proposal".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      const project = rows[0];
+      if (!project || !canSeeProject(auth.user, project)) return json(res, 404, { error: "not_found" });
+      const mapped = mapProject(project, auth.user);
+      if (mapped.serviceType !== "financial_setup") {
+        return json(res, 400, { error: "proposal_only_financial_setup" });
+      }
+      const html = renderFinancialProposalHtml(mapped);
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        ...securityHeaders(),
+      });
+      return res.end(html);
     }
 
     if (pathname.startsWith("/api/projects/") && req.method === "PATCH") {
@@ -667,9 +821,49 @@ const server = http.createServer(async (req, res) => {
         stage = String(body.stage);
         if (!STAGES.includes(stage)) return json(res, 400, { error: "invalid_stage" });
       }
+
+      let title = project.title;
+      let company = project.company;
+      let notes = project.notes;
+      let cnpj = project.cnpj;
+      let leadData = project.lead_data;
+      let serviceType = project.pipeline;
+
+      if (body.title != null) title = String(body.title).trim().slice(0, 120) || title;
+      if (body.notes != null) notes = String(body.notes).trim().slice(0, 800);
+      if (body.serviceType != null) {
+        if (!SERVICE_TYPES.includes(String(body.serviceType))) {
+          return json(res, 400, { error: "invalid_service_type" });
+        }
+        serviceType = String(body.serviceType);
+      }
+      if (body.companyDetails || body.contact || body.legalRep || body.financialSetup || body.energy || body.tax || body.company) {
+        try {
+          const sheet = normalizeLeadSheet({ ...body, company: body.company || company }, serviceType);
+          company = sheet.companyName || company;
+          cnpj = sheet.cnpj;
+          leadData = sheet.leadData;
+        } catch (error) {
+          return json(res, error.status || 400, { error: error.message || "invalid_lead" });
+        }
+      }
+
       const updated = await sql(
-        `update projects set stage = $1, updated_at = now() where id = $2 returning *`,
-        [stage, id]
+        `update projects
+         set stage = $1, title = $2, company = $3, notes = $4, pipeline = $5,
+             cnpj = $6, lead_data = $7::jsonb, updated_at = now()
+         where id = $8
+         returning *`,
+        [
+          stage,
+          title,
+          company,
+          notes,
+          serviceType,
+          cnpj,
+          typeof leadData === "string" ? leadData : JSON.stringify(leadData || {}),
+          id,
+        ]
       );
       return json(res, 200, { project: mapProject(updated[0], auth.user) });
     }

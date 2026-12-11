@@ -232,12 +232,22 @@
   }
   .modal-backdrop.on { display: flex; }
   .modal {
-    width: min(520px, 100%); border: 1px solid var(--line);
-    background: var(--obsidian-2); padding: 1.5rem;
+    width: min(760px, 100%); max-height: min(92vh, 900px); overflow: auto;
+    border: 1px solid var(--line); background: var(--obsidian-2); padding: 1.5rem;
   }
-  .modal h3 { margin: 0 0 1rem; font-family: var(--font-display); font-weight: 300; font-size: 1.5rem; }
+  .modal h3 { margin: 0 0 .35rem; font-family: var(--font-display); font-weight: 300; font-size: 1.5rem; }
+  .modal .modal-lede { margin: 0 0 1rem; color: var(--bone-dim); font-size: 13px; }
   .modal .row { display: grid; gap: .85rem; }
-  .modal .actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.25rem; }
+  .modal .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .modal .grid-3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: .75rem; align-items: end; }
+  .modal .section {
+    margin-top: .35rem; padding-top: .85rem; border-top: 1px solid var(--line);
+  }
+  .modal .section h4 {
+    margin: 0 0 .75rem; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--bronze);
+  }
+  .modal .actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.25rem; position: sticky; bottom: 0; background: var(--obsidian-2); padding-top: .75rem; }
+  .lookup-err { min-height: 1rem; color: var(--danger); font-size: 12px; }
   textarea {
     width: 100%; min-height: 90px; resize: vertical; background: transparent;
     border: 1px solid var(--line); padding: .75rem; outline: none;
@@ -257,6 +267,7 @@
     .sidebar.open { transform: translateX(0); }
     #btn-menu { display: inline-flex; }
     .board { grid-template-columns: repeat(6, minmax(180px, 1fr)); }
+    .modal .grid-2, .modal .grid-3 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -379,31 +390,112 @@
 
 <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
   <div class="modal">
-    <h3>Novo Lead</h3>
+    <h3>Folha de cadastro — Novo Lead</h3>
+    <p class="modal-lede">Cadastro no molde Manchester: CNPJ com busca automática, contatos e condições por serviço.</p>
     <form id="project-form" class="row">
-      <div class="field">
-        <label for="p-company">Cliente / empresa</label>
-        <input id="p-company" required maxlength="120" />
+      <div class="section" style="border-top:0;padding-top:0;margin-top:0">
+        <h4>Empresa</h4>
+        <div class="grid-3">
+          <div class="field" style="margin:0">
+            <label for="p-cnpj">CNPJ</label>
+            <input id="p-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18" />
+          </div>
+          <div class="field" style="margin:0">
+            <label for="p-service">Tipo de serviço</label>
+            <select id="p-service" required></select>
+          </div>
+          <button class="btn sm" type="button" id="btn-cnpj-lookup">Buscar CNPJ</button>
+        </div>
+        <div class="lookup-err" id="cnpj-err" aria-live="polite"></div>
+        <div class="grid-2" style="margin-top:.75rem">
+          <div class="field"><label for="p-legal-name">Razão social</label><input id="p-legal-name" required maxlength="200" /></div>
+          <div class="field"><label for="p-trade-name">Nome fantasia</label><input id="p-trade-name" maxlength="200" /></div>
+          <div class="field"><label for="p-status">Situação</label><input id="p-status" maxlength="80" /></div>
+          <div class="field"><label for="p-cnae">CNAE</label><input id="p-cnae" maxlength="20" /></div>
+          <div class="field" style="grid-column:1/-1"><label for="p-cnae-desc">Descrição CNAE</label><input id="p-cnae-desc" maxlength="200" /></div>
+          <div class="field"><label for="p-street">Logradouro</label><input id="p-street" maxlength="160" /></div>
+          <div class="field"><label for="p-number">Número</label><input id="p-number" maxlength="30" /></div>
+          <div class="field"><label for="p-district">Bairro</label><input id="p-district" maxlength="80" /></div>
+          <div class="field"><label for="p-city">Município</label><input id="p-city" maxlength="80" /></div>
+          <div class="field"><label for="p-state">UF</label><input id="p-state" maxlength="2" /></div>
+          <div class="field"><label for="p-zip">CEP</label><input id="p-zip" maxlength="9" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="p-title">Título / oportunidade</label><input id="p-title" maxlength="120" placeholder="Opcional" /></div>
+          <div class="field"><label for="p-stage">Fase</label><select id="p-stage" required></select></div>
+        </div>
       </div>
-      <div class="field">
-        <label for="p-title">Título / oportunidade</label>
-        <input id="p-title" required maxlength="120" />
+
+      <div class="section">
+        <h4>Pessoa de contato na empresa</h4>
+        <div class="grid-2">
+          <div class="field"><label for="c-name">Nome</label><input id="c-name" maxlength="120" /></div>
+          <div class="field"><label for="c-role">Função</label><input id="c-role" maxlength="80" /></div>
+          <div class="field"><label for="c-phone">Telefone</label><input id="c-phone" maxlength="40" /></div>
+          <div class="field"><label for="c-email">E-mail</label><input id="c-email" type="email" maxlength="160" /></div>
+          <div class="field"><label for="c-cpf">CPF</label><input id="c-cpf" inputmode="numeric" maxlength="14" /></div>
+        </div>
       </div>
-      <div class="field">
-        <label for="p-service">Tipo de serviço</label>
-        <select id="p-service" required></select>
+
+      <div class="section">
+        <h4>Representante legal</h4>
+        <div class="grid-2">
+          <div class="field"><label for="l-name">Nome</label><input id="l-name" maxlength="120" /></div>
+          <div class="field"><label for="l-role">Função</label><input id="l-role" maxlength="80" /></div>
+          <div class="field"><label for="l-phone">Telefone</label><input id="l-phone" maxlength="40" /></div>
+          <div class="field"><label for="l-email">E-mail</label><input id="l-email" type="email" maxlength="160" /></div>
+          <div class="field"><label for="l-cpf">CPF</label><input id="l-cpf" inputmode="numeric" maxlength="14" /></div>
+        </div>
       </div>
-      <div class="field">
-        <label for="p-stage">Fase</label>
-        <select id="p-stage" required></select>
+
+      <div class="section" id="section-financial" style="display:none">
+        <h4>Setup Financeiro — taxas e condições (Athos Pay)</h4>
+        <div class="grid-2">
+          <div class="field"><label for="f-setup">Taxa Setup (R$ · pagamento único)</label><input id="f-setup" type="number" step="0.01" min="0" /></div>
+          <div class="field"><label for="f-monthly">Mensalidade conta digital (R$)</label><input id="f-monthly" type="number" step="0.01" min="0" /></div>
+          <div class="field"><label for="f-cashin-pct">Cash In · Pix/boleto recebido (%)</label><input id="f-cashin-pct" type="number" step="0.01" min="0" /></div>
+          <div class="field"><label for="f-boleto">Cash In · Emissão de boleto (R$)</label><input id="f-boleto" type="number" step="0.01" min="0" /></div>
+          <div class="field"><label for="f-pix-out">Cash Out · Pix enviado (R$)</label><input id="f-pix-out" type="number" step="0.01" min="0" /></div>
+          <div class="field"><label for="f-ted-out">Cash Out · Transferência enviada (R$)</label><input id="f-ted-out" type="number" step="0.01" min="0" /></div>
+          <div class="field"><label for="f-kyc-hours">Prazo abertura conta após KYC (horas)</label><input id="f-kyc-hours" type="number" min="1" /></div>
+          <div class="field"><label for="f-contract">Prazo contratual</label><input id="f-contract" maxlength="80" /></div>
+          <div class="field"><label for="f-notice">Rescisão · aviso prévio (dias)</label><input id="f-notice" type="number" min="0" /></div>
+          <div class="field" style="grid-column:1/-1"><label for="f-card-notes">Máquina de cartão (opcional)</label><textarea id="f-card-notes" maxlength="500"></textarea></div>
+          <div class="field" style="grid-column:1/-1"><label for="f-undetailed">Tarifas não detalhadas</label><textarea id="f-undetailed" maxlength="500"></textarea></div>
+          <div class="field" style="grid-column:1/-1"><label for="f-commercial">Observações comerciais</label><textarea id="f-commercial" maxlength="800"></textarea></div>
+          <div class="field"><label for="f-mgr-name">Gestor · nome</label><input id="f-mgr-name" maxlength="120" /></div>
+          <div class="field"><label for="f-mgr-role">Gestor · cargo</label><input id="f-mgr-role" maxlength="80" /></div>
+          <div class="field"><label for="f-mgr-email">Gestor · e-mail</label><input id="f-mgr-email" type="email" maxlength="160" /></div>
+          <div class="field"><label for="f-mgr-phones">Gestor · telefones (separe com |)</label><input id="f-mgr-phones" maxlength="120" /></div>
+        </div>
       </div>
-      <div class="field">
-        <label for="p-notes">Observações</label>
-        <textarea id="p-notes" maxlength="800"></textarea>
+
+      <div class="section" id="section-energy" style="display:none">
+        <h4>Energia</h4>
+        <div class="grid-2">
+          <div class="field"><label for="e-kwh">Consumo mensal estimado (kWh)</label><input id="e-kwh" type="number" min="0" step="0.01" /></div>
+          <div class="field"><label for="e-bill">Valor da fatura (R$)</label><input id="e-bill" type="number" min="0" step="0.01" /></div>
+          <div class="field" style="grid-column:1/-1"><label for="e-notes">Observações</label><textarea id="e-notes" maxlength="400"></textarea></div>
+        </div>
       </div>
+
+      <div class="section" id="section-tax" style="display:none">
+        <h4>Tributária</h4>
+        <div class="grid-2">
+          <div class="field"><label for="t-type">Tributo / tema</label><input id="t-type" maxlength="80" placeholder="Ex.: PIS/COFINS, ICMS" /></div>
+          <div class="field"><label for="t-amount">Valor estimado (R$)</label><input id="t-amount" type="number" min="0" step="0.01" /></div>
+          <div class="field" style="grid-column:1/-1"><label for="t-notes">Observações</label><textarea id="t-notes" maxlength="400"></textarea></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h4>Observações gerais</h4>
+        <div class="field"><label for="p-notes">Notas</label><textarea id="p-notes" maxlength="800"></textarea></div>
+      </div>
+
       <div class="actions">
         <button class="btn ghost sm" type="button" id="modal-cancel">Cancelar</button>
-        <button class="btn sm" type="submit">Salvar</button>
+        <button class="btn sm" type="submit">Salvar lead</button>
       </div>
     </form>
   </div>
@@ -591,6 +683,7 @@ function cardHtml(p) {
         <span class="tag ${svc.css}">${escapeHtml(svc.label)}</span>
       </div>
       <div class="card-actions">
+        ${p.serviceType === "financial_setup" ? `<button type="button" data-proposal="${escapeHtml(p.id)}">Proposta</button>` : ""}
         <button type="button" data-del="${escapeHtml(p.id)}">Excluir</button>
       </div>
     </article>
@@ -639,6 +732,11 @@ function renderPipeline() {
       await api("/api/projects/" + btn.dataset.del, { method: "DELETE" });
       await refreshProjects();
       render();
+    });
+  });
+  root.querySelectorAll("[data-proposal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.open("/api/projects/" + btn.dataset.proposal + "/proposal", "_blank", "noopener");
     });
   });
 }
@@ -755,6 +853,32 @@ function render() {
   if (state.view === "users") renderUsers();
 }
 
+function toggleServiceSections() {
+  const service = document.getElementById("p-service").value;
+  document.getElementById("section-financial").style.display =
+    service === "financial_setup" ? "block" : "none";
+  document.getElementById("section-energy").style.display = service === "energy" ? "block" : "none";
+  document.getElementById("section-tax").style.display = service === "tax" ? "block" : "none";
+}
+
+function fillFinancialDefaults() {
+  document.getElementById("f-setup").value = "6000";
+  document.getElementById("f-monthly").value = "0";
+  document.getElementById("f-cashin-pct").value = "1.98";
+  document.getElementById("f-boleto").value = "1.49";
+  document.getElementById("f-pix-out").value = "0.29";
+  document.getElementById("f-ted-out").value = "0.29";
+  document.getElementById("f-kyc-hours").value = "72";
+  document.getElementById("f-contract").value = "Indeterminado";
+  document.getElementById("f-notice").value = "30";
+  document.getElementById("f-card-notes").value =
+    "Caso o cliente opte por máquina de cartão, as tarifas aplicáveis serão descritas em anexo.";
+  document.getElementById("f-undetailed").value =
+    "Liquidação de boletos, recebimento por cartão, link de pagamento e demais serviços: valores a constar da tabela comercial e do contrato.";
+  document.getElementById("f-commercial").value =
+    "As condições descritas são especialmente estabelecidas para o cliente em questão. O pagamento do Setup é feito no ato da abertura da conta.";
+}
+
 function openModal() {
   document.getElementById("p-service").innerHTML = SERVICE_TYPES.map(
     (s) => `<option value="${s.id}">${s.label}</option>`
@@ -765,11 +889,48 @@ function openModal() {
   if (state.serviceFilter !== "all") {
     document.getElementById("p-service").value = state.serviceFilter;
   }
-  document.getElementById("p-title").value = "";
-  document.getElementById("p-company").value = "";
-  document.getElementById("p-notes").value = "";
+  [
+    "p-cnpj","p-legal-name","p-trade-name","p-status","p-cnae","p-cnae-desc","p-street","p-number",
+    "p-district","p-city","p-state","p-zip","p-title","p-notes",
+    "c-name","c-role","c-phone","c-email","c-cpf",
+    "l-name","l-role","l-phone","l-email","l-cpf",
+    "e-kwh","e-bill","e-notes","t-type","t-amount","t-notes",
+    "f-mgr-name","f-mgr-role","f-mgr-email","f-mgr-phones",
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  document.getElementById("cnpj-err").textContent = "";
+  fillFinancialDefaults();
+  toggleServiceSections();
   document.getElementById("modal").classList.add("on");
-  document.getElementById("p-company").focus();
+  document.getElementById("p-cnpj").focus();
+}
+
+function applyCompanyLookup(company) {
+  document.getElementById("p-cnpj").value = company.cnpj || "";
+  document.getElementById("p-legal-name").value = company.legalName || "";
+  document.getElementById("p-trade-name").value = company.tradeName || "";
+  document.getElementById("p-status").value = company.status || "";
+  document.getElementById("p-cnae").value = company.cnae || "";
+  document.getElementById("p-cnae-desc").value = company.cnaeDescription || "";
+  const addr = company.address || {};
+  document.getElementById("p-street").value = addr.street || "";
+  document.getElementById("p-number").value = addr.number || "";
+  document.getElementById("p-district").value = addr.district || "";
+  document.getElementById("p-city").value = addr.city || "";
+  document.getElementById("p-state").value = addr.state || "";
+  document.getElementById("p-zip").value = addr.zip || "";
+}
+
+function readPerson(prefix) {
+  return {
+    name: document.getElementById(prefix + "-name").value,
+    role: document.getElementById(prefix + "-role").value,
+    phone: document.getElementById(prefix + "-phone").value,
+    email: document.getElementById(prefix + "-email").value,
+    cpf: document.getElementById(prefix + "-cpf").value,
+  };
 }
 
 document.getElementById("service-filters").addEventListener("click", (e) => {
@@ -872,23 +1033,109 @@ document.getElementById("modal-cancel").addEventListener("click", () => {
 document.getElementById("modal").addEventListener("click", (e) => {
   if (e.target.id === "modal") document.getElementById("modal").classList.remove("on");
 });
+document.getElementById("p-service").addEventListener("change", toggleServiceSections);
+
+document.getElementById("btn-cnpj-lookup").addEventListener("click", async () => {
+  const err = document.getElementById("cnpj-err");
+  const btn = document.getElementById("btn-cnpj-lookup");
+  err.textContent = "";
+  btn.disabled = true;
+  try {
+    const data = await api("/api/cnpj/lookup", {
+      method: "POST",
+      body: JSON.stringify({ cnpj: document.getElementById("p-cnpj").value }),
+    });
+    applyCompanyLookup(data.company || {});
+  } catch (error) {
+    err.textContent =
+      error.data?.error === "invalid_cnpj"
+        ? "CNPJ inválido."
+        : error.data?.error === "cnpj_not_found"
+          ? "CNPJ não encontrado."
+          : "Não foi possível consultar o CNPJ. Preencha manualmente.";
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 document.getElementById("project-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await api("/api/projects", {
-    method: "POST",
-    body: JSON.stringify({
-      title: document.getElementById("p-title").value,
-      company: document.getElementById("p-company").value,
-      serviceType: document.getElementById("p-service").value,
-      stage: document.getElementById("p-stage").value,
-      notes: document.getElementById("p-notes").value,
-    }),
-  });
-  document.getElementById("modal").classList.remove("on");
-  await refreshProjects();
-  if (state.view !== "pipeline" && state.view !== "clients") setView("pipeline");
-  else render();
+  const serviceType = document.getElementById("p-service").value;
+  const payload = {
+    title: document.getElementById("p-title").value,
+    serviceType,
+    stage: document.getElementById("p-stage").value,
+    notes: document.getElementById("p-notes").value,
+    companyDetails: {
+      cnpj: document.getElementById("p-cnpj").value,
+      legalName: document.getElementById("p-legal-name").value,
+      tradeName: document.getElementById("p-trade-name").value,
+      status: document.getElementById("p-status").value,
+      cnae: document.getElementById("p-cnae").value,
+      cnaeDescription: document.getElementById("p-cnae-desc").value,
+      address: {
+        street: document.getElementById("p-street").value,
+        number: document.getElementById("p-number").value,
+        district: document.getElementById("p-district").value,
+        city: document.getElementById("p-city").value,
+        state: document.getElementById("p-state").value,
+        zip: document.getElementById("p-zip").value,
+      },
+    },
+    contact: readPerson("c"),
+    legalRep: readPerson("l"),
+  };
+  if (serviceType === "financial_setup") {
+    payload.financialSetup = {
+      setupFee: document.getElementById("f-setup").value,
+      digitalAccountMonthly: document.getElementById("f-monthly").value,
+      cashInPixBoletoPercent: document.getElementById("f-cashin-pct").value,
+      cashInBoletoIssueFee: document.getElementById("f-boleto").value,
+      cashOutPixFee: document.getElementById("f-pix-out").value,
+      cashOutTransferFee: document.getElementById("f-ted-out").value,
+      accountOpenHoursAfterKyc: document.getElementById("f-kyc-hours").value,
+      contractTerm: document.getElementById("f-contract").value,
+      terminationNoticeDays: document.getElementById("f-notice").value,
+      cardMachineOptionalNotes: document.getElementById("f-card-notes").value,
+      undetailedTariffsNotes: document.getElementById("f-undetailed").value,
+      commercialNotes: document.getElementById("f-commercial").value,
+      manager: {
+        name: document.getElementById("f-mgr-name").value,
+        role: document.getElementById("f-mgr-role").value,
+        email: document.getElementById("f-mgr-email").value,
+        phones: document.getElementById("f-mgr-phones").value,
+      },
+    };
+  }
+  if (serviceType === "energy") {
+    payload.energy = {
+      monthlyConsumptionKwh: document.getElementById("e-kwh").value,
+      billAmount: document.getElementById("e-bill").value,
+      notes: document.getElementById("e-notes").value,
+    };
+  }
+  if (serviceType === "tax") {
+    payload.tax = {
+      taxType: document.getElementById("t-type").value,
+      estimatedAmount: document.getElementById("t-amount").value,
+      notes: document.getElementById("t-notes").value,
+    };
+  }
+  try {
+    await api("/api/projects", { method: "POST", body: JSON.stringify(payload) });
+    document.getElementById("modal").classList.remove("on");
+    await refreshProjects();
+    if (state.view !== "pipeline" && state.view !== "clients") setView("pipeline");
+    else render();
+  } catch (error) {
+    alert(
+      error.data?.error === "invalid_cpf"
+        ? "CPF inválido. Verifique contato ou representante."
+        : error.data?.error === "invalid_cnpj"
+          ? "CNPJ inválido."
+          : "Não foi possível salvar o lead."
+    );
+  }
 });
 
 document.getElementById("user-modal-cancel").addEventListener("click", () => {
