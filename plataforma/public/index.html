@@ -47,7 +47,6 @@
   .screen { position: relative; z-index: 1; min-height: 100vh; display: none; }
   .screen.on { display: flex; flex-direction: column; }
 
-  /* —— Login —— */
   #screen-login { align-items: center; justify-content: center; padding: 2rem 1.25rem; }
   .login-card {
     width: min(420px, 100%);
@@ -64,19 +63,20 @@
   .login-card .lede { color: var(--bone-dim); font-size: .95rem; line-height: 1.5; margin: 0 0 1.75rem; }
   .field { display: flex; flex-direction: column; gap: .45rem; margin-bottom: 1rem; }
   .field label { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--bone-dim); }
-  .field input {
+  .field input, .field select, .field textarea {
     width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line);
     padding: .85rem 0; outline: none; transition: border-color .25s;
   }
-  .field input:focus { border-bottom-color: var(--bronze); }
+  .field input:focus, .field select:focus, .field textarea:focus { border-bottom-color: var(--bronze); }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
     width: 100%; padding: 1rem 1.25rem; margin-top: .5rem;
     background: var(--bronze); color: var(--obsidian);
     font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600;
-    transition: background .25s, transform .15s;
+    transition: background .25s;
   }
   .btn:hover { background: var(--bone); }
+  .btn:disabled { opacity: .55; cursor: wait; }
   .btn.ghost {
     width: auto; background: transparent; color: var(--bone-dim);
     border: 1px solid var(--line); padding: .65rem 1rem;
@@ -84,16 +84,11 @@
   .btn.ghost:hover { color: var(--bone); border-color: var(--bronze); }
   .btn.sm { width: auto; padding: .7rem 1rem; font-size: 10px; }
   .login-err { min-height: 1.25rem; color: var(--danger); font-size: .85rem; margin: .25rem 0 .5rem; }
-  .sample-note {
+  .login-hint {
     margin-top: 1.35rem; padding-top: 1.1rem; border-top: 1px solid var(--line);
     font-size: .78rem; color: var(--bone-dim); line-height: 1.55;
   }
-  .sample-note code {
-    display: inline-block; margin: .15rem .1rem; padding: .15rem .4rem;
-    border: 1px solid var(--line); color: var(--bronze); font-size: .72rem;
-  }
 
-  /* —— App shell —— */
   #screen-app { min-height: 100vh; }
   .topbar {
     position: sticky; top: 0; z-index: 20;
@@ -105,10 +100,8 @@
   }
   .topbar-left { display: flex; align-items: center; gap: .75rem; min-width: 0; }
   .topbar-left img { width: 32px; height: 32px; object-fit: contain; }
-  .topbar-left .titles { min-width: 0; }
   .topbar-left .titles strong {
     display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .topbar-left .titles span { font-size: 10px; color: var(--bronze); letter-spacing: .18em; text-transform: uppercase; }
   .topbar-right { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; justify-content: flex-end; }
@@ -141,13 +134,12 @@
   .nav-item {
     width: 100%; text-align: left; padding: .8rem .75rem; margin-bottom: .25rem;
     border: 1px solid transparent; color: var(--bone-dim); font-size: .9rem;
-    transition: all .2s;
   }
   .nav-item:hover { color: var(--bone); background: var(--bone-faint); }
   .nav-item.on {
     color: var(--bone); border-color: var(--line); background: var(--bronze-soft);
   }
-  .nav-item small { display: block; margin-top: .25rem; font-size: 10px; letter-spacing: .08em; color: var(--bone-dim); }
+  .nav-item small { display: block; margin-top: .25rem; font-size: 10px; color: var(--bone-dim); }
 
   .main { padding: 1.25rem; }
   .main-head {
@@ -159,7 +151,6 @@
     font-size: clamp(1.6rem, 3vw, 2rem); letter-spacing: -.03em;
   }
   .main-head p { margin: .4rem 0 0; color: var(--bone-dim); font-size: .9rem; max-width: 42rem; }
-
   .banner {
     margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid var(--line);
     background: var(--bronze-soft); color: var(--bone-dim); font-size: .82rem;
@@ -186,12 +177,11 @@
     min-width: 1.5rem; text-align: center; padding: .15rem .35rem;
   }
   .col-b { padding: .65rem; display: flex; flex-direction: column; gap: .55rem; flex: 1; }
-
   .card {
     border: 1px solid var(--line); background: rgba(10,10,12,.75);
-    padding: .85rem; text-align: left; transition: border-color .2s, transform .15s;
+    padding: .85rem; text-align: left;
   }
-  .card:hover { border-color: rgba(184,149,108,.55); transform: translateY(-1px); }
+  .card:hover { border-color: rgba(184,149,108,.55); }
   .card .t { font-size: .95rem; font-weight: 600; margin: 0 0 .35rem; }
   .card .m { font-size: .78rem; color: var(--bone-dim); line-height: 1.45; margin: 0 0 .65rem; }
   .card .meta { display: flex; flex-wrap: wrap; gap: .35rem; }
@@ -205,12 +195,8 @@
     padding: .35rem .5rem; border: 1px solid var(--line); color: var(--bone-dim);
   }
   .card-actions button:hover { color: var(--bronze); border-color: var(--bronze); }
+  .empty { color: var(--bone-dim); font-size: .8rem; padding: 1rem .5rem; text-align: center; }
 
-  .empty {
-    color: var(--bone-dim); font-size: .8rem; padding: 1rem .5rem; text-align: center;
-  }
-
-  /* Modal */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 50; display: none;
     align-items: center; justify-content: center;
@@ -228,7 +214,6 @@
     width: 100%; min-height: 90px; resize: vertical; background: transparent;
     border: 1px solid var(--line); padding: .75rem; outline: none;
   }
-  textarea:focus, select:focus { border-color: var(--bronze); }
   select {
     width: 100%; background: var(--obsidian); border: 0; border-bottom: 1px solid var(--line);
     padding: .85rem 0; outline: none;
@@ -238,7 +223,6 @@
 <body>
 <div class="bg-mesh" aria-hidden="true"></div>
 
-<!-- LOGIN -->
 <section id="screen-login" class="screen on">
   <div class="login-card">
     <div class="login-brand">
@@ -260,17 +244,14 @@
         <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" />
       </div>
       <div class="login-err" id="login-err" aria-live="polite"></div>
-      <button class="btn" type="submit">Entrar</button>
+      <button class="btn" type="submit" id="login-btn">Entrar</button>
     </form>
-    <div class="sample-note">
-      Contas de demonstração (sample data):
-      <div><code>admin@grupovicentini.com</code> / <code>vicentini-admin</code> — visão completa</div>
-      <div><code>parceiro@grupovicentini.com</code> / <code>vicentini-parceiro</code> — indicações</div>
+    <div class="login-hint">
+      Credenciais ficam só no servidor (secrets do app). Peça acesso ao administrador do Grupo Vicentini.
     </div>
   </div>
 </section>
 
-<!-- APP -->
 <section id="screen-app" class="screen">
   <header class="topbar">
     <div class="topbar-left">
@@ -297,8 +278,8 @@
     </aside>
 
     <main class="main">
-      <div class="banner" id="sample-banner">
-        Dados de demonstração neste navegador. Em produção, projetos e parceiros ficam no servidor (Cloudflare D1).
+      <div class="banner">
+        Projetos e permissões são validados no servidor. Dados de demonstração podem ser reiniciados a cada deploy até haver banco persistente.
       </div>
       <div class="main-head">
         <div>
@@ -313,17 +294,17 @@
   </div>
 </section>
 
-<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
   <div class="modal">
-    <h3 id="modal-title">Novo projeto</h3>
+    <h3>Novo projeto</h3>
     <form id="project-form" class="row">
       <div class="field">
         <label for="p-title">Título</label>
-        <input id="p-title" required maxlength="120" placeholder="Ex.: Holding familiar — revisão tributária" />
+        <input id="p-title" required maxlength="120" />
       </div>
       <div class="field">
         <label for="p-company">Empresa / cliente</label>
-        <input id="p-company" required maxlength="120" placeholder="Razão social ou nome fantasia" />
+        <input id="p-company" required maxlength="120" />
       </div>
       <div class="field">
         <label for="p-pipeline">Vertical</label>
@@ -335,7 +316,7 @@
       </div>
       <div class="field">
         <label for="p-notes">Notas</label>
-        <textarea id="p-notes" maxlength="800" placeholder="Contexto, valor estimado, próximo passo…"></textarea>
+        <textarea id="p-notes" maxlength="800"></textarea>
       </div>
       <div class="actions">
         <button class="btn ghost sm" type="button" id="modal-cancel">Cancelar</button>
@@ -361,24 +342,6 @@ const PIPELINES = [
   { id: "insumos", label: "Insumos Fabrís", blurb: "Redução de custo com insumos." },
 ];
 
-const USERS = {
-  "admin@grupovicentini.com": {
-    email: "admin@grupovicentini.com",
-    password: "vicentini-admin",
-    name: "Gilson Lopes",
-    role: "admin",
-  },
-  "parceiro@grupovicentini.com": {
-    email: "parceiro@grupovicentini.com",
-    password: "vicentini-parceiro",
-    name: "Parceiro Demonstração",
-    role: "partner",
-  },
-};
-
-const STORE_KEY = "gv_plataforma_v1";
-const SESSION_KEY = "gv_plataforma_session_v1";
-
 const state = {
   user: null,
   pipeline: "intermediacao",
@@ -386,77 +349,28 @@ const state = {
   projects: [],
 };
 
-function uid() {
-  return "p_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+async function api(pathname, options = {}) {
+  const res = await fetch(pathname, {
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || "request_failed");
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
 }
 
-function loadStore() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if (raw && Array.isArray(raw.projects)) return raw;
-  } catch (_) {}
-  const seed = {
-    projects: [
-      {
-        id: uid(),
-        title: "Grupo industrial — M&A parcial",
-        company: "Cliente demonstração A",
-        pipeline: "intermediacao",
-        stage: "negociacao",
-        notes: "Sample: intermediação em andamento.",
-        ownerEmail: "admin@grupovicentini.com",
-        partnerEmail: "parceiro@grupovicentini.com",
-        createdAt: Date.now() - 86400000 * 4,
-      },
-      {
-        id: uid(),
-        title: "Revisão de créditos tributários",
-        company: "Cliente demonstração B",
-        pipeline: "tributaria",
-        stage: "proposta",
-        notes: "Sample: proposta enviada.",
-        ownerEmail: "admin@grupovicentini.com",
-        partnerEmail: null,
-        createdAt: Date.now() - 86400000 * 2,
-      },
-      {
-        id: uid(),
-        title: "Captação para expansão",
-        company: "Cliente demonstração C",
-        pipeline: "captacao",
-        stage: "qualificacao",
-        notes: "Sample: diligência inicial.",
-        ownerEmail: "admin@grupovicentini.com",
-        partnerEmail: "parceiro@grupovicentini.com",
-        createdAt: Date.now() - 86400000,
-      },
-      {
-        id: uid(),
-        title: "Contrato de energia / insumos",
-        company: "Cliente demonstração D",
-        pipeline: "insumos",
-        stage: "lead",
-        notes: "Sample: indicação do parceiro.",
-        ownerEmail: "admin@grupovicentini.com",
-        partnerEmail: "parceiro@grupovicentini.com",
-        createdAt: Date.now() - 3600000,
-      },
-    ],
-  };
-  localStorage.setItem(STORE_KEY, JSON.stringify(seed));
-  return seed;
-}
-
-function saveStore() {
-  localStorage.setItem(STORE_KEY, JSON.stringify({ projects: state.projects }));
-}
-
-function visibleProjects() {
-  if (!state.user) return [];
-  if (state.user.role === "admin") return state.projects;
-  return state.projects.filter(
-    (p) => p.partnerEmail === state.user.email || p.ownerEmail === state.user.email
-  );
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function pipelineMeta(id) {
@@ -479,10 +393,15 @@ function showApp() {
   render();
 }
 
+async function refreshProjects() {
+  const data = await api("/api/projects");
+  state.projects = data.projects || [];
+}
+
 function renderNav() {
   const root = document.getElementById("nav-pipelines");
   root.innerHTML = PIPELINES.map((p) => {
-    const count = visibleProjects().filter((x) => x.pipeline === p.id).length;
+    const count = state.projects.filter((x) => x.pipeline === p.id).length;
     return `<button class="nav-item ${state.view === "board" && state.pipeline === p.id ? "on" : ""}" data-pipe="${p.id}" type="button">
       ${p.label}<small>${count} projeto(s)</small>
     </button>`;
@@ -497,38 +416,6 @@ function renderNav() {
     });
   });
   document.getElementById("nav-overview").classList.toggle("on", state.view === "overview");
-}
-
-function renderBoard() {
-  const board = document.getElementById("view-board");
-  const meta = pipelineMeta(state.pipeline);
-  document.getElementById("view-title").textContent = meta.label;
-  document.getElementById("view-sub").textContent = meta.blurb;
-  document.getElementById("btn-new").style.display = "inline-flex";
-
-  const items = visibleProjects().filter((p) => p.pipeline === state.pipeline);
-  board.innerHTML = STAGES.map((stage) => {
-    const cards = items.filter((p) => p.stage === stage.id);
-    return `<div class="col" data-stage="${stage.id}">
-      <div class="col-h"><strong>${stage.label}</strong><span>${cards.length}</span></div>
-      <div class="col-b">
-        ${cards.length ? cards.map(cardHtml).join("") : '<div class="empty">Sem cards</div>'}
-      </div>
-    </div>`;
-  }).join("");
-
-  board.querySelectorAll("[data-move]").forEach((btn) => {
-    btn.addEventListener("click", () => moveProject(btn.dataset.id, btn.dataset.move));
-  });
-  board.querySelectorAll("[data-del]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (!confirm("Remover este projeto?")) return;
-      state.projects = state.projects.filter((p) => p.id !== btn.dataset.del);
-      saveStore();
-      renderNav();
-      render();
-    });
-  });
 }
 
 function cardHtml(p) {
@@ -551,6 +438,45 @@ function cardHtml(p) {
   </article>`;
 }
 
+function renderBoard() {
+  const board = document.getElementById("view-board");
+  const meta = pipelineMeta(state.pipeline);
+  document.getElementById("view-title").textContent = meta.label;
+  document.getElementById("view-sub").textContent = meta.blurb;
+  document.getElementById("btn-new").style.display = "inline-flex";
+  const items = state.projects.filter((p) => p.pipeline === state.pipeline);
+  board.innerHTML = STAGES.map((stage) => {
+    const cards = items.filter((p) => p.stage === stage.id);
+    return `<div class="col">
+      <div class="col-h"><strong>${stage.label}</strong><span>${cards.length}</span></div>
+      <div class="col-b">
+        ${cards.length ? cards.map(cardHtml).join("") : '<div class="empty">Sem cards</div>'}
+      </div>
+    </div>`;
+  }).join("");
+
+  board.querySelectorAll("[data-move]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await api("/api/projects/" + btn.dataset.id, {
+        method: "PATCH",
+        body: JSON.stringify({ stage: btn.dataset.move }),
+      });
+      await refreshProjects();
+      renderNav();
+      render();
+    });
+  });
+  board.querySelectorAll("[data-del]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Remover este projeto?")) return;
+      await api("/api/projects/" + btn.dataset.del, { method: "DELETE" });
+      await refreshProjects();
+      renderNav();
+      render();
+    });
+  });
+}
+
 function renderOverview() {
   document.getElementById("view-title").textContent = "Visão geral";
   document.getElementById("view-sub").textContent =
@@ -559,11 +485,10 @@ function renderOverview() {
       : "Resumo das suas indicações.";
   document.getElementById("btn-new").style.display = "inline-flex";
   const root = document.getElementById("view-overview");
-  const items = visibleProjects();
   root.innerHTML = `<div class="board" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));min-height:auto">
     ${PIPELINES.map((pipe) => {
-      const n = items.filter((p) => p.pipeline === pipe.id).length;
-      const closed = items.filter((p) => p.pipeline === pipe.id && p.stage === "fechado").length;
+      const n = state.projects.filter((p) => p.pipeline === pipe.id).length;
+      const closed = state.projects.filter((p) => p.pipeline === pipe.id && p.stage === "fechado").length;
       return `<button class="card" type="button" data-jump="${pipe.id}">
         <p class="t">${pipe.label}</p>
         <p class="m">${pipe.blurb}</p>
@@ -598,30 +523,11 @@ function render() {
   }
 }
 
-function moveProject(id, stage) {
-  const p = state.projects.find((x) => x.id === id);
-  if (!p) return;
-  p.stage = stage;
-  saveStore();
-  renderNav();
-  render();
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 function openModal() {
-  const pipeSelect = document.getElementById("p-pipeline");
-  const stageSelect = document.getElementById("p-stage");
-  pipeSelect.innerHTML = PIPELINES.map(
+  document.getElementById("p-pipeline").innerHTML = PIPELINES.map(
     (p) => `<option value="${p.id}" ${p.id === state.pipeline ? "selected" : ""}>${p.label}</option>`
   ).join("");
-  stageSelect.innerHTML = STAGES.map(
+  document.getElementById("p-stage").innerHTML = STAGES.map(
     (s) => `<option value="${s.id}">${s.label}</option>`
   ).join("");
   document.getElementById("p-title").value = "";
@@ -635,27 +541,40 @@ function closeModal() {
   document.getElementById("modal").classList.remove("on");
 }
 
-document.getElementById("login-form").addEventListener("submit", (e) => {
+document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const password = document.getElementById("password").value;
   const err = document.getElementById("login-err");
-  const user = USERS[email];
-  if (!user || user.password !== password) {
-    err.textContent = "E-mail ou senha inválidos.";
-    return;
-  }
+  const btn = document.getElementById("login-btn");
   err.textContent = "";
-  state.user = { email: user.email, name: user.name, role: user.role };
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(state.user));
-  const store = loadStore();
-  state.projects = store.projects;
-  showApp();
+  btn.disabled = true;
+  try {
+    const data = await api("/api/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+      }),
+    });
+    state.user = data.user;
+    await refreshProjects();
+    showApp();
+  } catch (error) {
+    if (error.status === 503) {
+      err.textContent = "Login ainda não configurado neste ambiente.";
+    } else {
+      err.textContent = "E-mail ou senha inválidos.";
+    }
+  } finally {
+    btn.disabled = false;
+  }
 });
 
-document.getElementById("btn-logout").addEventListener("click", () => {
-  sessionStorage.removeItem(SESSION_KEY);
+document.getElementById("btn-logout").addEventListener("click", async () => {
+  try {
+    await api("/api/logout", { method: "POST", body: "{}" });
+  } catch (_) {}
   state.user = null;
+  state.projects = [];
   showLogin();
 });
 
@@ -665,24 +584,22 @@ document.getElementById("modal").addEventListener("click", (e) => {
   if (e.target.id === "modal") closeModal();
 });
 
-document.getElementById("project-form").addEventListener("submit", (e) => {
+document.getElementById("project-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const project = {
-    id: uid(),
-    title: document.getElementById("p-title").value.trim(),
-    company: document.getElementById("p-company").value.trim(),
-    pipeline: document.getElementById("p-pipeline").value,
-    stage: document.getElementById("p-stage").value,
-    notes: document.getElementById("p-notes").value.trim(),
-    ownerEmail: "admin@grupovicentini.com",
-    partnerEmail: state.user.role === "partner" ? state.user.email : null,
-    createdAt: Date.now(),
-  };
-  state.projects.unshift(project);
-  state.pipeline = project.pipeline;
+  await api("/api/projects", {
+    method: "POST",
+    body: JSON.stringify({
+      title: document.getElementById("p-title").value,
+      company: document.getElementById("p-company").value,
+      pipeline: document.getElementById("p-pipeline").value,
+      stage: document.getElementById("p-stage").value,
+      notes: document.getElementById("p-notes").value,
+    }),
+  });
+  state.pipeline = document.getElementById("p-pipeline").value;
   state.view = "board";
-  saveStore();
   closeModal();
+  await refreshProjects();
   renderNav();
   render();
 });
@@ -698,13 +615,12 @@ document.getElementById("btn-menu").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("open");
 });
 
-(function boot() {
-  const store = loadStore();
-  state.projects = store.projects;
+(async function boot() {
   try {
-    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-    if (session && USERS[session.email]) {
-      state.user = session;
+    const data = await api("/api/session");
+    if (data.user) {
+      state.user = data.user;
+      await refreshProjects();
       showApp();
       return;
     }
