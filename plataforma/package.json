@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "build": "node scripts/migrate.mjs"
+    "build": "node scripts/migrate.mjs",
+    "test": "node scripts/smoke.mjs",
+    "typecheck": "node --check server.js && node --check domainApi.js && node --check leadSheet.js && node --check pendencies.js && node --check proposalHtml.js && node --check attachments.js && node --check cnpjLookup.js && node --check validators.js && node --check db.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",

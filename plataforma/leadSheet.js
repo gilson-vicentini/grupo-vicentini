@@ -156,9 +156,21 @@ export function normalizeLeadSheet(body = {}, serviceType) {
   }
   if (serviceType === "energy") {
     const energy = body.energy || {};
+    const projectCosts = Array.isArray(energy.projectCosts)
+      ? energy.projectCosts
+          .slice(0, 40)
+          .map((item) => ({
+            description: str(item?.description, 160),
+            amount: num(item?.amount, { min: 0, max: 1e9 }),
+          }))
+          .filter((item) => item.description || item.amount != null)
+      : [];
     leadData.energy = {
       monthlyConsumptionKwh: num(energy.monthlyConsumptionKwh, { min: 0, max: 1e9 }),
       billAmount: num(energy.billAmount, { min: 0, max: 1e9 }),
+      contractedSavingsPercent: num(energy.contractedSavingsPercent, { min: 0, max: 100 }),
+      monthlyFee: num(energy.monthlyFee, { min: 0, max: 1e9 }),
+      projectCosts,
       notes: str(energy.notes, 400),
     };
   }

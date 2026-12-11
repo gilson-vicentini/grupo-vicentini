@@ -8,6 +8,9 @@ import { getIdentity } from "./cursor/identity.js";
 import { lookupCnpj } from "./cnpjLookup.js";
 import { normalizeLeadSheet, publicLeadData, defaultFinancialSetup } from "./leadSheet.js";
 import { isValidCnpj, digitsOnly } from "./validators.js";
+import { computePendencies, canAdvanceToProposal } from "./pendencies.js";
+import { renderFinancialProposalHtml } from "./proposalHtml.js";
+import * as domain from "./domainApi.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -24,7 +27,7 @@ const STAGES = [
 ];
 /** Service types shared on the one pipeline board. */
 const SERVICE_TYPES = ["energy", "financial_setup", "tax"];
-const ROLES = ["admin", "partner"];
+const ROLES = ["admin", "partner", "client"];
 
 const MAX_PROJECTS = 500;
 const MAX_PROJECTS_PER_USER = 100;
@@ -37,7 +40,7 @@ const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
 const MIN_PASSWORD_LEN = 10;
 /** Publish fingerprint — bump to force a fresh Apps security review. */
-const BUILD_ID = "2026-12-11T15:15Z-manchester-visual";
+const BUILD_ID = "2026-12-11T19:40Z-lead-partners-engnext";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
@@ -251,7 +254,7 @@ function readBody(req) {
     let size = 0;
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 1_000_000) {
+      if (size > 6_000_000) {
         reject(new Error("body_too_large"));
         req.destroy();
         return;
@@ -291,12 +294,14 @@ function publicUser(row) {
     name: row.name,
     role: row.role,
     active: row.active !== false,
+    linkedProjectId: row.linked_project_id || null,
+    partnerId: row.partner_id || null,
   };
 }
 
 async function loadUserByEmail(email) {
   const rows = await sql(
-    "select id, email, name, role, password_hash, password_salt, active from users where email = $1 limit 1",
+    "select id, email, name, role, password_hash, password_salt, active, linked_project_id, partner_id from users where email = $1 limit 1",
     [email]
   );
   return rows[0] || null;
@@ -304,6 +309,9 @@ async function loadUserByEmail(email) {
 
 function canSeeProject(user, project) {
   if (user.role === "admin") return true;
+  if (user.role === "client") {
+    return user.linked_project_id && String(user.linked_project_id) === String(project.id);
+  }
   return project.partner_email === user.email || project.owner_email === user.email;
 }
 
@@ -320,7 +328,7 @@ function mapProject(row, viewer = null) {
       leadData = {};
     }
   }
-  return {
+  const mapped = {
     id: row.id,
     title: row.title,
     company: row.company,
@@ -331,7 +339,18 @@ function mapProject(row, viewer = null) {
     leadData: publicLeadData(leadData || {}),
     ownerEmail,
     partnerEmail,
+    partnerId: row.partner_id || null,
+    isDraft: Boolean(row.is_draft),
     createdAt: new Date(row.created_at).getTime(),
+    updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : null,
+  };
+  const pendencies = Array.isArray(row.pending_fields)
+    ? row.pending_fields
+    : computePendencies(mapped);
+  return {
+    ...mapped,
+    pendencies,
+    hasPendencies: pendencies.length > 0,
   };
 }
 
@@ -422,72 +441,6 @@ function moneyBr(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return "—";
   return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-function renderFinancialProposalHtml(project) {
-  const company = project.leadData?.company || {};
-  const setup = project.leadData?.financialSetup || defaultFinancialSetup();
-  const manager = setup.manager || {};
-  const addr = company.address || {};
-  const cityUf = [addr.city, addr.state].filter(Boolean).join(", ");
-  return `<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"/>
-<title>Proposta — ${escapeHtml(company.legalName || project.company)}</title>
-<style>
-  body{font-family:Georgia,serif;color:#111;margin:0;background:#f7f4ef}
-  .page{max-width:820px;margin:0 auto;padding:40px 32px;background:#fff}
-  h1{font-size:28px;letter-spacing:.12em;margin:0}
-  h2{font-size:14px;letter-spacing:.2em;text-transform:uppercase;margin:28px 0 10px;color:#a85a00}
-  .muted{color:#666;font-size:14px;line-height:1.5}
-  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
-  th,td{border-bottom:1px solid #e7e0d6;padding:10px 6px;text-align:left}
-  th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#777}
-  .box{border:1px solid #e7e0d6;padding:14px 16px;margin-top:12px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media print{body{background:#fff}.page{padding:0}}
-</style></head><body><div class="page">
-  <p class="muted">ATHOS PAY · SOLUÇÕES DE PAGAMENTO</p>
-  <h1>PROPOSTA COMERCIAL</h1>
-  <p class="muted">Pagamentos Empresariais | Controle Total e Proteção</p>
-  <div class="box">
-    <strong>${escapeHtml(company.legalName || project.company)}</strong><br/>
-    CNPJ ${escapeHtml(company.cnpj || project.cnpj || "—")}
-    ${cityUf ? ` · ${escapeHtml(cityUf)}` : ""}
-  </div>
-  <h2>Escopo</h2>
-  <p class="muted">Fornecimento de conta empresarial segura para receber valores e administrar a operação com autonomia (boletos, pagamentos, PIX e links).</p>
-  <h2>Cash In — Recebimentos</h2>
-  <table><thead><tr><th>Serviço</th><th>Tarifa</th><th>Critério</th></tr></thead><tbody>
-    <tr><td>Pix / boleto recebido</td><td>${escapeHtml(String(setup.cashInPixBoletoPercent))}%</td><td>Sobre o valor recebido</td></tr>
-    <tr><td>Emissão de boleto</td><td>${escapeHtml(moneyBr(setup.cashInBoletoIssueFee))}</td><td>Por boleto emitido</td></tr>
-  </tbody></table>
-  <h2>Cash Out — Pagamentos</h2>
-  <table><thead><tr><th>Serviço</th><th>Tarifa</th><th>Critério</th></tr></thead><tbody>
-    <tr><td>Pix enviado</td><td>${escapeHtml(moneyBr(setup.cashOutPixFee))}</td><td>Por transação de saída</td></tr>
-    <tr><td>Transferência enviada</td><td>${escapeHtml(moneyBr(setup.cashOutTransferFee))}</td><td>Por transação</td></tr>
-  </tbody></table>
-  <div class="grid" style="margin-top:18px">
-    <div class="box"><div class="muted">Setup Inicial | Pagamento único</div><strong>${escapeHtml(moneyBr(setup.setupFee))}</strong></div>
-    <div class="box"><div class="muted">Conta digital | Mensalidade</div><strong>${escapeHtml(moneyBr(setup.digitalAccountMonthly))}</strong></div>
-  </div>
-  <h2>Condições comerciais</h2>
-  <ul class="muted">
-    <li>${escapeHtml(setup.commercialNotes || "")}</li>
-    <li>Prazo abertura conta: ${escapeHtml(String(setup.accountOpenHoursAfterKyc))}h a partir da KYC.</li>
-    <li>Prazo contratual: ${escapeHtml(setup.contractTerm || "—")}</li>
-    <li>Rescisão e permanência: aviso prévio de ${escapeHtml(String(setup.terminationNoticeDays))} dias.</li>
-    <li>${escapeHtml(setup.cardMachineOptionalNotes || "")}</li>
-    <li>${escapeHtml(setup.undetailedTariffsNotes || "")}</li>
-  </ul>
-  <h2>Gestor responsável</h2>
-  <p class="muted">
-    <strong>${escapeHtml(manager.name || "—")}</strong><br/>
-    ${escapeHtml(manager.role || "")}<br/>
-    ${escapeHtml(manager.email || "")}<br/>
-    ${escapeHtml((manager.phones || []).join(" | "))}
-  </p>
-  <p class="muted" style="margin-top:28px">Gerado pela Plataforma Grupo Vicentini · ${escapeHtml(new Date().toLocaleDateString("pt-BR"))}</p>
-</div></body></html>`;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -584,7 +537,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 401, { error: "invalid_credentials" });
       }
 
-      await       await clearLoginFailures(key);
+      await clearLoginFailures(key);
       const sid = createSession(user);
       return json(
         res,
@@ -603,7 +556,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/users" && req.method === "GET") {
       if (!(await requireAdmin(req))) return json(res, 403, { error: "forbidden" });
       const rows = await sql(
-        "select id, email, name, role, active, created_at from users order by created_at asc"
+        "select id, email, name, role, active, created_at, linked_project_id, partner_id from users order by created_at asc"
       );
       return json(res, 200, {
         users: rows.map((r) => ({
@@ -621,20 +574,29 @@ const server = http.createServer(async (req, res) => {
       const name = String(body.name || "").trim().slice(0, 120);
       const role = String(body.role || "partner");
       const password = String(body.password || "");
+      const linkedProjectId = body.linkedProjectId ? String(body.linkedProjectId).slice(0, 64) : null;
+      const partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
       if (!email || !name || !isStrongPassword(password) || !ROLES.includes(role)) {
         return json(res, 400, { error: "invalid_user" });
+      }
+      if (role === "client" && !linkedProjectId) {
+        return json(res, 400, { error: "client_requires_project" });
+      }
+      if (role === "client" && linkedProjectId) {
+        const proj = await sql("select id from projects where id = $1 limit 1", [linkedProjectId]);
+        if (!proj.length) return json(res, 400, { error: "invalid_linked_project" });
       }
       const exists = await sql("select id from users where email = $1 limit 1", [email]);
       if (exists.length) return json(res, 409, { error: "email_exists" });
       const { salt, hash } = hashPassword(password);
       const id = crypto.randomUUID();
       await sql(
-        `insert into users (id, email, name, role, password_hash, password_salt, active)
-         values ($1, $2, $3, $4, $5, $6, true)`,
-        [id, email, name, role, hash, salt]
+        `insert into users (id, email, name, role, password_hash, password_salt, active, linked_project_id, partner_id)
+         values ($1, $2, $3, $4, $5, $6, true, $7, $8)`,
+        [id, email, name, role, hash, salt, role === "client" ? linkedProjectId : null, partnerId]
       );
       return json(res, 201, {
-        user: { id, email, name, role, active: true },
+        user: publicUser({ id, email, name, role, active: true, linked_project_id: linkedProjectId, partner_id: partnerId }),
       });
     }
 
@@ -644,7 +606,7 @@ const server = http.createServer(async (req, res) => {
       const id = pathname.slice("/api/users/".length);
       const body = await readBody(req);
       const rows = await sql(
-        "select id, email, name, role, active from users where id = $1 limit 1",
+        "select id, email, name, role, active, linked_project_id, partner_id from users where id = $1 limit 1",
         [id]
       );
       const user = rows[0];
@@ -653,12 +615,24 @@ const server = http.createServer(async (req, res) => {
       let name = user.name;
       let role = user.role;
       let active = user.active;
+      let linkedProjectId = user.linked_project_id || null;
+      let partnerId = user.partner_id || null;
       if (body.name != null) name = String(body.name).trim().slice(0, 120) || name;
       if (body.role != null) {
         if (!ROLES.includes(String(body.role))) return json(res, 400, { error: "invalid_role" });
         role = String(body.role);
       }
       if (body.active != null) active = Boolean(body.active);
+      if (body.linkedProjectId !== undefined) {
+        linkedProjectId = body.linkedProjectId ? String(body.linkedProjectId).slice(0, 64) : null;
+      }
+      if (body.partnerId !== undefined) {
+        partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
+      }
+      if (role === "client" && !linkedProjectId) {
+        return json(res, 400, { error: "client_requires_project" });
+      }
+      if (role !== "client") linkedProjectId = null;
 
       if (user.email === auth.user.email && (active === false || role !== "admin")) {
         return json(res, 400, { error: "cannot_demote_self" });
@@ -669,22 +643,33 @@ const server = http.createServer(async (req, res) => {
         if (!isStrongPassword(password)) return json(res, 400, { error: "invalid_password" });
         const { salt, hash } = hashPassword(password);
         await sql(
-          `update users set name = $1, role = $2, active = $3, password_hash = $4, password_salt = $5, updated_at = now()
-           where id = $6`,
-          [name, role, active, hash, salt, id]
+          `update users set name = $1, role = $2, active = $3, password_hash = $4, password_salt = $5,
+           linked_project_id = $6, partner_id = $7, updated_at = now()
+           where id = $8`,
+          [name, role, active, hash, salt, linkedProjectId, partnerId, id]
         );
       } else {
         await sql(
-          `update users set name = $1, role = $2, active = $3, updated_at = now() where id = $4`,
-          [name, role, active, id]
+          `update users set name = $1, role = $2, active = $3, linked_project_id = $4, partner_id = $5, updated_at = now() where id = $6`,
+          [name, role, active, linkedProjectId, partnerId, id]
         );
       }
       if (!active || role !== user.role) {
-        for (const [sid, s] of sessions) {
-          if (s.email === user.email) sessions.delete(sid);
+        for (const [sid, sess] of sessions) {
+          if (sess.email === user.email) sessions.delete(sid);
         }
       }
-      return json(res, 200, { user: { id, email: user.email, name, role, active } });
+      return json(res, 200, {
+        user: publicUser({
+          id,
+          email: user.email,
+          name,
+          role,
+          active,
+          linked_project_id: linkedProjectId,
+          partner_id: partnerId,
+        }),
+      });
     }
 
     if (pathname.startsWith("/api/users/") && req.method === "DELETE") {
@@ -725,6 +710,10 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/projects" && req.method === "GET") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") {
+        const rows = await sql("select * from projects where id = $1 limit 1", [auth.user.linked_project_id]);
+        return json(res, 200, { projects: rows.map((row) => mapProject(row, auth.user)) });
+      }
       const rows = await sql("select * from projects order by created_at desc");
       const projects = rows
         .filter((row) => canSeeProject(auth.user, row))
@@ -735,6 +724,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/projects" && req.method === "POST") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
       const all = await sql("select count(*)::int as c from projects");
       const mine = await sql(
         "select count(*)::int as c from projects where partner_email = $1 or owner_email = $1",
@@ -743,10 +733,15 @@ const server = http.createServer(async (req, res) => {
       if ((all[0]?.c || 0) >= MAX_PROJECTS || (mine[0]?.c || 0) >= MAX_PROJECTS_PER_USER) {
         return json(res, 429, { error: "project_limit" });
       }
-      const body = await readBody(req);
-      const serviceType = String(body.serviceType || body.pipeline || "");
-      const stage = String(body.stage || "prospecting");
+      let body = await readBody(req);
+      if (body.partnerId) {
+        const partner = await domain.getPartner(String(body.partnerId));
+        if (partner) body = domain.applyPartnerDefaults(body, partner);
+      }
+      const serviceType = String(body.serviceType || body.pipeline || "financial_setup");
+      let stage = String(body.stage || "prospecting");
       const notes = String(body.notes || "").trim().slice(0, 800);
+      const draft = Boolean(body.draft || body.isDraft);
       if (!SERVICE_TYPES.includes(serviceType) || !STAGES.includes(stage)) {
         return json(res, 400, { error: "invalid_project" });
       }
@@ -754,13 +749,37 @@ const server = http.createServer(async (req, res) => {
       try {
         sheet = normalizeLeadSheet(body, serviceType);
       } catch (error) {
-        return json(res, error.status || 400, { error: error.message || "invalid_lead" });
+        if (!draft) return json(res, error.status || 400, { error: error.message || "invalid_lead" });
+        sheet = {
+          cnpj: null,
+          companyName: String(body.companyDetails?.legalName || body.company || "Rascunho").trim().slice(0, 120),
+          leadData: { company: { legalName: String(body.companyDetails?.legalName || body.company || "").trim().slice(0, 200), cnpj: String(body.companyDetails?.cnpj || "").trim() }, contact: body.contact || null, legalRep: body.legalRep || null },
+        };
       }
-      const company = sheet.companyName || String(body.company || "").trim().slice(0, 120);
+      const company =
+        sheet.companyName ||
+        String(body.companyDetails?.legalName || body.company || "").trim().slice(0, 120) ||
+        (draft ? "Rascunho" : "");
       const title =
         String(body.title || "").trim().slice(0, 120) ||
-        (sheet.cnpj ? `Lead ${digitsOnly(sheet.cnpj).slice(0, 8)}` : "Novo lead");
-      if (!company) return json(res, 400, { error: "invalid_project" });
+        (sheet.cnpj ? `Lead ${digitsOnly(sheet.cnpj).slice(0, 8)}` : company || "Novo lead");
+      if (!company && !draft) return json(res, 400, { error: "invalid_project" });
+      if (draft && !company && !sheet.cnpj && !(body.contact?.name)) {
+        return json(res, 400, { error: "draft_needs_minimum" });
+      }
+
+      const pending = computePendencies({
+        company: company || "Rascunho",
+        cnpj: sheet.cnpj,
+        serviceType,
+        leadData: sheet.leadData,
+      });
+      if (!draft && stage === "proposal" && pending.length) {
+        return json(res, 400, { error: "lead_incomplete", pendencies: pending });
+      }
+      if (pending.length && ["proposal", "negotiation", "closed_won"].includes(stage)) {
+        stage = "prospecting";
+      }
 
       const adminRows = await sql(
         "select email from users where role = 'admin' and active = true order by created_at asc limit 1"
@@ -768,14 +787,15 @@ const server = http.createServer(async (req, res) => {
       const ownerEmail = adminRows[0]?.email || auth.user.email;
       const id = crypto.randomUUID();
       const partnerEmail = auth.user.role === "partner" ? auth.user.email : null;
+      const partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
       const rows = await sql(
-        `insert into projects (id, title, company, pipeline, stage, notes, owner_email, partner_email, cnpj, lead_data)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb)
+        `insert into projects (id, title, company, pipeline, stage, notes, owner_email, partner_email, cnpj, lead_data, partner_id, is_draft, pending_fields)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13::jsonb)
          returning *`,
         [
           id,
           title,
-          company,
+          company || "Rascunho",
           serviceType,
           stage,
           notes,
@@ -783,6 +803,9 @@ const server = http.createServer(async (req, res) => {
           partnerEmail,
           sheet.cnpj,
           JSON.stringify(sheet.leadData),
+          partnerId,
+          draft || pending.length > 0,
+          JSON.stringify(pending),
         ]
       );
       return json(res, 201, { project: mapProject(rows[0], auth.user) });
@@ -792,14 +815,14 @@ const server = http.createServer(async (req, res) => {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
       const id = pathname.slice("/api/projects/".length, -"/proposal".length);
+      const version = url.searchParams.get("version");
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
       const project = rows[0];
       if (!project || !canSeeProject(auth.user, project)) return json(res, 404, { error: "not_found" });
       const mapped = mapProject(project, auth.user);
-      if (mapped.serviceType !== "financial_setup") {
-        return json(res, 400, { error: "proposal_only_financial_setup" });
-      }
-      const html = renderFinancialProposalHtml(mapped);
+      const saved = await domain.getProposalHtml(id, version);
+      const html = saved?.html || (mapped.serviceType === "financial_setup" ? renderFinancialProposalHtml(mapped) : null);
+      if (!html) return json(res, 400, { error: "proposal_only_financial_setup" });
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
@@ -808,14 +831,78 @@ const server = http.createServer(async (req, res) => {
       return res.end(html);
     }
 
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/proposals") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/projects/".length, -"/proposals".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      return json(res, 200, { proposals: await domain.listProposals(id) });
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/proposals") && req.method === "POST") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      const id = pathname.slice("/api/projects/".length, -"/proposals".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      try {
+        const created = await domain.createProposalVersion(mapProject(rows[0], auth.user), auth.user);
+        return json(res, 201, { proposal: created.meta });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message, pendencies: error.pendencies || [] });
+      }
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/activities") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/projects/".length, -"/activities".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      return json(res, 200, { activities: await domain.listActivities({ projectId: id }) });
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/energy-months") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/projects/".length, -"/energy-months".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      return json(res, 200, { months: await domain.listEnergyMonths(id) });
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/energy-months") && req.method === "POST") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      const id = pathname.slice("/api/projects/".length, -"/energy-months".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      try {
+        const month = await domain.upsertEnergyMonth(id, await readBody(req), auth.user.email);
+        return json(res, 201, { month });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
     if (pathname.startsWith("/api/projects/") && req.method === "PATCH") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
       const id = pathname.slice("/api/projects/".length);
+      if (id.includes("/")) return json(res, 404, { error: "not_found" });
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
       const project = rows[0];
       if (!project || !canSeeProject(auth.user, project)) return json(res, 404, { error: "not_found" });
-      const body = await readBody(req);
+      let body = await readBody(req);
+      if (body.partnerId) {
+        const partner = await domain.getPartner(String(body.partnerId));
+        if (partner) body = domain.applyPartnerDefaults(body, partner);
+      }
+      const prevStage = project.stage;
       let stage = project.stage;
       if (body.stage != null) {
         stage = String(body.stage);
@@ -828,9 +915,12 @@ const server = http.createServer(async (req, res) => {
       let cnpj = project.cnpj;
       let leadData = project.lead_data;
       let serviceType = project.pipeline;
+      let partnerId = project.partner_id || null;
+      const draft = body.draft != null ? Boolean(body.draft) : Boolean(project.is_draft);
 
       if (body.title != null) title = String(body.title).trim().slice(0, 120) || title;
       if (body.notes != null) notes = String(body.notes).trim().slice(0, 800);
+      if (body.partnerId != null) partnerId = body.partnerId ? String(body.partnerId).slice(0, 64) : null;
       if (body.serviceType != null) {
         if (!SERVICE_TYPES.includes(String(body.serviceType))) {
           return json(res, 400, { error: "invalid_service_type" });
@@ -844,15 +934,31 @@ const server = http.createServer(async (req, res) => {
           cnpj = sheet.cnpj;
           leadData = sheet.leadData;
         } catch (error) {
-          return json(res, error.status || 400, { error: error.message || "invalid_lead" });
+          if (!draft && !body.autosave) {
+            return json(res, error.status || 400, { error: error.message || "invalid_lead" });
+          }
         }
       }
+
+      const mappedForPending = {
+        company,
+        cnpj,
+        serviceType,
+        leadData: typeof leadData === "string" ? JSON.parse(leadData || "{}") : leadData,
+      };
+      const pending = computePendencies(mappedForPending);
+      if (stage === "proposal" && pending.length) {
+        return json(res, 400, { error: "lead_incomplete", pendencies: pending });
+      }
+
+      const isDraft = Boolean(body.autosave) || (draft && pending.length > 0) || pending.length > 0;
 
       const updated = await sql(
         `update projects
          set stage = $1, title = $2, company = $3, notes = $4, pipeline = $5,
-             cnpj = $6, lead_data = $7::jsonb, updated_at = now()
-         where id = $8
+             cnpj = $6, lead_data = $7::jsonb, partner_id = $8, is_draft = $9,
+             pending_fields = $10::jsonb, updated_at = now()
+         where id = $11
          returning *`,
         [
           stage,
@@ -862,16 +968,34 @@ const server = http.createServer(async (req, res) => {
           serviceType,
           cnpj,
           typeof leadData === "string" ? leadData : JSON.stringify(leadData || {}),
+          partnerId,
+          isDraft,
+          JSON.stringify(pending),
           id,
         ]
       );
-      return json(res, 200, { project: mapProject(updated[0], auth.user) });
+      const mapped = mapProject(updated[0], auth.user);
+      let proposal = null;
+      // Auto-issue Athos proposal when qualifying a complete financial lead.
+      if (
+        mapped.serviceType === "financial_setup" &&
+        stage === "qualification" &&
+        prevStage !== "qualification" &&
+        canAdvanceToProposal(mapped)
+      ) {
+        try {
+          const created = await domain.createProposalVersion(mapped, auth.user);
+          proposal = created.meta;
+        } catch (_) {}
+      }
+      return json(res, 200, { project: mapped, proposal });
     }
 
     if (pathname.startsWith("/api/projects/") && req.method === "DELETE") {
       const auth = await requireUser(req);
       if (!auth) return json(res, 401, { error: "unauthorized" });
       const id = pathname.slice("/api/projects/".length);
+      if (id.includes("/")) return json(res, 404, { error: "not_found" });
       const rows = await sql("select * from projects where id = $1 limit 1", [id]);
       const project = rows[0];
       if (!project || !canSeeProject(auth.user, project)) return json(res, 404, { error: "not_found" });
@@ -880,6 +1004,127 @@ const server = http.createServer(async (req, res) => {
       }
       await sql("delete from projects where id = $1", [id]);
       return json(res, 200, { ok: true });
+    }
+
+    if (pathname === "/api/partners" && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      return json(res, 200, { partners: await domain.listPartners() });
+    }
+
+    if (pathname === "/api/partners" && req.method === "POST") {
+      const auth = await requireAdmin(req);
+      if (!auth) return json(res, 403, { error: "forbidden" });
+      try {
+        const partner = await domain.upsertPartner(await readBody(req));
+        return json(res, 201, { partner });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
+    if (pathname.startsWith("/api/partners/") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/partners/".length);
+      const partner = await domain.getPartner(id);
+      if (!partner) return json(res, 404, { error: "not_found" });
+      const attachments = await domain.listAttachments("partner", id);
+      return json(res, 200, { partner, attachments });
+    }
+
+    if (pathname.startsWith("/api/partners/") && req.method === "PATCH") {
+      const auth = await requireAdmin(req);
+      if (!auth) return json(res, 403, { error: "forbidden" });
+      const id = pathname.slice("/api/partners/".length);
+      try {
+        const partner = await domain.upsertPartner(await readBody(req), { id });
+        return json(res, 200, { partner });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
+    if (pathname === "/api/activities" && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      return json(res, 200, { activities: await domain.listActivities() });
+    }
+
+    if (pathname === "/api/activities" && req.method === "POST") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      try {
+        const activity = await domain.createActivity(await readBody(req), auth.user);
+        return json(res, 201, { activity });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
+    if (pathname.startsWith("/api/activities/") && req.method === "PATCH") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      try {
+        const activity = await domain.patchActivity(pathname.slice("/api/activities/".length), await readBody(req));
+        return json(res, 200, { activity });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
+    if (pathname === "/api/attachments" && req.method === "POST") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      const body = await readBody(req);
+      try {
+        const attachment = await domain.saveAttachment({
+          ownerType: String(body.ownerType || "").slice(0, 40),
+          ownerId: String(body.ownerId || "").slice(0, 64),
+          kind: String(body.kind || "file").slice(0, 40),
+          filename: body.filename,
+          mimeType: body.mimeType,
+          contentBase64: body.contentBase64,
+          userEmail: auth.user.email,
+        });
+        return json(res, 201, { attachment });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
+    if (pathname.startsWith("/api/attachments/") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const file = await domain.getAttachment(pathname.slice("/api/attachments/".length));
+      if (!file) return json(res, 404, { error: "not_found" });
+      res.writeHead(200, {
+        "Content-Type": file.mime_type,
+        "Content-Length": file.content.length,
+        "Content-Disposition": `inline; filename="${String(file.filename).replace(/"/g, "")}"`,
+        "Cache-Control": "private, max-age=60",
+        ...securityHeaders(),
+      });
+      return res.end(file.content);
+    }
+
+    if (pathname === "/api/engnext/dashboard" && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      let projectId = auth.user.linked_project_id;
+      if (auth.user.role === "admin" || auth.user.role === "partner") {
+        projectId = url.searchParams.get("projectId") || projectId;
+      }
+      if (!projectId) return json(res, 400, { error: "project_required" });
+      const rows = await sql("select * from projects where id = $1 limit 1", [projectId]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      const project = mapProject(rows[0], auth.user);
+      const months = await domain.listEnergyMonths(projectId);
+      return json(res, 200, { project, months });
     }
 
     if (pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });

@@ -386,6 +386,37 @@
 
   .fade-in { animation: fadeIn .22s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .pend-badge {
+    display: inline-flex; align-items: center; gap: .25rem;
+    font-size: .65rem; font-weight: 700; letter-spacing: .04em;
+    padding: .15rem .4rem; border-radius: .35rem;
+    background: #fff7ed; color: #c2410c; border: 1px solid #fdba74;
+  }
+  .modal-backdrop.locked { /* no dismiss */ }
+  .eng-shell { display: grid; gap: 1rem; }
+  .eng-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .75rem; }
+  .eng-kpi { background:#fff; border:1px solid var(--border); border-radius: var(--radius); padding:1rem; }
+  .eng-kpi .lbl { font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+  .eng-kpi .val { margin-top:.4rem; font-size:1.35rem; font-weight:700; color:var(--navy); }
+  .eng-kpi .val.savings { color: var(--energy); }
+  .eng-grid { display:grid; gap:.75rem; grid-template-columns:1fr; }
+  @media(min-width:960px){ .eng-grid-2 { grid-template-columns:1fr 1fr; } }
+  .bar-row { display:flex; align-items:center; gap:.55rem; margin:.45rem 0; font-size:.8rem; }
+  .bar-track { flex:1; height:.55rem; background:#eef2f7; border-radius:999px; overflow:hidden; }
+  .bar-fill { height:100%; background:var(--energy); border-radius:999px; }
+  .bar-fill.grid { background:#64748b; }
+  .bar-fill.eng { background:#0f766e; }
+  .chart-bars { display:flex; align-items:flex-end; gap:.75rem; height:140px; padding-top:.5rem; }
+  .chart-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:.35rem; height:100%; justify-content:flex-end; }
+  .chart-col .bars { display:flex; gap:4px; align-items:flex-end; height:100%; width:100%; justify-content:center; }
+  .chart-col .b { width:18px; border-radius:4px 4px 0 0; background:var(--energy); min-height:4px; }
+  .chart-col .b.soft { background:#86efac; }
+  .modal-wide { width: min(920px, 100%); }
+  .pending-list { margin:.5rem 0 0; padding-left:1.1rem; color:#c2410c; font-size:.8rem; }
+  .act-list { display:grid; gap:.45rem; margin-top:.5rem; }
+  .act-item { border:1px solid var(--border); border-radius:.5rem; padding:.65rem .75rem; background:#fff; font-size:.8rem; }
+
 </style>
 </head>
 <body>
@@ -450,6 +481,10 @@
       <div class="r" id="side-user-role">—</div>
     </div>
     <nav class="side-nav" id="side-nav">
+      <button class="nav-item client-only" type="button" data-view="engnext" style="display:none">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 3-3 3 2 5-6"/></svg>
+        Visão geral Engnext
+      </button>
       <button class="nav-item" type="button" data-view="dashboard">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3v10zm10 8h8V3h-8v18zM3 21h8v-6H3v6z"/></svg>
         Dashboard
@@ -467,7 +502,7 @@
         </button>
         <div class="nav-sub">
           <button class="nav-item sub" type="button" data-view="clients">Lista de Clientes</button>
-          <button class="nav-item sub" type="button" data-view="payment_orders">Ordens de Pagamento</button>
+          <button class="nav-item sub" type="button" data-view="orders">Pedidos</button>
           <button class="nav-item sub admin-only" type="button" data-view="recipients">Destinatários</button>
           <button class="nav-item sub" type="button" data-view="invoices">Notas Fiscais</button>
           <button class="nav-item sub" type="button" data-view="finance_panel">Painel Financeiro</button>
@@ -547,7 +582,15 @@
 
 <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
   <div class="modal">
-    <h3>Folha de cadastro — Novo Lead</h3>
+    <h3 id="lead-modal-title">Folha de cadastro — Novo Lead</h3>
+    <input type="hidden" id="p-id" />
+    <div id="lead-pending-box" style="display:none"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
+      <button class="btn btn-outline btn-sm" type="button" id="btn-create-activity" style="display:none">Criar atividade</button>
+      <button class="btn btn-outline btn-sm" type="button" id="btn-view-proposals" style="display:none">Propostas</button>
+      <button class="btn btn-outline btn-sm" type="button" id="btn-energy-month" style="display:none">Lançar competência</button>
+    </div>
+    <div id="lead-activities" class="act-list" style="margin-bottom:.75rem"></div>
     <p class="modal-lede">Cadastro no molde Manchester: CNPJ com busca automática, contatos e condições por serviço.</p>
     <form id="project-form">
       <div class="section">
@@ -555,6 +598,7 @@
         <div class="grid-3">
           <div class="field" style="margin:0"><label for="p-cnpj">CNPJ</label><input id="p-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18" /></div>
           <div class="field" style="margin:0"><label for="p-service">Tipo de serviço</label><select id="p-service" required></select></div>
+          <div class="field" style="margin:0"><label for="p-partner">Parceiro</label><select id="p-partner"><option value="">—</option></select></div>
           <button class="btn btn-outline btn-sm" type="button" id="btn-cnpj-lookup">Buscar CNPJ</button>
         </div>
         <div class="lookup-err" id="cnpj-err" aria-live="polite"></div>
@@ -622,6 +666,9 @@
         <div class="grid-2">
           <div class="field"><label for="e-kwh">Consumo mensal estimado (kWh)</label><input id="e-kwh" type="number" min="0" step="0.01" /></div>
           <div class="field"><label for="e-bill">Valor da fatura (R$)</label><input id="e-bill" type="number" min="0" step="0.01" /></div>
+          <div class="field"><label for="e-savings">Savings contratado (%)</label><input id="e-savings" type="number" min="0" max="100" step="0.01" /></div>
+          <div class="field"><label for="e-fee">Mensalidade Engnext (R$)</label><input id="e-fee" type="number" min="0" step="0.01" /></div>
+          <div class="field" style="grid-column:1/-1"><label for="e-costs">Custos do projeto (uma linha: descrição | valor)</label><textarea id="e-costs" maxlength="2000" placeholder="Gestão ACL | 1500"></textarea></div>
           <div class="field" style="grid-column:1/-1"><label for="e-notes">Observações</label><textarea id="e-notes" maxlength="400"></textarea></div>
         </div>
       </div>
@@ -638,8 +685,7 @@
         <div class="field"><label for="p-notes">Notas</label><textarea id="p-notes" maxlength="800"></textarea></div>
       </div>
       <div class="actions">
-        <button class="btn btn-outline btn-sm" type="button" id="modal-cancel">Cancelar</button>
-        <button class="btn btn-success btn-sm" type="submit">Salvar lead</button>
+        <button class="btn btn-success btn-sm" type="submit" id="btn-register-lead">Cadastrar lead</button>
       </div>
     </form>
   </div>
@@ -653,12 +699,133 @@
       <div class="field"><label for="u-name">Nome</label><input id="u-name" required maxlength="120" /></div>
       <div class="field"><label for="u-email">E-mail</label><input id="u-email" type="email" required /></div>
       <div class="field"><label for="u-role">Papel</label>
-        <select id="u-role" required><option value="partner">Parceiro</option><option value="admin">Admin</option></select>
+        <select id="u-role" required><option value="partner">Parceiro</option><option value="admin">Admin</option><option value="client">Cliente Engnext</option></select>
+      </div>
+      <div class="field" id="u-linked-wrap" style="display:none"><label for="u-linked-project">Cliente vinculado</label><select id="u-linked-project"></select>
       </div>
       <div class="field"><label for="u-password">Senha (mín. 10, letra e número)</label><input id="u-password" type="password" minlength="10" required /></div>
       <div class="actions">
         <button class="btn btn-outline btn-sm" type="button" id="user-modal-cancel">Cancelar</button>
         <button class="btn btn-success btn-sm" type="submit">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="activity-modal" role="dialog" aria-modal="true">
+  <div class="modal" style="width:min(520px,100%)">
+    <h3>Criar atividade</h3>
+    <p class="modal-lede">Reunião, ligação, visita, e-mail ou lembrete vinculado ao lead.</p>
+    <form id="activity-form">
+      <input type="hidden" id="a-project-id" />
+      <div class="field"><label for="a-type">Tipo</label>
+        <select id="a-type" required>
+          <option value="meeting">Reunião</option>
+          <option value="call">Ligação</option>
+          <option value="visit">Visita</option>
+          <option value="email">E-mail</option>
+          <option value="reminder">Lembrete</option>
+        </select>
+      </div>
+      <div class="field"><label for="a-title">Título</label><input id="a-title" maxlength="160" /></div>
+      <div class="field"><label for="a-when">Data e hora</label><input id="a-when" type="datetime-local" /></div>
+      <div class="field"><label for="a-assignee">Responsável (e-mail)</label><input id="a-assignee" type="email" /></div>
+      <div class="field"><label for="a-desc">Descrição</label><textarea id="a-desc" maxlength="2000"></textarea></div>
+      <div class="field"><label for="a-status">Status</label>
+        <select id="a-status"><option value="open">Aberta</option><option value="done">Concluída</option></select>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" type="button" id="activity-cancel">Cancelar</button>
+        <button class="btn btn-success btn-sm" type="submit">Salvar atividade</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="partner-modal" role="dialog" aria-modal="true">
+  <div class="modal modal-wide">
+    <h3 id="partner-modal-title">Parceiro</h3>
+    <form id="partner-form">
+      <input type="hidden" id="partner-id" />
+      <div class="grid-2">
+        <div class="field"><label for="partner-name">Nome</label><input id="partner-name" required maxlength="160" /></div>
+        <div class="field"><label for="partner-service">Tipo de serviço padrão</label>
+          <select id="partner-service">
+            <option value="">—</option>
+            <option value="financial_setup">Setup Financeiro</option>
+            <option value="energy">Energia</option>
+            <option value="tax">Tributária</option>
+          </select>
+        </div>
+      </div>
+      <div class="section"><h4>Empresa</h4>
+        <div class="grid-3">
+          <div class="field" style="margin:0"><label for="partner-cnpj">CNPJ</label><input id="partner-cnpj" maxlength="18" /></div>
+          <div class="field" style="margin:0"><label for="partner-legal">Razão social</label><input id="partner-legal" maxlength="200" /></div>
+          <button class="btn btn-outline btn-sm" type="button" id="btn-partner-cnpj">Buscar CNPJ</button>
+        </div>
+        <div class="grid-2" style="margin-top:.75rem">
+          <div class="field"><label for="partner-trade">Nome fantasia</label><input id="partner-trade" maxlength="200" /></div>
+          <div class="field"><label for="partner-city">Município</label><input id="partner-city" maxlength="80" /></div>
+        </div>
+      </div>
+      <div class="section"><h4>Contato e representante</h4>
+        <div class="grid-2">
+          <div class="field"><label for="pc-name">Contato · nome</label><input id="pc-name" maxlength="120" /></div>
+          <div class="field"><label for="pc-email">Contato · e-mail</label><input id="pc-email" type="email" /></div>
+          <div class="field"><label for="pl-name">Representante · nome</label><input id="pl-name" maxlength="120" /></div>
+          <div class="field"><label for="pl-email">Representante · e-mail</label><input id="pl-email" type="email" /></div>
+        </div>
+      </div>
+      <div class="section" id="partner-fin-defaults"><h4>Valores padrão (Athos Pay)</h4>
+        <div class="grid-2">
+          <div class="field"><label for="pd-setup">Setup (R$)</label><input id="pd-setup" type="number" step="0.01" /></div>
+          <div class="field"><label for="pd-monthly">Mensalidade (R$)</label><input id="pd-monthly" type="number" step="0.01" /></div>
+          <div class="field"><label for="pd-cashin">Cash In %</label><input id="pd-cashin" type="number" step="0.01" /></div>
+          <div class="field"><label for="pd-boleto">Emissão boleto (R$)</label><input id="pd-boleto" type="number" step="0.01" /></div>
+        </div>
+      </div>
+      <div class="section" id="partner-energy-defaults"><h4>Valores padrão (Engnext)</h4>
+        <div class="grid-2">
+          <div class="field"><label for="pe-savings">Savings contratado (%)</label><input id="pe-savings" type="number" step="0.01" /></div>
+          <div class="field"><label for="pe-fee">Mensalidade (R$)</label><input id="pe-fee" type="number" step="0.01" /></div>
+        </div>
+      </div>
+      <div class="section"><h4>Estudos de caso</h4>
+        <div class="field"><label for="partner-cases">Texto</label><textarea id="partner-cases" maxlength="8000"></textarea></div>
+      </div>
+      <div class="section"><h4>Apresentação comercial</h4>
+        <div class="field"><label for="partner-file">Anexo (PDF/PNG/JPG/PPT, máx. 4 MB)</label><input id="partner-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.ppt,.pptx,application/pdf" /></div>
+        <div id="partner-attachments" class="act-list"></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" type="button" id="partner-cancel">Cancelar</button>
+        <button class="btn btn-success btn-sm" type="submit">Salvar parceiro</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="energy-modal" role="dialog" aria-modal="true">
+  <div class="modal" style="width:min(560px,100%)">
+    <h3>Lançamento mensal Engnext</h3>
+    <form id="energy-form">
+      <input type="hidden" id="em-project-id" />
+      <div class="grid-2">
+        <div class="field"><label for="em-comp">Competência (AAAA-MM)</label><input id="em-comp" required placeholder="2026-07" maxlength="7" /></div>
+        <div class="field"><label for="em-kwh">Consumo (kWh)</label><input id="em-kwh" type="number" step="0.01" /></div>
+        <div class="field"><label for="em-energy">Custo de energia (R$)</label><input id="em-energy" type="number" step="0.01" /></div>
+        <div class="field"><label for="em-grid">Fio & distribuidora (R$)</label><input id="em-grid" type="number" step="0.01" /></div>
+        <div class="field"><label for="em-eng">Custo Engnext (R$)</label><input id="em-eng" type="number" step="0.01" /></div>
+        <div class="field"><label for="em-gross">Savings bruto (R$)</label><input id="em-gross" type="number" step="0.01" /></div>
+        <div class="field"><label for="em-net">Savings líquido (R$)</label><input id="em-net" type="number" step="0.01" /></div>
+        <div class="field"><label for="em-valid">Validado</label><select id="em-valid"><option value="false">Não</option><option value="true">Sim</option></select></div>
+      </div>
+      <div class="field"><label for="em-notes">Notas</label><textarea id="em-notes" maxlength="800"></textarea></div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" type="button" id="energy-cancel">Cancelar</button>
+        <button class="btn btn-success btn-sm" type="submit">Salvar competência</button>
       </div>
     </form>
   </div>
@@ -692,11 +859,11 @@ const VIEW_META = {
   dashboard: ["Dashboard", "Visão geral Grupo Vicentini"],
   pipeline: ["Pipeline de Vendas", "clientes · arraste os cards entre as fases"],
   clients: ["Lista de Clientes", "clientes ativos"],
-  payment_orders: ["Ordens de Pagamento", "Ordens vinculadas aos clientes"],
+  orders: ["Pedidos", "Pedidos vinculados aos clientes"],
   recipients: ["Destinatários", "Cadastro de destinatários de pagamento"],
   invoices: ["Notas Fiscais", "Emissões e anexos fiscais"],
   finance_panel: ["Painel Financeiro", "Indicadores financeiros dos clientes"],
-  partners: ["Parceiros", "Indicadores de negócios e as atividades combinadas com eles."],
+  partners: ["Parceiros", "Cadastro, padrões comerciais e estudos de caso"],
   activities: ["Atividades", "Visitas, ligações, reuniões e e-mails"],
   comms: ["Comunicação", "Mensagens e avisos da operação"],
   cashflow: ["Fluxo de Caixa", "Entradas e saídas consolidadas"],
@@ -714,6 +881,7 @@ const VIEW_META = {
   audit: ["Logs e Auditoria", "Trilha de ações administrativas"],
   integrations: ["Integrações", "CNPJ, e-mail e conectores externos"],
   settings: ["Configurações", "Preferências gerais do sistema"],
+  engnext: ["Visão geral Engnext", "Acompanhamento de energia e savings"],
 };
 
 const state = {
@@ -724,7 +892,12 @@ const state = {
   query: "",
   projects: [],
   users: [],
+  partners: [],
+  activities: [],
   ticketTab: "open",
+  editingProjectId: null,
+  autosaveTimer: null,
+  leadDirty: false,
 };
 
 async function api(pathname, options = {}) {
@@ -796,20 +969,41 @@ function showApp() {
   document.getElementById("user-pill").textContent = state.user.name;
   document.getElementById("side-user-name").textContent = state.user.name;
   document.getElementById("side-user-email").textContent = state.user.email || "";
-  const roleLabel = state.user.role === "admin" ? "Admin" : "Parceiro";
+  const roleLabel = state.user.role === "admin" ? "Admin" : state.user.role === "client" ? "Cliente Engnext" : "Parceiro";
   document.getElementById("side-user-role").textContent = roleLabel;
   const role = document.getElementById("role-pill");
   role.textContent = roleLabel;
-  role.className = "pill " + (state.user.role === "admin" ? "role-admin" : "role-partner");
+  role.className = "pill " + (state.user.role === "admin" ? "role-admin" : state.user.role === "client" ? "role-partner" : "role-partner");
   document.querySelectorAll(".admin-only").forEach((el) => {
     el.style.display = state.user.role === "admin" ? "" : "none";
   });
+  document.querySelectorAll(".client-only").forEach((el) => {
+    el.style.display = state.user.role === "client" ? "" : "none";
+  });
+  // Hide internal CRM menus for Engnext clients
+  document.querySelectorAll(".nav-item:not(.client-only), .nav-group").forEach((el) => {
+    if (state.user.role === "client") el.style.display = "none";
+  });
+  document.querySelectorAll(".client-only").forEach((el) => {
+    if (state.user.role === "client") el.style.display = "";
+  });
+  if (state.user.role === "client") state.view = "engnext";
   setView(state.view);
 }
 
 async function refreshProjects() {
   const data = await api("/api/projects");
   state.projects = data.projects || [];
+}
+async function refreshPartners() {
+  if (state.user?.role === "client") { state.partners = []; return; }
+  const data = await api("/api/partners");
+  state.partners = data.partners || [];
+}
+async function refreshActivities() {
+  if (state.user?.role === "client") { state.activities = []; return; }
+  const data = await api("/api/activities");
+  state.activities = data.activities || [];
 }
 async function refreshUsers() {
   if (state.user?.role !== "admin") {
@@ -923,12 +1117,20 @@ function renderDashboard() {
 
 function cardHtml(p) {
   const svc = serviceMeta(p.serviceType);
+  const pend = (p.pendencies || []).length;
+  const energy = p.leadData?.energy || {};
   return `
-    <article class="card ${svc.css}" draggable="true" data-id="${escapeHtml(p.id)}">
+    <article class="card ${svc.css}" draggable="true" data-id="${escapeHtml(p.id)}" data-open-lead="${escapeHtml(p.id)}">
       <div class="company">${escapeHtml(p.company)}</div>
       <div class="title">${escapeHtml(p.title || contactOf(p))}</div>
-      <div class="meta"><span class="tag ${svc.css}">${escapeHtml(svc.label)}</span></div>
+      <div class="meta">
+        <span class="tag ${svc.css}">${escapeHtml(svc.label)}</span>
+        ${pend ? `<span class="pend-badge">${pend} pendência${pend>1?"s":""}</span>` : ""}
+        ${p.serviceType === "energy" && energy.contractedSavingsPercent != null ? `<span class="tag energy">Savings ${escapeHtml(String(energy.contractedSavingsPercent))}%</span>` : ""}
+      </div>
       <div class="card-actions">
+        <button type="button" data-open-lead="${escapeHtml(p.id)}">Abrir</button>
+        <button type="button" data-activity="${escapeHtml(p.id)}">Criar atividade</button>
         ${
           p.serviceType === "financial_setup"
             ? `<button type="button" data-proposal="${escapeHtml(p.id)}">Proposta</button>`
@@ -1082,55 +1284,49 @@ function renderClients() {
   `;
 }
 
+function renderActivitiesPage() {
+  const list = state.activities || [];
+  return `
+    <div class="page-head"><div><h1>Atividades</h1><p>Agenda integrada aos leads.</p></div></div>
+    <div class="panel"><div class="table-wrap"><table class="data" style="min-width:720px">
+      <thead><tr><th>Tipo</th><th>Título</th><th>Lead</th><th>Quando</th><th>Responsável</th><th>Status</th></tr></thead>
+      <tbody>
+        ${
+          list
+            .map((a) => {
+              const proj = state.projects.find((p) => p.id === a.projectId);
+              return `<tr>
+              <td>${escapeHtml(a.activityType)}</td>
+              <td>${escapeHtml(a.title)}</td>
+              <td>${escapeHtml(proj?.company || a.projectId)}</td>
+              <td>${a.scheduledAt ? escapeHtml(new Date(a.scheduledAt).toLocaleString("pt-BR")) : "—"}</td>
+              <td>${escapeHtml(a.assigneeEmail || "")}</td>
+              <td>${a.status === "done" ? "Concluída" : "Aberta"}</td>
+            </tr>`;
+            })
+            .join("") || `<tr><td colspan="6" style="color:var(--muted)">Nenhuma atividade.</td></tr>`
+        }
+      </tbody>
+    </table></div></div>`;
+}
+
 function renderPartners() {
-  const partners = state.users.filter((u) => u.role === "partner");
-  const linked = state.projects.length;
+  const list = state.partners || [];
   return `
     <div class="page-head">
-      <div><h1>Parceiros</h1><p>Indicadores de negócios e as atividades combinadas com eles.</p></div>
+      <div><h1>Parceiros</h1><p>Cadastro, padrões comerciais e estudos de caso.</p></div>
+      ${state.user?.role === "admin" ? `<button class="btn btn-success btn-sm" type="button" id="btn-new-partner">+ Novo parceiro</button>` : ""}
     </div>
-    <div class="collapse open" id="partner-indicators">
-      <button type="button" id="toggle-indicators">▸ Indicadores de desempenho (${partners.length})</button>
-      <div class="body">
-        <p style="margin:0 0 .75rem;font-size:.875rem;color:var(--muted)">${partners.length} parceiro${
-    partners.length === 1 ? "" : "s"
-  } · ${linked} cliente${linked === 1 ? "" : "s"} indicado${linked === 1 ? "" : "s"}</p>
-        ${
-          partners.length
-            ? `<ul style="list-style:none;margin:0;padding:0;display:grid;gap:.5rem">${partners
-                .map(
-                  (h) => `<li style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;background:#fff;border-radius:.5rem;padding:.65rem .75rem;font-size:.875rem">
-              <span style="font-weight:600;color:var(--navy)">${escapeHtml(h.name)}</span>
-              <span style="color:var(--muted)">${escapeHtml(h.email)} · ${
-                    h.active ? "ativo" : "inativo"
-                  }</span>
-            </li>`
-                )
-                .join("")}</ul>`
-            : `<p style="margin:0;font-size:.875rem;color:var(--muted)">Nenhum indicador cadastrado.</p>`
-        }
-      </div>
+    <div class="partner-grid">
+      ${list.map((h) => {
+        const d = h.partnerData || {};
+        return `<button class="partner-card" type="button" data-edit-partner="${escapeHtml(h.id)}">
+          <div class="n">${escapeHtml(h.name)}</div>
+          <div class="m">${escapeHtml(h.cnpj || d.company?.cnpj || "Sem CNPJ")} · ${escapeHtml(h.serviceType || "geral")}</div>
+          <div class="m" style="margin-top:.55rem">${h.active ? '<span class="status-dot ok">Ativo</span>' : '<span class="status-dot off">Inativo</span>'}</div>
+        </button>`;
+      }).join("") || emptyBox("Nenhum parceiro", "Os parceiros pré-carregados aparecem após a migração.")}
     </div>
-    ${
-      partners.length
-        ? `<div class="partner-grid">${partners
-            .map(
-              (h) => `<button class="partner-card" type="button">
-            <div class="n">${escapeHtml(h.name)}</div>
-            <div class="m">${escapeHtml(h.email || "Sem e-mail")} · parceiro</div>
-            <div class="m" style="margin-top:.55rem">${
-              h.active
-                ? '<span class="status-dot ok">Ativo</span>'
-                : '<span class="status-dot off">Inativo</span>'
-            }</div>
-          </button>`
-            )
-            .join("")}</div>`
-        : emptyBox(
-            "Nenhum parceiro",
-            "Crie em Sistema → Usuários e Papéis com o papel Parceiro."
-          )
-    }
   `;
 }
 
@@ -1317,12 +1513,6 @@ function renderViewHtml() {
       return renderIntegrations();
     case "audit":
       return renderAudit();
-    case "payment_orders":
-      return placeholderPage(
-        "Nenhuma ordem",
-        "Ordens de pagamento dos clientes aparecerão nesta lista.",
-        ["Código", "Cliente", "Valor", "Status", "Ações"]
-      );
     case "recipients":
       return placeholderPage(
         "Nenhum destinatário",
@@ -1341,11 +1531,7 @@ function renderViewHtml() {
         "Indicadores financeiros dos clientes ainda sem dados."
       );
     case "activities":
-      return placeholderPage(
-        "Nenhuma atividade",
-        "Agende visita, ligação, reunião ou e-mail.",
-        ["Tipo", "Cliente", "Quando", "Status"]
-      );
+      return renderActivitiesPage();
     case "comms":
       return placeholderPage("Sem mensagens", "A comunicação da operação aparece nesta caixa.");
     case "cashflow":
@@ -1399,6 +1585,14 @@ function renderViewHtml() {
       return placeholderPage(
         "Dados fiscais",
         "Parâmetros para emissão de NF-e serão configurados nesta tela."
+      );
+    case "engnext":
+      return `<div id="engnext-root">${emptyBox("Carregando…", "Montando visão Engnext.")}</div>`;
+    case "orders":
+      return placeholderPage(
+        "Nenhum pedido",
+        "Pedidos dos clientes aparecerão nesta lista.",
+        ["Código", "Cliente", "Valor", "Status", "Ações"]
       );
     default:
       return renderPipeline();
@@ -1500,13 +1694,39 @@ function bindViewEvents(root) {
         const id = e.dataTransfer.getData("text/plain");
         const stage = col.dataset.stage;
         if (!id || !stage) return;
-        await api("/api/projects/" + id, { method: "PATCH", body: JSON.stringify({ stage }) });
+        const proj = state.projects.find((x) => x.id === id);
+        if (proj && stage === "proposal" && (proj.pendencies || []).length) {
+          alert("Lead com pendências:\n- " + proj.pendencies.join("\n- "));
+          return;
+        }
+        try {
+          const res = await api("/api/projects/" + id, { method: "PATCH", body: JSON.stringify({ stage }) });
+          if (res.proposal) alert("Proposta comercial gerada automaticamente (v" + res.proposal.version + ").");
+        } catch (err) {
+          if (err.data?.error === "lead_incomplete") {
+            alert("Pendências:\n- " + (err.data.pendencies || []).join("\n- "));
+            return;
+          }
+          throw err;
+        }
         await refreshProjects();
         render();
       });
     });
   }
 
+  root.querySelectorAll("[data-open-lead]").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await openLeadEditor(btn.dataset.openLead);
+    });
+  });
+  root.querySelectorAll("[data-activity]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openActivityModal(btn.dataset.activity);
+    });
+  });
   root.querySelectorAll("[data-del]").forEach((btn) => {
     btn.addEventListener("click", async (e) => {
       e.stopPropagation();
@@ -1551,6 +1771,11 @@ function render() {
   void root.offsetWidth;
   root.classList.add("fade-in");
   bindViewEvents(root);
+  root.querySelector("#btn-new-partner")?.addEventListener("click", () => openPartnerModal());
+  root.querySelectorAll("[data-edit-partner]").forEach((btn) => {
+    btn.addEventListener("click", () => openPartnerModal(btn.dataset.editPartner));
+  });
+  if (state.view === "engnext") loadEngnextDashboard();
   // refresh subtitle counts
   const meta = VIEW_META[state.view] || VIEW_META.pipeline;
   let sub = meta[1];
@@ -1586,34 +1811,7 @@ function fillFinancialDefaults() {
     "As condições descritas são especialmente estabelecidas para o cliente em questão. O pagamento do Setup é feito no ato da abertura da conta.";
 }
 
-function openModal() {
-  document.getElementById("p-service").innerHTML = SERVICE_TYPES.map(
-    (s) => `<option value="${s.id}">${s.label}</option>`
-  ).join("");
-  document.getElementById("p-stage").innerHTML = STAGES.map(
-    (s) => `<option value="${s.id}">${s.label}</option>`
-  ).join("");
-  if (state.serviceFilter !== "all") {
-    document.getElementById("p-service").value = state.serviceFilter;
-  }
-  [
-    "p-cnpj","p-legal-name","p-trade-name","p-status","p-cnae","p-cnae-desc","p-street","p-number",
-    "p-district","p-city","p-state","p-zip","p-title","p-notes",
-    "c-name","c-role","c-phone","c-email","c-cpf",
-    "l-name","l-role","l-phone","l-email","l-cpf",
-    "e-kwh","e-bill","e-notes","t-type","t-amount","t-notes",
-    "f-mgr-name","f-mgr-role","f-mgr-email","f-mgr-phones",
-  ].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.value = "";
-  });
-  document.getElementById("cnpj-err").textContent = "";
-  fillFinancialDefaults();
-  toggleServiceSections();
-  document.getElementById("modal").classList.add("on");
-  document.getElementById("p-cnpj").focus();
-}
-
+/* openModal redefined below */
 function applyCompanyLookup(company) {
   document.getElementById("p-cnpj").value = company.cnpj || "";
   document.getElementById("p-legal-name").value = company.legalName || "";
@@ -1651,7 +1849,9 @@ document.getElementById("side-nav").addEventListener("click", async (e) => {
   if (!el) return;
   if (el.dataset.view === "users" || el.dataset.view === "partners") {
     await refreshUsers();
+    await refreshPartners();
   }
+  if (el.dataset.view === "activities") await refreshActivities();
   setView(el.dataset.view);
 });
 
@@ -1705,6 +1905,10 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
     });
     state.user = data.user;
     await refreshProjects();
+    if (state.user.role !== "client") {
+      await refreshPartners();
+      await refreshActivities();
+    }
     if (state.user.role === "admin") await refreshUsers();
     showApp();
   } catch (error) {
@@ -1727,11 +1931,15 @@ document.getElementById("btn-logout").addEventListener("click", async () => {
   showLogin();
 });
 
-document.getElementById("modal-cancel").addEventListener("click", () => {
-  document.getElementById("modal").classList.remove("on");
-});
 document.getElementById("modal").addEventListener("click", (e) => {
-  if (e.target.id === "modal") document.getElementById("modal").classList.remove("on");
+  // Locked lead sheet: ignore backdrop clicks.
+  e.stopPropagation();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.getElementById("modal").classList.contains("on")) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
 });
 document.getElementById("p-service").addEventListener("change", toggleServiceSections);
 
@@ -1760,12 +1968,181 @@ document.getElementById("btn-cnpj-lookup").addEventListener("click", async () =>
 
 document.getElementById("project-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  clearTimeout(state.autosaveTimer);
+  const payload = buildLeadPayload({ draft: false });
+  try {
+    let res;
+    if (state.editingProjectId) {
+      res = await api("/api/projects/" + state.editingProjectId, {
+        method: "PATCH",
+        body: JSON.stringify({ ...payload, draft: false, autosave: false }),
+      });
+    } else {
+      res = await api("/api/projects", { method: "POST", body: JSON.stringify({ ...payload, draft: false }) });
+    }
+    state.leadDirty = false;
+    document.getElementById("modal").classList.remove("on");
+    document.getElementById("modal").classList.remove("locked");
+    state.editingProjectId = null;
+    await refreshProjects();
+    if (state.view !== "pipeline" && state.view !== "clients") setView("pipeline");
+    else render();
+    if (res.proposal) alert("Proposta comercial gerada (v" + res.proposal.version + ").");
+  } catch (error) {
+    alert(
+      error.data?.error === "lead_incomplete"
+        ? "Pendências:\n- " + (error.data.pendencies || []).join("\n- ")
+        : error.data?.error === "invalid_cpf"
+          ? "CPF inválido. Verifique contato ou representante."
+          : error.data?.error === "invalid_cnpj"
+            ? "CNPJ inválido."
+            : "Não foi possível salvar o lead."
+    );
+  }
+});
+
+document.getElementById("user-modal-cancel").addEventListener("click", () => {
+  document.getElementById("user-modal").classList.remove("on");
+});
+document.getElementById("user-modal").addEventListener("click", (e) => {
+  if (e.target.id === "user-modal") document.getElementById("user-modal").classList.remove("on");
+});
+document.getElementById("user-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await api("/api/users", {
+    method: "POST",
+    body: JSON.stringify({
+      name: document.getElementById("u-name").value,
+      email: document.getElementById("u-email").value,
+      role: document.getElementById("u-role").value,
+      password: document.getElementById("u-password").value,
+      linkedProjectId:
+        document.getElementById("u-role").value === "client"
+          ? document.getElementById("u-linked-project").value
+          : null,
+    }),
+  });
+  document.getElementById("user-modal").classList.remove("on");
+  await refreshUsers();
+  render();
+});
+
+document.getElementById("btn-menu").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("side-overlay").classList.add("on");
+});
+document.getElementById("side-overlay").addEventListener("click", closeMobileNav);
+
+
+function parseProjectCosts(text) {
+  return String(text || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 40)
+    .map((line) => {
+      const [description, amount] = line.split("|").map((s) => s.trim());
+      return { description, amount: amount || "" };
+    });
+}
+
+function fillPartnerSelect(selected) {
+  const sel = document.getElementById("p-partner");
+  if (!sel) return;
+  sel.innerHTML =
+    '<option value="">—</option>' +
+    (state.partners || [])
+      .map(
+        (p) =>
+          `<option value="${escapeHtml(p.id)}" ${selected === p.id ? "selected" : ""}>${escapeHtml(
+            p.name
+          )}</option>`
+      )
+      .join("");
+}
+
+function renderPendingBox(pendencies) {
+  const box = document.getElementById("lead-pending-box");
+  if (!pendencies?.length) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  box.style.display = "block";
+  box.innerHTML = `<div class="pend-badge">Pendências de preenchimento</div><ul class="pending-list">${pendencies
+    .map((x) => `<li>${escapeHtml(x)}</li>`)
+    .join("")}</ul>`;
+}
+
+async function loadLeadActivities(projectId) {
+  const root = document.getElementById("lead-activities");
+  if (!projectId) {
+    root.innerHTML = "";
+    return;
+  }
+  const data = await api("/api/projects/" + projectId + "/activities");
+  const list = data.activities || [];
+  root.innerHTML = list.length
+    ? list
+        .map((a) => {
+          const when = a.scheduledAt ? new Date(a.scheduledAt).toLocaleString("pt-BR") : "Sem data";
+          return `<div class="act-item"><strong>${escapeHtml(a.title)}</strong> · ${escapeHtml(
+            a.activityType
+          )} · ${escapeHtml(a.status === "done" ? "Concluída" : "Aberta")}<div style="color:var(--muted)">${escapeHtml(
+            when
+          )} · ${escapeHtml(a.assigneeEmail || "")}</div><div>${escapeHtml(a.description || "")}</div></div>`;
+        })
+        .join("")
+    : `<div class="act-item" style="color:var(--muted)">Nenhuma atividade neste lead.</div>`;
+}
+
+function scheduleAutosave() {
+  state.leadDirty = true;
+  clearTimeout(state.autosaveTimer);
+  state.autosaveTimer = setTimeout(() => autosaveLead().catch(() => {}), 900);
+}
+
+async function autosaveLead() {
+  if (!state.leadDirty) return;
+  const payload = buildLeadPayload({ draft: true, autosave: true });
+  if (!payload.companyDetails?.legalName && !payload.companyDetails?.cnpj && !payload.contact?.name) {
+    return;
+  }
+  if (state.editingProjectId) {
+    const res = await api("/api/projects/" + state.editingProjectId, {
+      method: "PATCH",
+      body: JSON.stringify({ ...payload, autosave: true, draft: true }),
+    });
+    state.leadDirty = false;
+    renderPendingBox(res.project?.pendencies || []);
+    await refreshProjects();
+    return res.project;
+  }
+  const res = await api("/api/projects", {
+    method: "POST",
+    body: JSON.stringify({ ...payload, draft: true }),
+  });
+  state.editingProjectId = res.project.id;
+  document.getElementById("p-id").value = res.project.id;
+  document.getElementById("btn-create-activity").style.display = "";
+  document.getElementById("btn-view-proposals").style.display =
+    res.project.serviceType === "financial_setup" ? "" : "none";
+  document.getElementById("btn-energy-month").style.display =
+    res.project.serviceType === "energy" ? "" : "none";
+  state.leadDirty = false;
+  renderPendingBox(res.project?.pendencies || []);
+  await refreshProjects();
+  return res.project;
+}
+
+function buildLeadPayload(extra = {}) {
   const serviceType = document.getElementById("p-service").value;
   const payload = {
     title: document.getElementById("p-title").value,
     serviceType,
     stage: document.getElementById("p-stage").value,
     notes: document.getElementById("p-notes").value,
+    partnerId: document.getElementById("p-partner").value || null,
     companyDetails: {
       cnpj: document.getElementById("p-cnpj").value,
       legalName: document.getElementById("p-legal-name").value,
@@ -1784,6 +2161,7 @@ document.getElementById("project-form").addEventListener("submit", async (e) => 
     },
     contact: readPerson("c"),
     legalRep: readPerson("l"),
+    ...extra,
   };
   if (serviceType === "financial_setup") {
     payload.financialSetup = {
@@ -1811,6 +2189,9 @@ document.getElementById("project-form").addEventListener("submit", async (e) => 
     payload.energy = {
       monthlyConsumptionKwh: document.getElementById("e-kwh").value,
       billAmount: document.getElementById("e-bill").value,
+      contractedSavingsPercent: document.getElementById("e-savings").value,
+      monthlyFee: document.getElementById("e-fee").value,
+      projectCosts: parseProjectCosts(document.getElementById("e-costs").value),
       notes: document.getElementById("e-notes").value,
     };
   }
@@ -1821,50 +2202,472 @@ document.getElementById("project-form").addEventListener("submit", async (e) => 
       notes: document.getElementById("t-notes").value,
     };
   }
+  return payload;
+}
+
+async function openLeadEditor(projectId) {
+  const p = state.projects.find((x) => x.id === projectId);
+  if (!p) return;
+  openModal({ project: p });
+}
+
+function openModal(opts = {}) {
+  const project = opts.project || null;
+  state.editingProjectId = project?.id || null;
+  document.getElementById("p-id").value = project?.id || "";
+  document.getElementById("lead-modal-title").textContent = project
+    ? "Cadastro do lead"
+    : "Folha de cadastro — Novo Lead";
+  document.getElementById("btn-register-lead").textContent = project ? "Cadastrar lead" : "Cadastrar lead";
+  document.getElementById("btn-create-activity").style.display = project ? "" : "none";
+  document.getElementById("btn-view-proposals").style.display =
+    project?.serviceType === "financial_setup" ? "" : "none";
+  document.getElementById("btn-energy-month").style.display = project?.serviceType === "energy" ? "" : "none";
+
+  document.getElementById("p-service").innerHTML = SERVICE_TYPES.map(
+    (s) => `<option value="${s.id}">${s.label}</option>`
+  ).join("");
+  document.getElementById("p-stage").innerHTML = STAGES.map(
+    (s) => `<option value="${s.id}">${s.label}</option>`
+  ).join("");
+  fillPartnerSelect(project?.partnerId || "");
+  if (!project && state.serviceFilter !== "all") {
+    document.getElementById("p-service").value = state.serviceFilter;
+  }
+  const ld = project?.leadData || {};
+  const company = ld.company || {};
+  const addr = company.address || {};
+  const contact = ld.contact || {};
+  const legal = ld.legalRep || {};
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? "";
+  };
+  set("p-cnpj", company.cnpj || project?.cnpj || "");
+  set("p-legal-name", company.legalName || project?.company || "");
+  set("p-trade-name", company.tradeName || "");
+  set("p-status", company.status || "");
+  set("p-cnae", company.cnae || "");
+  set("p-cnae-desc", company.cnaeDescription || "");
+  set("p-street", addr.street || "");
+  set("p-number", addr.number || "");
+  set("p-district", addr.district || "");
+  set("p-city", addr.city || "");
+  set("p-state", addr.state || "");
+  set("p-zip", addr.zip || "");
+  set("p-title", project?.title || "");
+  set("p-notes", project?.notes || "");
+  if (project) {
+    set("p-service", project.serviceType);
+    set("p-stage", project.stage);
+  }
+  set("c-name", contact.name || "");
+  set("c-role", contact.role || "");
+  set("c-phone", contact.phone || "");
+  set("c-email", contact.email || "");
+  set("c-cpf", contact.cpf || "");
+  set("l-name", legal.name || "");
+  set("l-role", legal.role || "");
+  set("l-phone", legal.phone || "");
+  set("l-email", legal.email || "");
+  set("l-cpf", legal.cpf || "");
+  document.getElementById("cnpj-err").textContent = "";
+  if (project?.serviceType === "financial_setup" && ld.financialSetup) {
+    const f = ld.financialSetup;
+    set("f-setup", f.setupFee);
+    set("f-monthly", f.digitalAccountMonthly);
+    set("f-cashin-pct", f.cashInPixBoletoPercent);
+    set("f-boleto", f.cashInBoletoIssueFee);
+    set("f-pix-out", f.cashOutPixFee);
+    set("f-ted-out", f.cashOutTransferFee);
+    set("f-kyc-hours", f.accountOpenHoursAfterKyc);
+    set("f-contract", f.contractTerm);
+    set("f-notice", f.terminationNoticeDays);
+    set("f-card-notes", f.cardMachineOptionalNotes);
+    set("f-undetailed", f.undetailedTariffsNotes);
+    set("f-commercial", f.commercialNotes);
+    set("f-mgr-name", f.manager?.name);
+    set("f-mgr-role", f.manager?.role);
+    set("f-mgr-email", f.manager?.email);
+    set("f-mgr-phones", (f.manager?.phones || []).join(" | "));
+  } else {
+    fillFinancialDefaults();
+  }
+  const energy = ld.energy || {};
+  set("e-kwh", energy.monthlyConsumptionKwh);
+  set("e-bill", energy.billAmount);
+  set("e-savings", energy.contractedSavingsPercent);
+  set("e-fee", energy.monthlyFee);
+  set(
+    "e-costs",
+    (energy.projectCosts || [])
+      .map((c) => `${c.description || ""} | ${c.amount ?? ""}`)
+      .join("\n")
+  );
+  set("e-notes", energy.notes);
+  const tax = ld.tax || {};
+  set("t-type", tax.taxType);
+  set("t-amount", tax.estimatedAmount);
+  set("t-notes", tax.notes);
+  toggleServiceSections();
+  renderPendingBox(project?.pendencies || []);
+  document.getElementById("modal").classList.add("on");
+  document.getElementById("modal").classList.add("locked");
+  if (project) loadLeadActivities(project.id);
+  else document.getElementById("lead-activities").innerHTML = "";
+  document.getElementById("p-cnpj").focus();
+  state.leadDirty = false;
+}
+
+function openActivityModal(projectId) {
+  document.getElementById("a-project-id").value = projectId;
+  document.getElementById("a-title").value = "";
+  document.getElementById("a-desc").value = "";
+  document.getElementById("a-when").value = "";
+  document.getElementById("a-assignee").value = state.user?.email || "";
+  document.getElementById("a-status").value = "open";
+  document.getElementById("activity-modal").classList.add("on");
+}
+
+async function openPartnerModal(id) {
+  const partner = id ? state.partners.find((p) => p.id === id) : null;
+  document.getElementById("partner-modal-title").textContent = partner ? partner.name : "Novo parceiro";
+  document.getElementById("partner-id").value = partner?.id || "";
+  document.getElementById("partner-name").value = partner?.name || "";
+  document.getElementById("partner-service").value = partner?.serviceType || "";
+  const company = partner?.partnerData?.company || {};
+  const contact = partner?.partnerData?.contact || {};
+  const legal = partner?.partnerData?.legalRep || {};
+  const defaults = partner?.partnerData?.defaults || {};
+  document.getElementById("partner-cnpj").value = partner?.cnpj || company.cnpj || "";
+  document.getElementById("partner-legal").value = company.legalName || "";
+  document.getElementById("partner-trade").value = company.tradeName || "";
+  document.getElementById("partner-city").value = company.address?.city || "";
+  document.getElementById("pc-name").value = contact.name || "";
+  document.getElementById("pc-email").value = contact.email || "";
+  document.getElementById("pl-name").value = legal.name || "";
+  document.getElementById("pl-email").value = legal.email || "";
+  document.getElementById("pd-setup").value = defaults.setupFee ?? 6000;
+  document.getElementById("pd-monthly").value = defaults.digitalAccountMonthly ?? 0;
+  document.getElementById("pd-cashin").value = defaults.cashInPixBoletoPercent ?? 1.98;
+  document.getElementById("pd-boleto").value = defaults.cashInBoletoIssueFee ?? 1.49;
+  document.getElementById("pe-savings").value = defaults.contractedSavingsPercent ?? "";
+  document.getElementById("pe-fee").value = defaults.monthlyFee ?? "";
+  document.getElementById("partner-cases").value = partner?.partnerData?.caseStudies || "";
+  document.getElementById("partner-file").value = "";
+  const box = document.getElementById("partner-attachments");
+  box.innerHTML = "";
+  if (partner) {
+    const data = await api("/api/partners/" + partner.id);
+    box.innerHTML = (data.attachments || [])
+      .map(
+        (a) =>
+          `<a class="act-item" href="/api/attachments/${escapeHtml(a.id)}" target="_blank" rel="noopener">${escapeHtml(
+            a.filename
+          )} · ${(a.byteSize / 1024).toFixed(0)} KB</a>`
+      )
+      .join("") || `<div class="act-item" style="color:var(--muted)">Sem anexos</div>`;
+  }
+  document.getElementById("partner-modal").classList.add("on");
+}
+
+async function loadEngnextDashboard() {
+  const root = document.getElementById("engnext-root");
+  if (!root) return;
   try {
-    await api("/api/projects", { method: "POST", body: JSON.stringify(payload) });
-    document.getElementById("modal").classList.remove("on");
-    await refreshProjects();
-    if (state.view !== "pipeline" && state.view !== "clients") setView("pipeline");
-    else render();
+    const q =
+      state.user.role === "client"
+        ? ""
+        : state.user.linkedProjectId
+          ? "?projectId=" + encodeURIComponent(state.user.linkedProjectId)
+          : state.projects.find((p) => p.serviceType === "energy")
+            ? "?projectId=" + encodeURIComponent(state.projects.find((p) => p.serviceType === "energy").id)
+            : "";
+    const data = await api("/api/engnext/dashboard" + q);
+    const months = data.months || [];
+    const latest = months[0];
+    const money = (n) =>
+      n == null
+        ? "—"
+        : Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const maxNet = Math.max(1, ...months.map((m) => Number(m.netSavings || 0)), Number(latest?.netSavings || 0));
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>${escapeHtml(data.project.company)}</h1>
+          <p>Ambiente do cliente · Engnext Energia & Performance</p>
+        </div>
+        ${
+          state.user.role !== "client"
+            ? `<button class="btn btn-outline btn-sm" type="button" id="btn-energy-month-page">Lançar competência</button>`
+            : ""
+        }
+      </div>
+      <div class="eng-shell">
+        <div class="eng-kpis">
+          <div class="eng-kpi"><div class="lbl">Custo de energia</div><div class="val">${money(latest?.energyCost)}</div></div>
+          <div class="eng-kpi"><div class="lbl">Fio & distribuidora</div><div class="val">${money(latest?.gridCost)}</div></div>
+          <div class="eng-kpi"><div class="lbl">Custo Engnext</div><div class="val">${money(latest?.engnextCost)}</div></div>
+          <div class="eng-kpi"><div class="lbl">Savings líquido no mês</div><div class="val savings">${money(latest?.netSavings)}</div>
+            ${latest?.validated ? '<span class="tag energy" style="margin-top:.4rem">Validado</span>' : '<span class="pend-badge" style="margin-top:.4rem">Em conferência</span>'}
+          </div>
+        </div>
+        <div class="eng-grid eng-grid-2">
+          <div class="panel" style="padding:1rem">
+            <h3 style="margin:0 0 .75rem;font-size:.9rem">Savings do mês</h3>
+            <div class="chart-bars">
+              <div class="chart-col">
+                <div class="bars">
+                  <div class="b" style="height:${Math.round(((latest?.grossSavings || 0) / maxNet) * 100)}%"></div>
+                  <div class="b soft" style="height:${Math.round(((latest?.netSavings || 0) / maxNet) * 100)}%"></div>
+                </div>
+                <div style="font-size:.7rem;color:var(--muted)">${escapeHtml(latest?.competence || "—")}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:1rem;font-size:.75rem;color:var(--muted);margin-top:.5rem">
+              <span>■ Savings bruto</span><span style="color:#16a34a">■ Savings líquido</span>
+            </div>
+          </div>
+          <div class="panel" style="padding:1rem">
+            <h3 style="margin:0 0 .75rem;font-size:.9rem">Composição da fatura</h3>
+            ${[
+              ["Energia", latest?.energyCost, ""],
+              ["Distribuidora/fio", latest?.gridCost, "grid"],
+              ["Engnext", latest?.engnextCost, "eng"],
+            ]
+              .map(([label, val, cls]) => {
+                const total = Number(latest?.energyCost || 0) + Number(latest?.gridCost || 0) + Number(latest?.engnextCost || 0) || 1;
+                const pct = Math.round((Number(val || 0) / total) * 100);
+                return `<div class="bar-row"><span style="width:8rem">${label}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div><span>${money(val)}</span></div>`;
+              })
+              .join("")}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Histórico mensal</h3></div>
+          <div class="table-wrap"><table class="data" style="min-width:640px">
+            <thead><tr><th>Competência</th><th>Custo energia</th><th>Fio/distrib.</th><th>Custo Engnext</th><th>Savings</th><th>Status</th></tr></thead>
+            <tbody>
+              ${
+                months
+                  .map(
+                    (m) => `<tr>
+                  <td>${escapeHtml(m.competence)}</td>
+                  <td>${money(m.energyCost)}</td>
+                  <td>${money(m.gridCost)}</td>
+                  <td>${money(m.engnextCost)}</td>
+                  <td style="color:var(--energy);font-weight:600">${money(m.netSavings)}</td>
+                  <td>${m.validated ? "Validado" : "Pendente"}</td>
+                </tr>`
+                  )
+                  .join("") || `<tr><td colspan="6" style="color:var(--muted)">Sem competências lançadas.</td></tr>`
+              }
+            </tbody>
+          </table></div>
+        </div>
+      </div>`;
+    document.getElementById("btn-energy-month-page")?.addEventListener("click", () => {
+      document.getElementById("em-project-id").value = data.project.id;
+      document.getElementById("energy-modal").classList.add("on");
+    });
   } catch (error) {
-    alert(
-      error.data?.error === "invalid_cpf"
-        ? "CPF inválido. Verifique contato ou representante."
-        : error.data?.error === "invalid_cnpj"
-          ? "CNPJ inválido."
-          : "Não foi possível salvar o lead."
+    root.innerHTML = emptyBox(
+      "Dashboard indisponível",
+      error.data?.error === "project_required"
+        ? "Vincule um cliente Engnext ao usuário ou selecione um lead de energia."
+        : "Não foi possível carregar os dados."
     );
   }
-});
+}
 
-document.getElementById("user-modal-cancel").addEventListener("click", () => {
-  document.getElementById("user-modal").classList.remove("on");
+
+document.getElementById("btn-create-activity")?.addEventListener("click", () => {
+  if (state.editingProjectId) openActivityModal(state.editingProjectId);
 });
-document.getElementById("user-modal").addEventListener("click", (e) => {
-  if (e.target.id === "user-modal") document.getElementById("user-modal").classList.remove("on");
+document.getElementById("btn-view-proposals")?.addEventListener("click", async () => {
+  if (!state.editingProjectId) return;
+  const data = await api("/api/projects/" + state.editingProjectId + "/proposals");
+  const list = data.proposals || [];
+  if (!list.length) {
+    window.open("/api/projects/" + state.editingProjectId + "/proposal", "_blank", "noopener");
+    return;
+  }
+  const latest = list[0];
+  window.open(
+    "/api/projects/" + state.editingProjectId + "/proposal?version=" + latest.version,
+    "_blank",
+    "noopener"
+  );
 });
-document.getElementById("user-form").addEventListener("submit", async (e) => {
+document.getElementById("btn-energy-month")?.addEventListener("click", () => {
+  document.getElementById("em-project-id").value = state.editingProjectId || "";
+  document.getElementById("energy-modal").classList.add("on");
+});
+document.getElementById("activity-cancel").addEventListener("click", () => {
+  document.getElementById("activity-modal").classList.remove("on");
+});
+document.getElementById("activity-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await api("/api/users", {
+  await api("/api/activities", {
     method: "POST",
     body: JSON.stringify({
-      name: document.getElementById("u-name").value,
-      email: document.getElementById("u-email").value,
-      role: document.getElementById("u-role").value,
-      password: document.getElementById("u-password").value,
+      projectId: document.getElementById("a-project-id").value,
+      activityType: document.getElementById("a-type").value,
+      title: document.getElementById("a-title").value,
+      description: document.getElementById("a-desc").value,
+      scheduledAt: document.getElementById("a-when").value
+        ? new Date(document.getElementById("a-when").value).toISOString()
+        : null,
+      assigneeEmail: document.getElementById("a-assignee").value,
+      status: document.getElementById("a-status").value,
     }),
   });
-  document.getElementById("user-modal").classList.remove("on");
-  await refreshUsers();
+  document.getElementById("activity-modal").classList.remove("on");
+  if (state.editingProjectId) await loadLeadActivities(state.editingProjectId);
+  await refreshActivities();
+  if (state.view === "activities") render();
+});
+document.getElementById("partner-cancel").addEventListener("click", () => {
+  document.getElementById("partner-modal").classList.remove("on");
+});
+document.getElementById("btn-partner-cnpj").addEventListener("click", async () => {
+  try {
+    const data = await api("/api/cnpj/lookup", {
+      method: "POST",
+      body: JSON.stringify({ cnpj: document.getElementById("partner-cnpj").value }),
+    });
+    const c = data.company || {};
+    document.getElementById("partner-cnpj").value = c.cnpj || "";
+    document.getElementById("partner-legal").value = c.legalName || "";
+    document.getElementById("partner-trade").value = c.tradeName || "";
+    document.getElementById("partner-city").value = c.address?.city || "";
+  } catch (_) {
+    alert("Não foi possível consultar o CNPJ.");
+  }
+});
+document.getElementById("partner-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("partner-id").value;
+  const serviceType = document.getElementById("partner-service").value || null;
+  const body = {
+    name: document.getElementById("partner-name").value,
+    serviceType,
+    companyDetails: {
+      cnpj: document.getElementById("partner-cnpj").value,
+      legalName: document.getElementById("partner-legal").value,
+      tradeName: document.getElementById("partner-trade").value,
+      address: { city: document.getElementById("partner-city").value },
+    },
+    contact: { name: document.getElementById("pc-name").value, email: document.getElementById("pc-email").value },
+    legalRep: { name: document.getElementById("pl-name").value, email: document.getElementById("pl-email").value },
+    caseStudies: document.getElementById("partner-cases").value,
+    defaults:
+      serviceType === "financial_setup"
+        ? {
+            setupFee: document.getElementById("pd-setup").value,
+            digitalAccountMonthly: document.getElementById("pd-monthly").value,
+            cashInPixBoletoPercent: document.getElementById("pd-cashin").value,
+            cashInBoletoIssueFee: document.getElementById("pd-boleto").value,
+          }
+        : serviceType === "energy"
+          ? {
+              contractedSavingsPercent: document.getElementById("pe-savings").value,
+              monthlyFee: document.getElementById("pe-fee").value,
+            }
+          : {},
+  };
+  const partner = id
+    ? (await api("/api/partners/" + id, { method: "PATCH", body: JSON.stringify(body) })).partner
+    : (await api("/api/partners", { method: "POST", body: JSON.stringify(body) })).partner;
+  const file = document.getElementById("partner-file").files?.[0];
+  if (file) {
+    const buf = await file.arrayBuffer();
+    const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+    await api("/api/attachments", {
+      method: "POST",
+      body: JSON.stringify({
+        ownerType: "partner",
+        ownerId: partner.id,
+        kind: "presentation",
+        filename: file.name,
+        mimeType: file.type || "application/octet-stream",
+        contentBase64: b64,
+      }),
+    });
+  }
+  document.getElementById("partner-modal").classList.remove("on");
+  await refreshPartners();
   render();
 });
-
-document.getElementById("btn-menu").addEventListener("click", () => {
-  document.getElementById("sidebar").classList.add("open");
-  document.getElementById("side-overlay").classList.add("on");
+document.getElementById("energy-cancel").addEventListener("click", () => {
+  document.getElementById("energy-modal").classList.remove("on");
 });
-document.getElementById("side-overlay").addEventListener("click", closeMobileNav);
+document.getElementById("energy-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const projectId = document.getElementById("em-project-id").value;
+  await api("/api/projects/" + projectId + "/energy-months", {
+    method: "POST",
+    body: JSON.stringify({
+      competence: document.getElementById("em-comp").value,
+      consumptionKwh: document.getElementById("em-kwh").value,
+      energyCost: document.getElementById("em-energy").value,
+      gridCost: document.getElementById("em-grid").value,
+      engnextCost: document.getElementById("em-eng").value,
+      grossSavings: document.getElementById("em-gross").value,
+      netSavings: document.getElementById("em-net").value,
+      validated: document.getElementById("em-valid").value === "true",
+      notes: document.getElementById("em-notes").value,
+    }),
+  });
+  document.getElementById("energy-modal").classList.remove("on");
+  if (state.view === "engnext") loadEngnextDashboard();
+});
+document.getElementById("u-role")?.addEventListener("change", () => {
+  const wrap = document.getElementById("u-linked-wrap");
+  const isClient = document.getElementById("u-role").value === "client";
+  wrap.style.display = isClient ? "" : "none";
+  if (isClient) {
+    document.getElementById("u-linked-project").innerHTML = state.projects
+      .filter((p) => p.serviceType === "energy")
+      .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.company)}</option>`)
+      .join("");
+  }
+});
+document.getElementById("project-form").addEventListener("input", scheduleAutosave);
+document.getElementById("p-partner")?.addEventListener("change", async () => {
+  const id = document.getElementById("p-partner").value;
+  const partner = state.partners.find((p) => p.id === id);
+  if (!partner) return;
+  if (partner.serviceType) document.getElementById("p-service").value = partner.serviceType;
+  const d = partner.partnerData?.defaults || {};
+  if (partner.serviceType === "financial_setup") {
+    if (d.setupFee != null) document.getElementById("f-setup").value = d.setupFee;
+    if (d.digitalAccountMonthly != null) document.getElementById("f-monthly").value = d.digitalAccountMonthly;
+    if (d.cashInPixBoletoPercent != null) document.getElementById("f-cashin-pct").value = d.cashInPixBoletoPercent;
+    if (d.cashInBoletoIssueFee != null) document.getElementById("f-boleto").value = d.cashInBoletoIssueFee;
+  }
+  if (partner.serviceType === "energy") {
+    if (d.contractedSavingsPercent != null) document.getElementById("e-savings").value = d.contractedSavingsPercent;
+    if (d.monthlyFee != null) document.getElementById("e-fee").value = d.monthlyFee;
+  }
+  toggleServiceSections();
+  scheduleAutosave();
+});
+
+window.addEventListener("beforeunload", () => {
+  if (document.getElementById("modal").classList.contains("on") && state.leadDirty) {
+    // best-effort sync beacon
+    const payload = buildLeadPayload({ draft: true, autosave: true });
+    const body = JSON.stringify(
+      state.editingProjectId ? { ...payload, autosave: true, draft: true } : { ...payload, draft: true }
+    );
+    const url = state.editingProjectId ? "/api/projects/" + state.editingProjectId : "/api/projects";
+    const method = state.editingProjectId ? "PATCH" : "POST";
+    try {
+      navigator.sendBeacon?.(url, new Blob([body], { type: "application/json" }));
+    } catch (_) {}
+  }
+});
 
 (async function boot() {
   try {
@@ -1872,6 +2675,10 @@ document.getElementById("side-overlay").addEventListener("click", closeMobileNav
     if (data.user) {
       state.user = data.user;
       await refreshProjects();
+      if (state.user.role !== "client") {
+        await refreshPartners();
+        await refreshActivities();
+      }
       if (state.user.role === "admin") await refreshUsers();
       showApp();
       return;
