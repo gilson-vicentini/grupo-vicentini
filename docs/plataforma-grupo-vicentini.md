@@ -29,8 +29,10 @@ Ao **qualificar** um lead de Setup Financeiro **sem pendências**, a proposta é
 ## Engnext
 
 - Campos de savings contratado, mensalidade e custos do projeto no lead/parceiro.
-- Papel **Cliente Engnext** (admin vincula a um cliente de energia): vê só o próprio dashboard (KPIs, composição, histórico mensal).
-- Admin lança competências mensais (`energy_monthly`); isolamento rigoroso por `linked_project_id`.
+- Papel **Cliente Engnext** (admin vincula a um cliente de energia): menu próprio com **Visão geral**, anos **2026–2030** (submenus Jan–Dez), **Financeiro** (notas fiscais) e **Suporte → Chamados**.
+- Meses/anos futuros ficam esmaecidos (fuso `America/Sao_Paulo`); mês vigente sem lançamento fica amarelo; com dados Engnext, verde.
+- Dashboard inicial: gráfico barras (valor total da conta) + linha (consumo kWh), gráfico de custo médio R$/kWh e quadro de ações em andamento.
+- Admin lança competências (`energy_monthly`) e notas (`client_invoices`); cliente abre/fecha chamados (`support_tickets`). Isolamento por `linked_project_id`.
 
 ## Setup admin
 

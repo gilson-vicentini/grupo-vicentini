@@ -40,7 +40,7 @@ const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
 const MIN_PASSWORD_LEN = 10;
 /** Publish fingerprint — bump to force a fresh Apps security review. */
-const BUILD_ID = "2026-12-11T19:40Z-lead-partners-engnext";
+const BUILD_ID = "2026-12-11T20:15Z-client-portal";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
@@ -313,6 +313,12 @@ function canSeeProject(user, project) {
     return user.linked_project_id && String(user.linked_project_id) === String(project.id);
   }
   return project.partner_email === user.email || project.owner_email === user.email;
+}
+
+/** Clients are always scoped to linked_project_id; staff may pass projectId. */
+async function resolveScopedProjectId(auth, requestedId) {
+  if (auth.user.role === "client") return auth.user.linked_project_id || null;
+  return requestedId || auth.user.linked_project_id || null;
 }
 
 function mapProject(row, viewer = null) {
@@ -1124,7 +1130,83 @@ const server = http.createServer(async (req, res) => {
       if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
       const project = mapProject(rows[0], auth.user);
       const months = await domain.listEnergyMonths(projectId);
-      return json(res, 200, { project, months });
+      const activities = await domain.listActivities({ projectId });
+      const openActions = activities.filter((a) => a.status === "open");
+      return json(res, 200, {
+        project,
+        months,
+        filledCompetences: months.map((m) => m.competence),
+        openActions,
+      });
+    }
+
+    if (pathname === "/api/support/tickets" && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const projectId = await resolveScopedProjectId(auth, url.searchParams.get("projectId"));
+      if (!projectId) return json(res, 400, { error: "project_required" });
+      const rows = await sql("select * from projects where id = $1 limit 1", [projectId]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      return json(res, 200, { tickets: await domain.listSupportTickets(projectId) });
+    }
+
+    if (pathname === "/api/support/tickets" && req.method === "POST") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const body = await readBody(req);
+      const projectId = await resolveScopedProjectId(
+        auth,
+        body.projectId || url.searchParams.get("projectId")
+      );
+      if (!projectId) return json(res, 400, { error: "project_required" });
+      const rows = await sql("select * from projects where id = $1 limit 1", [projectId]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      try {
+        const ticket = await domain.createSupportTicket(projectId, body, auth.user.email);
+        return json(res, 201, { ticket });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
+    if (pathname.startsWith("/api/support/tickets/") && req.method === "PATCH") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/support/tickets/".length);
+      const existing = await sql("select * from support_tickets where id = $1 limit 1", [id]);
+      if (!existing[0]) return json(res, 404, { error: "not_found" });
+      const proj = await sql("select * from projects where id = $1 limit 1", [existing[0].project_id]);
+      if (!proj[0] || !canSeeProject(auth.user, proj[0])) return json(res, 404, { error: "not_found" });
+      try {
+        const ticket = await domain.patchSupportTicket(id, await readBody(req));
+        return json(res, 200, { ticket });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/invoices") && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      const id = pathname.slice("/api/projects/".length, -"/invoices".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      return json(res, 200, { invoices: await domain.listClientInvoices(id) });
+    }
+
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/invoices") && req.method === "POST") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (auth.user.role === "client") return json(res, 403, { error: "forbidden" });
+      const id = pathname.slice("/api/projects/".length, -"/invoices".length);
+      const rows = await sql("select * from projects where id = $1 limit 1", [id]);
+      if (!rows[0] || !canSeeProject(auth.user, rows[0])) return json(res, 404, { error: "not_found" });
+      try {
+        const invoice = await domain.createClientInvoice(id, await readBody(req), auth.user.email);
+        return json(res, 201, { invoice });
+      } catch (error) {
+        return json(res, error.status || 400, { error: error.message });
+      }
     }
 
     if (pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });

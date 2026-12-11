@@ -504,4 +504,137 @@ export function applyPartnerDefaults(body, partner) {
   return next;
 }
 
+const TICKET_STATUS = ["open", "closed"];
+const INVOICE_STATUS = ["issued", "canceled"];
+
+export function mapSupportTicket(row) {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    subject: row.subject,
+    description: row.description || "",
+    category: row.category || "geral",
+    status: row.status,
+    createdByEmail: row.created_by_email,
+    createdAt: new Date(row.created_at).getTime(),
+    updatedAt: new Date(row.updated_at).getTime(),
+    closedAt: row.closed_at ? new Date(row.closed_at).getTime() : null,
+  };
+}
+
+function asIsoDate(value) {
+  if (value == null || value === "") return null;
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10);
+  }
+  const raw = String(value);
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+  const parsed = new Date(raw);
+  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+  return raw.slice(0, 10);
+}
+
+export function mapClientInvoice(row) {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    invoiceNumber: row.invoice_number,
+    competence: row.competence || null,
+    issuedAt: asIsoDate(row.issued_at),
+    amount: num(row.amount),
+    description: row.description || "",
+    status: row.status,
+    createdByEmail: row.created_by_email,
+    createdAt: new Date(row.created_at).getTime(),
+  };
+}
+
+export async function listSupportTickets(projectId) {
+  const rows = await sql(
+    "select * from support_tickets where project_id = $1 order by created_at desc",
+    [projectId]
+  );
+  return rows.map(mapSupportTicket);
+}
+
+export async function createSupportTicket(projectId, body, userEmail) {
+  const subject = str(body.subject, 160);
+  const description = str(body.description, 4000);
+  const category = str(body.category || "geral", 40) || "geral";
+  if (!subject) {
+    const err = new Error("subject_required");
+    err.status = 400;
+    throw err;
+  }
+  const id = crypto.randomUUID();
+  const rows = await sql(
+    `insert into support_tickets
+      (id, project_id, subject, description, category, status, created_by_email)
+     values ($1,$2,$3,$4,$5,'open',$6)
+     returning *`,
+    [id, projectId, subject, description, category, userEmail]
+  );
+  return mapSupportTicket(rows[0]);
+}
+
+export async function patchSupportTicket(id, body) {
+  const rows = await sql("select * from support_tickets where id = $1 limit 1", [id]);
+  const row = rows[0];
+  if (!row) {
+    const err = new Error("not_found");
+    err.status = 404;
+    throw err;
+  }
+  const status = body.status != null && TICKET_STATUS.includes(body.status) ? body.status : row.status;
+  const subject = body.subject != null ? str(body.subject, 160) || row.subject : row.subject;
+  const description = body.description != null ? str(body.description, 4000) : row.description;
+  const closedAt = status === "closed" ? row.closed_at || new Date().toISOString() : null;
+  const updated = await sql(
+    `update support_tickets
+     set subject = $2, description = $3, status = $4, closed_at = $5, updated_at = now()
+     where id = $1 returning *`,
+    [id, subject, description, status, closedAt]
+  );
+  return mapSupportTicket(updated[0]);
+}
+
+export async function listClientInvoices(projectId) {
+  const rows = await sql(
+    "select * from client_invoices where project_id = $1 order by issued_at desc, created_at desc",
+    [projectId]
+  );
+  return rows.map(mapClientInvoice);
+}
+
+export async function createClientInvoice(projectId, body, userEmail) {
+  const invoiceNumber = str(body.invoiceNumber, 80);
+  const description = str(body.description, 800);
+  const amount = num(body.amount);
+  const competence = body.competence ? str(body.competence, 7) : null;
+  if (!invoiceNumber || amount == null || amount < 0) {
+    const err = new Error("invalid_invoice");
+    err.status = 400;
+    throw err;
+  }
+  if (competence && !/^\d{4}-\d{2}$/.test(competence)) {
+    const err = new Error("invalid_competence");
+    err.status = 400;
+    throw err;
+  }
+  let issuedAt = str(body.issuedAt, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(issuedAt)) {
+    issuedAt = new Date().toISOString().slice(0, 10);
+  }
+  const status = INVOICE_STATUS.includes(body.status) ? body.status : "issued";
+  const id = crypto.randomUUID();
+  const rows = await sql(
+    `insert into client_invoices
+      (id, project_id, invoice_number, competence, issued_at, amount, description, status, created_by_email)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+     returning *`,
+    [id, projectId, invoiceNumber, competence, issuedAt, amount, description, status, userEmail]
+  );
+  return mapClientInvoice(rows[0]);
+}
+
 export { ACTIVITY_TYPES, publicLeadData, computePendencies, canAdvanceToProposal, renderFinancialProposalHtml, digitsOnly };
