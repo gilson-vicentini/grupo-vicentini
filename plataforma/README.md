@@ -2,31 +2,53 @@
 
 CRM com pipelines para monitorar projetos e indicações. **Projeto separado da Manchester Corporate.**
 
-## Escopo (v1)
+## Ambiente de teste na sua máquina
 
-- Login obrigatório no **servidor** (sem cadastro público)
-- Primeira abertura: tela única para criar o **admin** (e-mail, nome, senha forte); depois fecha para sempre
-- Admin cria/remove usuários e papéis (`admin` | `partner`)
-- Senhas com hash (`scrypt`); lockout de tentativas
-- UI no molde Manchester Corporate (menus Dashboard / Pipeline / Clientes / Parceiros / Usuários)
-- Um único pipeline; filtro por serviço: Energia, Setup Financeiro, Tributária (cores do site)
-- Persistência Postgres (`cursor-app.json` + `migrations/`) no Apps; PGlite local
+1. Clone o repositório (link):
 
-## Rodar local
+```bash
+git clone https://github.com/gilson-vicentini/grupo-vicentini.git
+cd grupo-vicentini
+```
+
+2. Use a branch de trabalho (ou `main` após o merge):
+
+```bash
+git checkout cursor/plataforma-adm-labels-lead-actions-7de4
+# ou: git pull origin main
+```
+
+3. Suba o servidor local:
 
 ```bash
 cd plataforma
+npm install
 npm start
 ```
 
-Abra a URL local, crie o admin na tela de setup, depois use **Usuários** para os demais logins.
+4. Abra no navegador: **http://127.0.0.1:8777/**
+
+Na primeira execução local, a tela de setup cria o **Admin Geral**. Depois use **Usuários e Papéis** para cadastrar papéis Administrativos e clientes.
+
+Não publique em produção enquanto estiver validando localmente — peça o publish só depois de testar.
+
+## Papéis
+
+| Papel | Autoridade |
+| --- | --- |
+| **Admin Geral** | Administração da plataforma (usuários, sistema, todas as empresas) |
+| **Engnext / Athospay / PN&A / Vicentini Administrativo** | Operação da própria empresa (não é Admin Geral) |
+| **Cliente …** | Portal do cliente vinculado |
+
+## Escopo
+
+- Login no servidor (sem cadastro público)
+- Setup inicial cria apenas **Admin Geral**
+- Pipelines por serviço; branding Engnext (verde) e Athos Pay (laranja)
+- Persistência Postgres no Apps; PGlite em `plataforma/.pglite` no local
 
 ## Sem secrets de login
 
-Não use `PLATFORM_ADMIN_*` nem `PLATFORM_PARTNER_*`. O admin nasce no setup da própria plataforma.
+Não use `PLATFORM_ADMIN_*`. O Admin Geral nasce no setup da própria plataforma.
 
-**Mitigação anti-tomada:** o endpoint `/api/setup` só aceita enquanto o app Apps estiver **Private** (ou Team) — apps públicos não enviam identidade Cursor, então terceiros não conseguem criar o primeiro admin. Crie o admin com Access Private; só então mude para Public.
-
-## Deploy Cloudflare Worker (opcional, assets)
-
-O `wrangler.toml` + `public/` ainda permitem hospedar o front; a auth completa usa o `server.js` no host Node (Grok Build Apps).
+**Mitigação anti-tomada:** `/api/setup` só aceita enquanto o app Apps estiver Private/Team.
