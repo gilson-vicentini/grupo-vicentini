@@ -859,7 +859,8 @@
         <div class="field"><label for="p-notes">Notas</label><textarea id="p-notes" maxlength="800"></textarea></div>
       </div>
       <div class="actions">
-        <button class="btn btn-success btn-sm" type="submit" id="btn-register-lead">Cadastrar lead</button>
+        <button class="btn btn-outline btn-sm" type="button" id="btn-cancel-lead">Cancelar</button>
+        <button class="btn btn-success btn-sm" type="submit" id="btn-register-lead">Salvar informações</button>
       </div>
     </form>
   </div>
@@ -877,10 +878,10 @@
       <div class="field"><label for="u-role">Papel</label>
         <select id="u-role" required>
           <option value="admin_geral">Admin Geral</option>
-          <option value="engnext_adm">Engnext Adm</option>
-          <option value="athos_adm">Athospay Adm</option>
-          <option value="pna_adm">PN&amp;A Adm</option>
-          <option value="vicentini_adm">Vicentini Adm</option>
+          <option value="engnext_adm">Engnext Administrativo</option>
+          <option value="athos_adm">Athospay Administrativo</option>
+          <option value="pna_adm">PN&amp;A Administrativo</option>
+          <option value="vicentini_adm">Vicentini Administrativo</option>
           <option value="client_engnext">Cliente Engnext</option>
           <option value="client_athos">Cliente AthosPay</option>
           <option value="client_vicentini">Cliente Vicentini</option>
@@ -1198,11 +1199,11 @@ function showLogin() {
 const ROLE_LABELS = {
   admin_geral: "Admin Geral",
   admin: "Admin Geral",
-  engnext_adm: "Engnext Adm",
-  athos_adm: "Athospay Adm",
-  pna_adm: "PN&A Adm",
-  vicentini_adm: "Vicentini Adm",
-  partner: "Vicentini Adm",
+  engnext_adm: "Engnext Administrativo",
+  athos_adm: "Athospay Administrativo",
+  pna_adm: "PN&A Administrativo",
+  vicentini_adm: "Vicentini Administrativo",
+  partner: "Vicentini Administrativo",
   client_engnext: "Cliente Engnext",
   client_athos: "Cliente AthosPay",
   client_vicentini: "Cliente Vicentini",
@@ -2619,15 +2620,28 @@ document.getElementById("btn-logout").addEventListener("click", async () => {
   showLogin();
 });
 
+function closeLeadModal({ discard = false } = {}) {
+  clearTimeout(state.autosaveTimer);
+  state.autosaveTimer = null;
+  if (discard) state.leadDirty = false;
+  document.getElementById("modal").classList.remove("on");
+  document.getElementById("modal").classList.remove("locked");
+  state.editingProjectId = null;
+}
+
 document.getElementById("modal").addEventListener("click", (e) => {
-  // Locked lead sheet: ignore backdrop clicks.
+  // Locked lead sheet: ignore backdrop clicks (use Cancelar / Salvar).
   e.stopPropagation();
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && document.getElementById("modal").classList.contains("on")) {
     e.preventDefault();
     e.stopPropagation();
+    closeLeadModal({ discard: true });
   }
+});
+document.getElementById("btn-cancel-lead")?.addEventListener("click", () => {
+  closeLeadModal({ discard: true });
 });
 document.getElementById("p-service").addEventListener("change", toggleServiceSections);
 
@@ -2669,9 +2683,7 @@ document.getElementById("project-form").addEventListener("submit", async (e) => 
       res = await api("/api/projects", { method: "POST", body: JSON.stringify({ ...payload, draft: false }) });
     }
     state.leadDirty = false;
-    document.getElementById("modal").classList.remove("on");
-    document.getElementById("modal").classList.remove("locked");
-    state.editingProjectId = null;
+    closeLeadModal();
     await refreshProjects();
     if (state.view !== "pipeline" && state.view !== "clients") setView("pipeline");
     else render();
@@ -2963,7 +2975,7 @@ function openModal(opts = {}) {
   document.getElementById("lead-modal-title").textContent = project
     ? "Cadastro do lead"
     : "Folha de cadastro — Novo Lead";
-  document.getElementById("btn-register-lead").textContent = project ? "Cadastrar lead" : "Cadastrar lead";
+  document.getElementById("btn-register-lead").textContent = "Salvar informações";
   document.getElementById("btn-create-activity").style.display = project ? "" : "none";
   document.getElementById("btn-view-proposals").style.display =
     project?.serviceType === "financial_setup" ? "" : "none";

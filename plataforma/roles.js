@@ -7,12 +7,16 @@ export const PARTNER_SLUGS = {
   vicentini: "vicentini-corporate",
 };
 
+/**
+ * Company *_adm roles are "Administrativo" (scoped staff), not platform admins.
+ * Only admin_geral may manage users, setup and global system menus.
+ */
 export const ROLE_DEFS = [
   { id: "admin_geral", label: "Admin Geral", kind: "admin_geral", brand: "vicentini", partnerSlug: null },
-  { id: "engnext_adm", label: "Engnext Adm", kind: "company_adm", brand: "engnext", partnerSlug: PARTNER_SLUGS.engnext },
-  { id: "athos_adm", label: "Athospay Adm", kind: "company_adm", brand: "athos", partnerSlug: PARTNER_SLUGS.athos },
-  { id: "pna_adm", label: "PN&A Adm", kind: "company_adm", brand: "vicentini", partnerSlug: PARTNER_SLUGS.pna },
-  { id: "vicentini_adm", label: "Vicentini Adm", kind: "company_adm", brand: "vicentini", partnerSlug: PARTNER_SLUGS.vicentini },
+  { id: "engnext_adm", label: "Engnext Administrativo", kind: "company_adm", brand: "engnext", partnerSlug: PARTNER_SLUGS.engnext },
+  { id: "athos_adm", label: "Athospay Administrativo", kind: "company_adm", brand: "athos", partnerSlug: PARTNER_SLUGS.athos },
+  { id: "pna_adm", label: "PN&A Administrativo", kind: "company_adm", brand: "vicentini", partnerSlug: PARTNER_SLUGS.pna },
+  { id: "vicentini_adm", label: "Vicentini Administrativo", kind: "company_adm", brand: "vicentini", partnerSlug: PARTNER_SLUGS.vicentini },
   { id: "client_engnext", label: "Cliente Engnext", kind: "client", brand: "engnext", partnerSlug: PARTNER_SLUGS.engnext },
   { id: "client_athos", label: "Cliente AthosPay", kind: "client", brand: "athos", partnerSlug: PARTNER_SLUGS.athos },
   { id: "client_vicentini", label: "Cliente Vicentini", kind: "client", brand: "vicentini", partnerSlug: PARTNER_SLUGS.vicentini },

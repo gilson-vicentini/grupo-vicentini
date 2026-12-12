@@ -136,7 +136,13 @@ assert.match(report, /DEPOIS DA ENGNEXT/);
 
 assert.equal(normalizeRole("admin"), "admin_geral");
 assert.equal(roleLabel("admin_geral"), "Admin Geral");
+assert.equal(roleLabel("engnext_adm"), "Engnext Administrativo");
+assert.equal(roleLabel("athos_adm"), "Athospay Administrativo");
+assert.equal(roleLabel("pna_adm"), "PN&A Administrativo");
+assert.equal(roleLabel("vicentini_adm"), "Vicentini Administrativo");
 assert.equal(isAdminGeral({ role: "admin" }), true);
+assert.equal(isAdminGeral({ role: "engnext_adm" }), false);
+assert.equal(isAdminGeral({ role: "athos_adm" }), false);
 assert.equal(isClientRole({ role: "client_athos" }), true);
 assert.equal(brandKeyFor({ role: "engnext_adm" }), "engnext");
 assert.equal(brandKeyFor({ role: "athos_adm" }), "athos");
