@@ -14,8 +14,8 @@ cd grupo-vicentini
 2. Use a branch de trabalho (ou `main` após o merge):
 
 ```bash
-git checkout cursor/plataforma-adm-labels-lead-actions-7de4
-# ou: git pull origin main
+git checkout cursor/plataforma-admin-dashboard-7de4
+# base de teste anterior: cursor/plataforma-adm-labels-lead-actions-7de4
 ```
 
 3. Suba o servidor local:

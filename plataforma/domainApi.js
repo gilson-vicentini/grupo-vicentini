@@ -637,6 +637,11 @@ export async function listClientInvoices(projectId) {
   return rows.map(mapClientInvoice);
 }
 
+export async function listAllClientInvoices() {
+  const rows = await sql("select * from client_invoices order by issued_at desc, created_at desc");
+  return rows.map(mapClientInvoice);
+}
+
 export async function createClientInvoice(projectId, body, userEmail) {
   const invoiceNumber = str(body.invoiceNumber, 80);
   const description = str(body.description, 800);

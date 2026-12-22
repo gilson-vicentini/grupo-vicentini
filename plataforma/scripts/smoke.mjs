@@ -14,6 +14,7 @@ import {
   avgKwhCost,
 } from "../clientPortal.js";
 import { computeSettlement, renderSettlementReportHtml } from "../settlementReport.js";
+import { computeAdminDashboard, contractedAmount, clientOrderRatePercent } from "../dashboardMetrics.js";
 
 const incomplete = {
   company: "X",
@@ -179,5 +180,66 @@ const proposalAdj = renderFinancialProposalHtml({
   leadData: { ...adjSheet.leadData, financialSetup: effective },
 });
 assert.match(proposalAdj, /5\.000|5000/);
+
+const dashNow = Date.parse("2026-12-15T12:00:00-03:00");
+const dashProjects = [
+  {
+    id: "c1",
+    serviceType: "financial_setup",
+    stage: "closed_won",
+    isDraft: false,
+    createdAt: dashNow,
+    leadData: { financialSetup: { setupFee: 6000, cashInPixBoletoPercent: 1.5 } },
+  },
+  {
+    id: "c2",
+    serviceType: "energy",
+    stage: "qualification",
+    isDraft: false,
+    createdAt: Date.parse("2026-11-02T12:00:00-03:00"),
+    leadData: { energy: { billAmount: 2000, contractedSavingsPercent: 15 } },
+  },
+  {
+    id: "c3",
+    serviceType: "tax",
+    stage: "closed_lost",
+    isDraft: false,
+    createdAt: Date.parse("2026-10-01T12:00:00-03:00"),
+    leadData: { tax: { estimatedAmount: 900 } },
+  },
+  {
+    id: "c4",
+    serviceType: "financial_setup",
+    stage: "prospecting",
+    isDraft: true,
+    createdAt: dashNow,
+    leadData: { financialSetup: { setupFee: 9999, cashInPixBoletoPercent: 9 } },
+  },
+];
+const dash = computeAdminDashboard({
+  competence: "2026-12",
+  projects: dashProjects,
+  invoices: [
+    { projectId: "c1", amount: 1000, competence: "2026-12", issuedAt: "2026-12-10", status: "issued" },
+    { projectId: "c1", amount: 500, competence: "2026-11", issuedAt: "2026-11-10", status: "issued" },
+    { projectId: "c3", amount: 800, competence: "2026-12", issuedAt: "2026-12-11", status: "issued" },
+    { projectId: "c2", amount: 300, competence: "2026-12", issuedAt: "2026-12-12", status: "canceled" },
+  ],
+  settlements: [{ projectId: "c2", competence: "2026-12", savingsPercent: 18 }],
+});
+assert.equal(dash.analyses.totalClients, 3);
+assert.equal(dash.analyses.totalLeads, 2);
+assert.equal(dash.indicators.taxaM, 1000);
+assert.equal(dash.indicators.ticketMedio, 1000);
+assert.equal(dash.indicators.taxaPercentMedia, 1.5);
+assert.equal(dash.issuedOrders.count, 1);
+assert.equal(dash.conversion.won, 1);
+assert.equal(dash.conversion.lost, 1);
+assert.equal(dash.conversion.rate, 50);
+assert.equal(dash.indicators.totalCustodiado, 1500 + 2000);
+assert.equal(dash.activeClients.monthly.at(-1).activeClients, 3);
+assert.equal(dash.demoRequests.length, 0);
+assert.equal(contractedAmount(dashProjects[1]), 2000);
+assert.equal(clientOrderRatePercent(dashProjects[1], [{ projectId: "c2", competence: "2026-12", savingsPercent: 18 }], "2026-12"), 18);
 
 console.log("smoke ok");
