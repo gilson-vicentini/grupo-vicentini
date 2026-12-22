@@ -27,6 +27,7 @@ import {
   partnerSlugForRole,
   roleLabel,
 } from "./roles.js";
+import { computeAdminDashboard, parseCompetence } from "./dashboardMetrics.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -56,7 +57,7 @@ const LOGIN_LOCK_MS = 1000 * 60 * 15;
 const LOGIN_FAIL_DELAY_MS = 400;
 const MIN_PASSWORD_LEN = 10;
 /** Publish fingerprint — bump to force a fresh Apps security review. */
-const BUILD_ID = "2026-12-12T13:30Z-adm-labels-lead-actions";
+const BUILD_ID = "2026-12-22T13:52Z-admin-dashboard";
 
 /** @type {Map<string, object>} */
 const sessions = new Map();
@@ -809,6 +810,22 @@ const server = http.createServer(async (req, res) => {
               : "cnpj_lookup_failed";
         return json(res, status, { error: code });
       }
+    }
+
+    if (pathname === "/api/dashboard" && req.method === "GET") {
+      const auth = await requireUser(req);
+      if (!auth) return json(res, 401, { error: "unauthorized" });
+      if (isClientRole(auth.user) || !isStaff(auth.user)) return json(res, 403, { error: "forbidden" });
+      const rows = await sql("select * from projects order by created_at desc");
+      const scopedRows = rows.filter((row) => canSeeProject(auth.user, row));
+      const projects = scopedRows.map((row) => mapProject(row, auth.user));
+      const allowedIds = new Set(projects.map((p) => p.id));
+      const invoices = (await domain.listAllClientInvoices()).filter((inv) => allowedIds.has(inv.projectId));
+      const settlements = (await domain.listEnergySettlements()).filter((row) => allowedIds.has(row.projectId));
+      const competence = parseCompetence(url.searchParams.get("competence"));
+      return json(res, 200, {
+        dashboard: computeAdminDashboard({ projects, invoices, settlements, competence }),
+      });
     }
 
     if (pathname === "/api/projects" && req.method === "GET") {

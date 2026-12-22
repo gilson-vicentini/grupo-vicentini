@@ -397,6 +397,23 @@
   }
   .collapse .body { display: none; border-top: 1px solid var(--border); padding: .85rem 1rem; }
   .collapse.open .body { display: block; }
+  .dash-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; }
+  .dash-toolbar label { display: grid; gap: .3rem; font-size: .72rem; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .dash-toolbar select { min-width: 12rem; height: 2.3rem; border: 1px solid var(--border); border-radius: .55rem; padding: 0 .7rem; background: #fff; color: var(--navy); }
+  .dash-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 960px) { .dash-grid.two { grid-template-columns: 1.15fr .85fr; } }
+  .dash-bars { display: flex; align-items: flex-end; gap: .45rem; min-height: 11rem; padding: .4rem .2rem 0; }
+  .dash-bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; }
+  .dash-bar .col { width: 100%; max-width: 2.1rem; background: #e8eef6; border-radius: .4rem .4rem .15rem .15rem; display: flex; align-items: flex-end; height: 8.2rem; }
+  .dash-bar .fill { width: 100%; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); border-radius: .4rem .4rem .15rem .15rem; min-height: 0; }
+  .dash-bar .n { font-size: .68rem; font-weight: 600; color: var(--navy); }
+  .dash-bar .m { font-size: .62rem; color: var(--muted); }
+  .stat-list { display: grid; gap: .55rem; }
+  .stat-list .row { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--border-soft); }
+  .stat-list .row:last-child { border-bottom: 0; }
+  .stat-list .k { color: var(--muted); font-size: .82rem; }
+  .stat-list .v { color: var(--navy); font-weight: 600; }
+  .hint { margin: .55rem 0 0; font-size: .75rem; color: var(--muted); }
 
   .tabs { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: 1rem; }
   .tab {
@@ -1070,7 +1087,7 @@ const STAGE_BADGE = {
 };
 
 const VIEW_META = {
-  dashboard: ["Dashboard", "Visão geral Grupo Vicentini"],
+  dashboard: ["Dashboard", "Indicadores da operação"],
   pipeline: ["Pipeline de Vendas", "clientes · arraste os cards entre as fases"],
   clients: ["Lista de Clientes", "clientes ativos"],
   orders: ["Pedidos", "Pedidos vinculados aos clientes"],
@@ -1132,6 +1149,9 @@ const state = {
   clientInvoices: [],
   clientTickets: [],
   settlementProjectId: null,
+  dashboard: null,
+  dashboardCompetence: "",
+  dashboardFolds: { analyses: false, indicators: true, demoRequests: false },
 };
 
 async function api(pathname, options = {}) {
@@ -1438,44 +1458,143 @@ function setView(view) {
   document.getElementById("view-title").textContent = meta[0];
   document.getElementById("view-sub").textContent = sub;
   closeMobileNav();
+  if (view === "dashboard") {
+    const root = document.getElementById("view-root");
+    root.innerHTML = emptyBox("Carregando…", "Calculando o dashboard.");
+    loadAdminDashboard()
+      .catch(() => {
+        state.dashboard = { error: true };
+      })
+      .finally(() => {
+        if (state.view === "dashboard") render();
+      });
+    return;
+  }
   render();
 }
 
+function currentCompetence() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const year = parts.find((p) => p.type === "year")?.value;
+  const month = parts.find((p) => p.type === "month")?.value;
+  return `${year}-${month}`;
+}
+
+function competenceOptions(selected) {
+  const end = currentCompetence();
+  const chosen = selected || end;
+  const [year, month] = end.split("-").map(Number);
+  const out = [];
+  for (let i = 11; i >= 0; i -= 1) {
+    const date = new Date(Date.UTC(year, month - 1 - i, 1));
+    const value = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+    const label = `${MONTH_LABELS_PT[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+    out.push(`<option value="${value}" ${value === chosen ? "selected" : ""}>${label}</option>`);
+  }
+  return out.join("");
+}
+
+async function loadAdminDashboard() {
+  if (!state.dashboardCompetence) state.dashboardCompetence = currentCompetence();
+  const data = await api("/api/dashboard?competence=" + encodeURIComponent(state.dashboardCompetence));
+  state.dashboard = data.dashboard || null;
+  if (state.dashboard?.competence) state.dashboardCompetence = state.dashboard.competence;
+}
+
+function fmtPct(value) {
+  if (value == null || !Number.isFinite(Number(value))) return "—";
+  return Number(value).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "%";
+}
+
+function dashFold(id, title, bodyHtml) {
+  const open = Boolean(state.dashboardFolds[id]);
+  return `<section class="collapse ${open ? "open" : ""}">
+    <button type="button" data-dash-fold="${escapeHtml(id)}">${open ? "▾" : "▸"} ${escapeHtml(title)}</button>
+    <div class="body">${bodyHtml}</div>
+  </section>`;
+}
+
 function renderDashboard() {
-  const all = state.projects;
-  const byService = Object.fromEntries(
-    SERVICE_TYPES.map((s) => [s.id, all.filter((p) => p.serviceType === s.id).length])
-  );
-  const open = all.filter((p) => p.stage !== "closed_won" && p.stage !== "closed_lost").length;
-  const won = all.filter((p) => p.stage === "closed_won").length;
+  const dash = state.dashboard;
+  if (!dash || dash.error) {
+    return emptyBox("Dashboard indisponível", "Não foi possível carregar os indicadores.");
+  }
+  const indicators = dash.indicators || {};
+  const analyses = dash.analyses || {};
+  const conversion = dash.conversion || {};
+  const months = dash.activeClients?.monthly || [];
+  const maxActive = Math.max(1, ...months.map((row) => Number(row.activeClients) || 0));
+  const periodLabel = competenceOptions(dash.competence);
   return `
-    <div class="stats">
-      <div class="stat"><div class="tone" style="background:#eef2ff;color:#4338ca">Σ</div><div class="k">Total de clientes</div><div class="v">${all.length}</div></div>
-      <div class="stat"><div class="tone" style="background:#ecfdf3;color:var(--energy)">↗</div><div class="k">Em aberto</div><div class="v">${open}</div></div>
-      <div class="stat"><div class="tone" style="background:#ecfdf3;color:var(--energy)">✓</div><div class="k">Ganhos</div><div class="v">${won}</div></div>
-      ${SERVICE_TYPES.map(
-        (s) =>
-          `<div class="stat"><div class="tone" style="background:${
-            s.id === "energy" ? "#ecfdf3" : s.id === "financial_setup" ? "#fff4eb" : "#eef5fc"
-          };color:var(--${
-            s.id === "financial_setup" ? "financial" : s.id === "energy" ? "energy" : "tax"
-          })">●</div><div class="k">${escapeHtml(s.label)}</div><div class="v">${
-            byService[s.id] || 0
-          }</div></div>`
-      ).join("")}
+    <div class="dash-toolbar">
+      <label>Competência
+        <select id="dash-competence">${periodLabel}</select>
+      </label>
     </div>
-    <div class="panel">
-      <div class="panel-head"><h3>Pipeline por estágio</h3></div>
-      <div class="table-wrap"><table class="data" style="min-width:480px">
-        <thead><tr><th>Estágio</th><th>Quantidade</th></tr></thead>
-        <tbody>
-          ${STAGES.map((st) => {
-            const n = all.filter((p) => p.stage === st.id).length;
-            return `<tr><td>${escapeHtml(st.label)}</td><td>${n}</td></tr>`;
-          }).join("")}
-        </tbody>
-      </table></div>
+    ${dashFold(
+      "analyses",
+      "Análises estatísticas",
+      `<div class="stat-list">
+        <div class="row"><span class="k">Total de Clientes</span><span class="v">${analyses.totalClients ?? 0}</span></div>
+        <div class="row"><span class="k">Total de Leads</span><span class="v">${analyses.totalLeads ?? 0}</span></div>
+      </div>
+      <p class="hint">Clientes: cadastros ativos (exceto Fechado — perdido). Leads: pipeline ainda em aberto, inclusive rascunhos.</p>`
+    )}
+    <div class="dash-grid two">
+      <div class="panel">
+        <div class="panel-head"><h3>Clientes Ativos</h3></div>
+        <div style="padding:1rem 1rem .85rem">
+          <div class="dash-bars">
+            ${months
+              .map((row) => {
+                const n = Number(row.activeClients) || 0;
+                const h = Math.round((n / maxActive) * 100);
+                const short = MONTH_SHORT_PT[Number(String(row.competence).slice(5, 7)) - 1] || row.competence;
+                return `<div class="dash-bar"><div class="n">${n}</div><div class="col"><div class="fill" style="height:${h}%"></div></div><div class="m">${escapeHtml(short)}</div></div>`;
+              })
+              .join("")}
+          </div>
+          <p class="hint">Evolução mensal dos cadastros ainda ativos, pela data de criação. Sem histórico de estágio, o gráfico usa o status atual.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Pedidos Emitidos</h3></div>
+        <div style="padding:1.15rem 1.1rem">
+          <div class="stat"><div class="k">No período</div><div class="v">${dash.issuedOrders?.count ?? 0}</div></div>
+          <p class="hint">Notas fiscais emitidas na competência. A tela Pedidos ainda não tem tabela própria; o pedido emitido registrado hoje é a NF.</p>
+        </div>
+      </div>
     </div>
+    <div class="panel" style="margin-top:1rem">
+      <div class="panel-head"><h3>Taxa de conversão</h3></div>
+      <div class="stats" style="padding:1rem 1rem .35rem;margin:0">
+        <div class="stat"><div class="k">Ganhos</div><div class="v">${conversion.won ?? 0}</div></div>
+        <div class="stat"><div class="k">Perdidos</div><div class="v">${conversion.lost ?? 0}</div></div>
+        <div class="stat"><div class="k">Taxa atual</div><div class="v">${fmtPct(conversion.rate)}</div></div>
+      </div>
+      <p class="hint" style="padding:0 1.1rem 1rem">Taxa = Ganhos / (Ganhos + Perdidos). Rascunhos e cadastros excluídos ficam de fora. Inativos (Fechado — perdido) entram só em Perdidos.</p>
+    </div>
+    ${dashFold(
+      "indicators",
+      "Indicadores",
+      `<div class="stats" style="margin:0">
+        <div class="stat"><div class="k">Total Custodiado</div><div class="v" style="font-size:1.25rem">${fmtMoney(indicators.totalCustodiado || 0)}</div></div>
+        <div class="stat"><div class="k">Taxa M</div><div class="v" style="font-size:1.25rem">${fmtMoney(indicators.taxaM || 0)}</div></div>
+        <div class="stat"><div class="k">Taxa % Média</div><div class="v">${fmtPct(indicators.taxaPercentMedia)}</div></div>
+        <div class="stat"><div class="k">Ticket médio</div><div class="v" style="font-size:1.25rem">${indicators.ticketMedio == null ? "—" : fmtMoney(indicators.ticketMedio)}</div></div>
+      </div>
+      <p class="hint">Sem livro de custódia nem taxa percentual no pedido: Total Custodiado usa NFs emitidas do cliente ativo ou, se ainda não houver NF, o valor já cadastrado no lead. Taxa M é o antigo faturamento bruto (NFs do período). Taxa % Média usa o percentual já gravado nos clientes ativos que tiveram NF no período.</p>`
+    )}
+    ${dashFold(
+      "demoRequests",
+      "Solicitações de demonstração",
+      emptyBox("Nenhuma solicitação de demonstração", "Ainda não há fila de demonstrações nesta plataforma.")
+    )}
   `;
 }
 
@@ -2222,6 +2341,22 @@ function wireServiceFilters(root) {
 
 function bindViewEvents(root) {
   wireServiceFilters(root);
+  root.querySelectorAll("[data-dash-fold]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.dashFold;
+      state.dashboardFolds[key] = !state.dashboardFolds[key];
+      render();
+    });
+  });
+  root.querySelector("#dash-competence")?.addEventListener("change", async (e) => {
+    state.dashboardCompetence = e.target.value;
+    try {
+      await loadAdminDashboard();
+    } catch (_) {
+      state.dashboard = { error: true };
+    }
+    render();
+  });
   root.querySelector("#search-q")?.addEventListener("input", (e) => {
     state.query = e.target.value;
     if (state.view === "pipeline") {

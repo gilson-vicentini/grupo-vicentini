@@ -13,10 +13,31 @@ CRM com login obrigatório (molde Manchester): **sem cadastro público**; o **ad
 
 ## Leads e pendências
 
-- A folha de cadastro **só fecha pelo botão "Cadastrar lead"** (sem cancelar / ESC / clique fora).
+- A folha de cadastro fecha por **Cadastrar lead**, **Salvar informações** ou **Cancelar**.
 - **Autosave de rascunho** no servidor assim que houver dado mínimo (nome ou CNPJ). Em reload/queda, o rascunho permanece.
 - Leads com pendências **não avançam para Proposta** (bloqueio na UI e no servidor); o card mostra badge de pendências.
 - Clique no card abre o cadastro completo (edição) + **Criar atividade** (Reunião, Ligação, Visita, E-mail, Lembrete).
+
+## Dashboard administrativo
+
+Cálculos em `GET /api/dashboard?competence=YYYY-MM` (`plataforma/dashboardMetrics.js`). Admin Geral vê todos os cadastros; cada Administrativo vê só a própria empresa (`canSeeProject`). Papéis de cliente recebem 403.
+
+Competência padrão: mês corrente em `America/Sao_Paulo`. A UI escolhe os últimos 12 meses.
+
+| Indicador | Definição com os dados que já existem |
+| --- | --- |
+| **Total de Clientes** | Cadastros com estágio diferente de `closed_lost` (mesma regra da Lista de Clientes). Aparece na lista recolhível **Análises estatísticas**. |
+| **Total de Leads** | Cadastros ainda no pipeline (`closed_won` e `closed_lost` de fora), inclusive rascunhos. Também em **Análises estatísticas**. |
+| **Clientes Ativos** | Gráfico mensal (12 meses até a competência). Conta cadastros que hoje não estão `closed_lost` e cuja `created_at` já existia até o fim daquele mês. Não há histórico de estágio; o gráfico usa o status atual. |
+| **Pedidos Emitidos** | Quantidade de notas fiscais `issued` na competência, de cadastros ativos e não rascunho. A tela Pedidos ainda é placeholder; o pedido emitido persistido hoje é `client_invoices`. |
+| **Taxa de conversão** | Ganhos = `closed_won` sem rascunho. Perdidos = `closed_lost` sem rascunho. Taxa = Ganhos / (Ganhos + Perdidos). Excluídos saem do banco (DELETE físico) e não entram. Inativos não entram em Ganhos nem em Clientes Ativos. |
+| **Total Custodiado** | Não há livro de custódia. Para cada cliente ativo sem rascunho: soma das NFs emitidas (qualquer competência) se houver; senão o valor já cadastrado no lead (setup Athos, fatura/mensalidade Engnext, estimativa tributária). |
+| **Taxa M** | Antigo faturamento bruto: soma do `amount` das NFs emitidas na competência, de cadastros ativos sem rascunho. |
+| **Taxa % Média** | Não há taxa percentual no pedido. Média, entre clientes ativos com NF emitida no período, do percentual já gravado: Setup = `cashInPixBoletoPercent`; Energia = `savingsPercent` da apuração do mês, senão `contractedSavingsPercent`. Tributária não tem percentual e fica de fora da média. Sem amostra, a UI mostra —. |
+| **Ticket médio** | Taxa M / quantidade de clientes ativos distintos com NF emitida no período. Sem clientes faturados, a UI mostra —. |
+| **Solicitações de demonstração** | Seção recolhível vazia: ainda não existe tabela de demonstrações. |
+
+Seções **Análises estatísticas**, **Indicadores** e **Solicitações de demonstração** abrem e recolhem. **Indicadores** fica imediatamente acima de **Solicitações de demonstração**.
 
 ## Parceiros
 
